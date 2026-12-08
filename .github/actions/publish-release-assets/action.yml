@@ -1,0 +1,56 @@
+name: Publish desktop assets to GitHub Release
+description: Create the release if needed and upload built installers for one platform without blocking other platforms.
+inputs:
+  version:
+    description: Desktop release version without leading v
+    required: true
+  assets-dir:
+    description: Directory containing staged release assets for this platform
+    required: true
+  gh-token:
+    description: GitHub token with contents write permission
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Create or update GitHub Release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.gh-token }}
+        VERSION: ${{ inputs.version }}
+        TAG: v${{ inputs.version }}
+        ASSETS_DIR: ${{ inputs.assets-dir }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+
+        upload_files=()
+        for file in "$ASSETS_DIR"/*; do
+          [[ -f "$file" ]] || continue
+          # Every platform generates builder-debug.yml; skipping it avoids
+          # overwriting or racing across parallel platform uploads.
+          [[ "$(basename "$file")" == "builder-debug.yml" ]] && continue
+          upload_files+=("$file")
+        done
+
+        if [[ ${#upload_files[@]} -eq 0 ]]; then
+          echo "No release assets found in $ASSETS_DIR" >&2
+          exit 1
+        fi
+
+        if ! gh release view "$TAG" >/dev/null 2>&1; then
+          create_args=(
+            --title "LDE $VERSION"
+            --notes "Unsigned desktop installers for Windows (x64), Linux (x64 AppImage), and macOS (arm64 DMG)."
+          )
+          if [[ "${GITHUB_REF_TYPE:-}" != "tag" ]]; then
+            create_args+=(--target "$GITHUB_SHA")
+          fi
+          # Another parallel platform job can create the release between view and
+          # create; only ignore create failure if the release exists afterward.
+          if ! gh release create "$TAG" "${create_args[@]}"; then
+            gh release view "$TAG" >/dev/null 2>&1
+          fi
+        fi
+
+        gh release upload "$TAG" "${upload_files[@]}" --clobber
