@@ -22,7 +22,7 @@ permissions:
 jobs:
   build_bundle:
     name: Build JS bundle & WSL CLI
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     outputs:
       version: ${{ steps.resolve_version.outputs.version }}
@@ -119,7 +119,7 @@ jobs:
   desktop_linux:
     name: Desktop Linux (x64 AppImage)
     needs: build_bundle
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
       T3CODE_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
@@ -356,7 +356,7 @@ jobs:
     name: Publish GitHub Release
     needs: [build_bundle, desktop_linux, desktop_windows, desktop_macos]
     if: ${{ github.event_name == 'push' || inputs.publish_release == true }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Download built installers
