@@ -355,6 +355,7 @@ export const TeamMergeWorkerPreview = Schema.Struct({
   dirtyFileCount: NonNegativeInt,
   wouldConflict: Schema.Boolean,
   conflictFiles: Schema.Array(Schema.String),
+  changedFiles: Schema.optional(Schema.Array(Schema.String)),
   status: TeamWorkerBranchStatus,
   detail: Schema.NullOr(Schema.String),
 });

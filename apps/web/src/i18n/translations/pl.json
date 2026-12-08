@@ -8122,7 +8122,7 @@
   "c65de112b48a66ed": "Dodaj link parowania",
   "bc8ab792af1d656f": "Uruchom na swoim komputerze:",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -8134,7 +8134,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -10145,7 +10145,6 @@
   "004b2b37fbbf025e": ["Zarządzane przez ", ["organization"], "."],
   "32fc030f2962f0cf": "Połącz się z tym serwerem, aby sprawdzić wydania.",
   "14cba9a2080ebbc9": "Ten serwer nie obsługuje sprawdzania rejestru. Zaktualizuj go przed przełączeniem torów.",
-  "5d381e48fec89417": "Nie udało się sprawdzić rejestru npm tego środowiska. Sprawdź połączenie i ustawienia rejestru.",
   "86fc7cdafcf9b958": "Połącz się z serwerem, aby sprawdzić wydania.",
   "b7aedb07ed89a954": "Nie udało się ustalić, czy to środowisko działa na tym komputerze.",
   "6f0b47519a5e3916": "Przekierowanie portów wymaga aplikacji desktopowej.",
@@ -14413,7 +14412,7 @@
   ],
   "e91952ce5869d80c": "teraz",
   "216ab7514aea1d61": "Rozpocznij bez agenta",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "Włącz",
   "867aad9fa51d58df": "Skonfiguruj wszystkie",
   "d45aa3e45e1f98e3": [
@@ -17194,20 +17193,12 @@
   "b35256ca61016104": "Dodaj źródło",
   "52814dd6f7d0a15c": "Dodaj hub",
   "27b770d3402abfa2": "Zaawansowane",
-  "2f0c483a5aea8b35": "Grafika",
-  "e1ade8e1d15f6e0d": "Grafika Nightly",
-  "e37677a15b1dc4dc": "Grafika deweloperska",
-  "83e9890e28774019": "Plakietka wersji",
   "fa19d6dfe885a810": "Komfortowe",
   "82489df317cb56f7": "Szerokie",
   "238e97d628be7d44": "Pełne",
   "3030dbd27556b44d": "Dopasuj do czatu",
   "6e884c1f8bd20472": "Słowo",
   "355a2fee28a2a337": "Paski",
-  "9d870d19f23c6721": "Tylko wbudowane motywy wyświetlają grafikę, więc ten motyw pokazuje plakietkę wersji.",
-  "054c67007b708d88": "Tylko wbudowane motywy wyświetlają grafikę.",
-  "ad0aa38ee9fe8b32": "Wybierz, jak identyfikowane są środowiska Dev i Nightly.",
-  "ae855c2abea26b43": "Pokazuj grafikę Dev lub Nightly w nagłówku panelu bocznego.",
   "a995ac8a302b6845": "Kolory i motywy",
   "ae718f151c87307e": "Interfejs",
   "409e93ab18470e6c": "Dopasuj kontrast kolorów i obramowań w całym interfejsie.",
@@ -17234,8 +17225,6 @@
   "d63c0bde4186681f": "Ustaw, jak szybko panele się otwierają i zamykają.",
   "a7bf434e6b31c8fd": "Czas trwania animacji paneli",
   "2d88cd7fbd517a40": "Przywróć domyślne animacje paneli",
-  "8e7e8ecec78893de": "Przywróć domyślną identyfikację środowisk",
-  "1c5bd1c48e01c189": "Identyfikacja środowisk",
   "505798f02721ab9f": "Utrzymuj kontrolki gałęzi i worktreea pod edytorem po rozpoczęciu wątku.",
   "ce581268956c79c1": "Przywróć domyślny kontekst edytora",
   "b5b841f1f227da08": "Utrzymuj widoczny kontekst edytora w aktywnych wątkach",
@@ -17635,15 +17624,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Nie udało się zainstalować t3",
-  "53d25c6a8148e181": "Nie udało się usunąć t3",
-  "c5e4d388ae5d901d": "Nie udało się dodać t3 do PATH",
-  "c194e14b8355cfd1": [
-    "Inne t3 w ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    " uruchamia się pierwsze w nowym terminalu. Usuń je, aby korzystać z wersji T3 Code."
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "Uruchamiaj CLI T3 Code jako `t3` z dowolnego terminala.",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": [
     "Zainstalowano w ",
     ["path"],
@@ -17661,10 +17650,10 @@
     ["path"],
     ", ale ten katalog nie jest jeszcze w Twoim PATH."
   ],
-  "06d1d1d6663b2bf2": [
-    "Zainstalowano w ",
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    ", ale ten katalog nie jest jeszcze w Twoim PATH. Dodaj jego folder do PATH, aby uruchamiać `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "Usuń",
   "5a7141d30e272792": "Zainstaluj",
@@ -20709,26 +20698,6 @@
   "93a0de7f3ff8287b": "Sprawdź aktualizacje",
   "68898ceffcc969e0": "Dostępna aktualizacja.",
   "074d225fd9ccdd66": "Bieżąca wersja aplikacji.",
-  "57c78e9c8d07f649": [
-    ["policy"],
-    " Kompilacje Nightly nie są dostępne; przełącz się na Stable, aby nadal otrzymywać aktualizacje."
-  ],
-  "ca076b96fd7c5815": [["policy"], " Kompilacje Nightly nie są dostępne."],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [["count"], " komputery nadal używają ", ["track"], "."],
-        "many": [["count"], " komputerów nadal używa ", ["track"], "."],
-        "one": [["count"], " komputer nadal używa ", ["track"], "."],
-        "other": [["count"], " komputerów nadal używa ", ["track"], "."]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "Przełącza tę aplikację i każdy połączony komputer, którego bazę danych obsługuje docelowe wydanie.",
-  "22ebda96e6e5d30b": "Kanał aktualizacji",
-  "8e331bd08e2e005e": "Przełącza kanał wydań aplikacji hostowanej.",
   "36c7621ada1896ee": "Elementy nawigacji",
   "660d62a2c17be79f": "Motyw",
   "0acdabe0cc54abe7": "Zgodnie z systemem",
@@ -20909,15 +20878,14 @@
   ],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "Informacje prawne",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "Przegląd",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Najnowsza",
   "cbf6a6bbc17e75e1": "Pokazuj powiadomienie, gdy inny wątek kończy się, kończy się niepowodzeniem lub wymaga danych wejściowych lub zatwierdzenia, gdy ta aplikacja ma fokus.",
   "83ca942c7163904f": "Łącz pasujące repozytoria między środowiskami.",
   "609da998ca13521e": "Kolejność projektów w selektorze projektów na pasku bocznym i palecie poleceń.",
@@ -22443,32 +22411,6 @@
   "aa30e856573729b0": "Bloki kodu, diffy, podglądy plików i terminal.",
   "08b028810a47dcf4": "Typografia",
   "a1fdf30827883729": ["Rodzina ", ["title"]],
-  "f185179de4cad4e1": [
-    "Nie udało się znaleźć najnowszego wydania ",
-    ["label"],
-    " w rejestrze npm tego środowiska."
-  ],
-  "6809d46f90948c8f": "Sprawdzanie wydań…",
-  "9009d3dd5fa62bb6": ["Nie udało się przełączyć na ", ["label"]],
-  "c92ee2b4eb62994b": ["Ta aplikacja nic nie pobrała, ani ", ["version"], ", ani nowszego."],
-  "f33eefd0ed491c5f": [
-    "Ta aplikacja pobrała ",
-    ["downloaded"],
-    ", a nie ",
-    ["version"],
-    " lub nowszy."
-  ],
-  "203b0c7de6b8a59b": ["Przełączyć na ", ["label"], "?"],
-  "b12bea69716ccd10": "Aktualizacje tej aplikacji są tu wyłączone, więc przeinstaluj ją sam, aby przełączyć.",
-  "b5e89aa812a44aa8": "Jeśli T3 Code nie otworzy się ponownie po restarcie, otwórz go jeszcze raz.",
-  "af1ffbe630449b72": ["Przełącz na ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Przełącz na ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Nie skonfigurowano żadnych źródeł użycia.",
   "2a942f0bc16dcc63": "Źródło limitów HTTP",
   "d0c48c036ea14b08": [["name"], " · Wyłączony"],
@@ -22801,7 +22743,6 @@
   "b5c67211f1634ede": "dostosuj układ pasek boczny wątek wiersz karta linia gałąź worktree środowisko maszyna projekt pull request zgłoszenia terminale agenci ukryj przenieś",
   "a9c3ac6e1ee4a822": "wnioskowanie wysiłek myślenie słupki wykres słowo etykieta poziom composer",
   "d588ba32a73e7116": "latex tex katex równania wzory markdown",
-  "083607c9731cf2e5": "dev nightly najnowszy kanał grafika znaczek etykieta ukryj brak",
   "d63f5cf5fed19b5b": "typografia rodzina rozmiar systemowy sans bezszeryfowa",
   "12133f2f0cd67b83": "typografia rodzina rozmiar composer pole wprowadzania",
   "f6fb2301f2796641": "typografia rodzina rozmiar monospace bloki kodu diffy podglądy plików",
@@ -22887,9 +22828,8 @@
   "2446344cc0192553": "generowane tytuły wątków kontrola wersji treść domyślny dostawca",
   "d503b7b5c884e329": "generowane tytuły wątków prompt własny styl nazewnictwo zmień nazwę wygeneruj ponownie",
   "4a586e2689f2d497": "o programie sprawdź aktualizacje pobierz zainstaluj uaktualnij wydanie",
-  "44d8a71d6a8af6ff": "kanał wydań stable najnowszy nightly przedpremierowy",
-  "57e546f4a6e5972e": "komenda t3",
-  "53950e7deed2d40e": "cli terminal shell ścieżka instalacja wiersz poleceń",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "Strona powitalna",
   "52cc0414cbdbfbcf": "onboarding konfiguracja pierwsze uruchomienie zaczynamy agenci import projekty",
   "499860ca38e0c4e4": "Privacy",
@@ -23014,27 +22954,6 @@
         ]
       }
     ]
-  ],
-  "9ca6dc8dd0127c29": "Ścieżka aktualizacji nie została zmieniona.",
-  "62a91a077eb715c2": [
-    "Ta aplikacja znalazła ",
-    ["found"],
-    ", co jest starsze niż ",
-    ["version"],
-    ". Spróbuj ponownie za kilka minut."
-  ],
-  "0a00f9710fca6bfb": ["Ta aplikacja nie znalazła builda ", ["version"], " do zainstalowania."],
-  "041ee8b4635da2e2": ["Każda połączona maszyna ma już ", ["label"], "."],
-  "e8008eac68e87309": ["Żadna maszyna nie może teraz przejść na ", ["label"], "."],
-  "a771da0f0109a587": [
-    "Każda połączona maszyna ma już ",
-    ["label"],
-    ". To tylko zapisuje ścieżkę."
-  ],
-  "8e37da8f57090188": [
-    "Żadna maszyna nie może teraz przejść na ",
-    ["label"],
-    ". To tylko zapisuje ścieżkę."
   ],
   "1591611d81463719": "To połączenie nie może testować hostów urządzeń.",
   "abf442f5d96ccc55": "Nie udało się zapisać akcji projektu",
@@ -23774,6 +23693,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -23781,6 +23707,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -23893,6 +23820,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -23985,11 +23915,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {

@@ -11,7 +11,7 @@ import {
   TeamTaskId,
 } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
-import { T, useGT } from "gt-react";
+import { msg, type Msg, T, useGT, useMessages } from "gt-react";
 import { BotIcon, PlusIcon, Trash2Icon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 
@@ -107,8 +107,47 @@ function initialCreateRows(): ReadonlyArray<CoworkerDraftRow> {
   ];
 }
 
+interface TeamPresetDefinition {
+  readonly id: string;
+  readonly label: string | Msg;
+  readonly members: ReadonlyArray<{
+    readonly name: string;
+    readonly role: TeamMemberRole;
+    readonly isolation: TeamMemberIsolation;
+  }>;
+}
+
+const TEAM_PRESETS: ReadonlyArray<TeamPresetDefinition> = [
+  {
+    id: "feature-squad",
+    label: msg("Feature squad"),
+    members: [
+      { name: "builder", role: "implementation", isolation: "worktree" },
+      { name: "reviewer", role: "review", isolation: "worktree" },
+    ],
+  },
+  {
+    id: "full-stack",
+    label: msg("Full stack"),
+    members: [
+      { name: "backend", role: "implementation", isolation: "worktree" },
+      { name: "frontend", role: "implementation", isolation: "worktree" },
+      { name: "tester", role: "test", isolation: "worktree" },
+    ],
+  },
+  {
+    id: "debug-fix",
+    label: msg("Debug & fix"),
+    members: [
+      { name: "investigator", role: "research", isolation: "shared" },
+      { name: "fixer", role: "implementation", isolation: "worktree" },
+    ],
+  },
+];
+
 export function SetupCoworkersModal(props: SetupCoworkersModalProps) {
   const gt = useGT();
+  const m = useMessages();
   const navigate = useNavigate();
   const projects = useProjects()
     .filter(
@@ -177,6 +216,22 @@ export function SetupCoworkersModal(props: SetupCoworkersModalProps) {
       label: mode,
     })),
   ];
+
+  const applyPreset = (preset: TeamPresetDefinition) => {
+    const stamp = Date.now();
+    setCoworkers(
+      preset.members.map((member, index) => ({
+        key: `${preset.id}-${stamp}-${index}`,
+        name: member.name,
+        role: member.role,
+        isolation: member.isolation,
+        runtimeMode: "inherit",
+        modelValue: "inherit",
+        target: undefined,
+        prompt: "",
+      })),
+    );
+  };
 
   const addCoworkerRow = () => {
     setCoworkers((current) => [
@@ -475,7 +530,7 @@ export function SetupCoworkersModal(props: SetupCoworkersModalProps) {
             ) : null}
 
             <div className="flex flex-col gap-2.5">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
                   <UsersIcon className="size-3.5 text-muted-foreground" />
                   <T>Coworkers</T>
@@ -483,10 +538,25 @@ export function SetupCoworkersModal(props: SetupCoworkersModalProps) {
                     {coworkers.length}
                   </Badge>
                 </div>
-                <Button size="xs" variant="outline" onClick={addCoworkerRow} disabled={busy}>
-                  <PlusIcon />
-                  <T>Add coworker</T>
-                </Button>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {!isApprove
+                    ? TEAM_PRESETS.map((preset) => (
+                        <Button
+                          key={preset.id}
+                          size="xs"
+                          variant="ghost"
+                          onClick={() => applyPreset(preset)}
+                          disabled={busy}
+                        >
+                          {m(preset.label)}
+                        </Button>
+                      ))
+                    : null}
+                  <Button size="xs" variant="outline" onClick={addCoworkerRow} disabled={busy}>
+                    <PlusIcon />
+                    <T>Add coworker</T>
+                  </Button>
+                </div>
               </div>
 
               {coworkers.length === 0 ? (

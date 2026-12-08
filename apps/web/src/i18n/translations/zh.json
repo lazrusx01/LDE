@@ -6736,7 +6736,7 @@
   "c65de112b48a66ed": "添加配对链接",
   "bc8ab792af1d656f": "在你的电脑上运行：",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -6748,7 +6748,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -8396,7 +8396,6 @@
   "004b2b37fbbf025e": ["由 ", ["organization"], " 管理。"],
   "32fc030f2962f0cf": "连接此服务器以检查版本。",
   "14cba9a2080ebbc9": "此服务器不支持查询仓库。请先更新，再切换通道。",
-  "5d381e48fec89417": "无法检查此环境的 npm 仓库。请检查连接和仓库设置。",
   "86fc7cdafcf9b958": "连接一个服务器以检查版本。",
   "b7aedb07ed89a954": "无法判断此环境是否运行在这台计算机上。",
   "6f0b47519a5e3916": "端口转发需要桌面应用。",
@@ -12291,7 +12290,7 @@
   ],
   "e91952ce5869d80c": "刚刚",
   "216ab7514aea1d61": "不使用智能体直接开始",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "启用",
   "867aad9fa51d58df": "全部设置",
   "d45aa3e45e1f98e3": [
@@ -14675,20 +14674,12 @@
   "b35256ca61016104": "添加来源",
   "52814dd6f7d0a15c": "添加中转站",
   "27b770d3402abfa2": "高级",
-  "2f0c483a5aea8b35": "背景图",
-  "e1ade8e1d15f6e0d": "Nightly 背景图",
-  "e37677a15b1dc4dc": "开发版背景图",
-  "83e9890e28774019": "版本标签",
   "fa19d6dfe885a810": "适中",
   "82489df317cb56f7": "宽",
   "238e97d628be7d44": "全宽",
   "3030dbd27556b44d": "与聊天一致",
   "6e884c1f8bd20472": "文字",
   "355a2fee28a2a337": "条形",
-  "9d870d19f23c6721": "仅内置主题支持背景图，因此当前主题显示版本标签。",
-  "054c67007b708d88": "仅内置主题支持背景图。",
-  "ad0aa38ee9fe8b32": "选择开发版与 Nightly 环境的标识方式。",
-  "ae855c2abea26b43": "在侧边栏顶部显示开发版或 Nightly 背景图。",
   "a995ac8a302b6845": "颜色与主题",
   "ae718f151c87307e": "界面",
   "409e93ab18470e6c": "调整界面颜色和边框的对比度。",
@@ -14715,8 +14706,6 @@
   "d63c0bde4186681f": "设置面板展开与收起的速度。",
   "a7bf434e6b31c8fd": "面板动画时长",
   "2d88cd7fbd517a40": "重置面板动画为默认值",
-  "8e7e8ecec78893de": "重置环境标识为默认值",
-  "1c5bd1c48e01c189": "环境标识",
   "505798f02721ab9f": "会话开始后，仍在输入框下方显示分支和工作树控件。",
   "ce581268956c79c1": "重置输入框上下文为默认值",
   "b5b841f1f227da08": "在活跃会话中保持输入框上下文可见",
@@ -15075,15 +15064,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "无法安装 t3",
-  "53d25c6a8148e181": "无法移除 t3",
-  "c5e4d388ae5d901d": "无法将 t3 添加到 PATH",
-  "c194e14b8355cfd1": [
-    "在新终端中，位于 ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    " 的另一个 t3 会优先运行。请将其移除以使用 T3 Code 的版本。"
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "在任意终端通过 `t3` 运行 T3 Code 的 CLI。",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": ["已安装在 ", ["path"], "。打开新终端即可使用。"],
   "08a21c563e58a6e1": [
     "已安装在 ",
@@ -15093,10 +15082,10 @@
     " 中添加到 PATH。打开新终端即可使用。"
   ],
   "0f4950bf5da43e32": ["已安装在 ", ["path"], "，但它尚未在你的 PATH 中。"],
-  "06d1d1d6663b2bf2": [
-    "已安装在 ",
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    "，但它尚未在你的 PATH 中。请将其所在文件夹添加到 PATH 以运行 `t3`。"
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "移除",
   "5a7141d30e272792": "安装",
@@ -17940,20 +17929,6 @@
   "93a0de7f3ff8287b": "检查更新",
   "68898ceffcc969e0": "有可用更新。",
   "074d225fd9ccdd66": "应用的当前版本。",
-  "57c78e9c8d07f649": [["policy"], " 无法使用 Nightly 版本；切换到 Stable 以继续获取更新。"],
-  "ca076b96fd7c5815": [["policy"], " 无法使用 Nightly 版本。"],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 台机器仍在运行 ", ["track"], "。"]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "切换此应用，以及所有数据库受目标版本支持的已连接机器。",
-  "22ebda96e6e5d30b": "更新通道",
-  "8e331bd08e2e005e": "切换托管版应用的发布通道。",
   "36c7621ada1896ee": "导航项",
   "660d62a2c17be79f": "主题",
   "0acdabe0cc54abe7": "跟随系统",
@@ -18130,15 +18105,14 @@
   "515276a96c03e6f4": ["此环境由 ", ["organization"], " 管理，部分设置和功能遵循其策略。"],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "法律信息",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "查看",
-  "7c0512387c3a42ea": "稳定版",
-  "3476687eaa175b32": "Nightly 版",
-  "0dde92a0e2d0258a": "最新版",
   "cbf6a6bbc17e75e1": "当应用处于前台，其他会话完成、失败或需要输入或批准时显示提示。",
   "83ca942c7163904f": "将不同环境中的相同仓库合并显示。",
   "609da998ca13521e": "侧边栏项目选择器和命令面板中的项目排序。",
@@ -19568,28 +19542,6 @@
   "aa30e856573729b0": "代码块、差异、文件预览和终端。",
   "08b028810a47dcf4": "字体排版",
   "a1fdf30827883729": [["title"], " 字体"],
-  "f185179de4cad4e1": ["无法在此环境的 npm 仓库中找到最新的 ", ["label"], " 版本。"],
-  "6809d46f90948c8f": "正在检查版本…",
-  "9009d3dd5fa62bb6": ["无法切换到 ", ["label"]],
-  "c92ee2b4eb62994b": ["此应用未下载任何内容，没有 ", ["version"], " 或更新版本。"],
-  "f33eefd0ed491c5f": [
-    "此应用下载的是 ",
-    ["downloaded"],
-    "，而不是 ",
-    ["version"],
-    " 或更新版本。"
-  ],
-  "203b0c7de6b8a59b": ["切换到 ", ["label"], "？"],
-  "b12bea69716ccd10": "此应用已停用更新，请手动重新安装以切换通道。",
-  "b5e89aa812a44aa8": "如果 T3 Code 重启后没有重新打开，请再次打开。",
-  "af1ffbe630449b72": ["切换到 ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "切换到 ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "未配置用量来源。",
   "2a942f0bc16dcc63": "HTTP 配额来源",
   "d0c48c036ea14b08": [["name"], " · 已停用"],
@@ -19901,7 +19853,6 @@
   "b5c67211f1634ede": "自定义 布局 侧边栏 线程 行 卡片 分支 工作树 环境 机器 项目 拉取请求 议题 终端 智能体 隐藏 移动",
   "a9c3ac6e1ee4a822": "推理强度 思考 条形 图表 文字 标签 级别 输入框",
   "d588ba32a73e7116": "latex tex katex 方程 公式 markdown",
-  "083607c9731cf2e5": "dev nightly latest 渠道 插图 胶囊 标签 隐藏 无",
   "d63f5cf5fed19b5b": "排版 字体 字号 系统 无衬线",
   "12133f2f0cd67b83": "排版 字体 字号 输入框 输入",
   "f6fb2301f2796641": "排版 字体 字号 等宽 代码块 差异 文件预览",
@@ -19987,9 +19938,8 @@
   "2446344cc0192553": "生成 会话标题 版本控制 内容 默认 提供方",
   "d503b7b5c884e329": "生成 会话标题 提示词 自定义 风格 命名 重命名 重新生成",
   "4a586e2689f2d497": "关于 检查更新 下载 安装 升级 发布",
-  "44d8a71d6a8af6ff": "发布渠道 稳定版 latest nightly 预发布",
-  "57e546f4a6e5972e": "t3 命令",
-  "53950e7deed2d40e": "cli 终端 shell 路径 安装 命令行",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "欢迎页",
   "52cc0414cbdbfbcf": "引导 设置 首次运行 入门 智能体 导入 项目",
   "499860ca38e0c4e4": "Privacy",
@@ -20088,13 +20038,6 @@
       }
     ]
   ],
-  "9ca6dc8dd0127c29": "更新通道未更改。",
-  "62a91a077eb715c2": ["此应用找到的 ", ["found"], " 早于 ", ["version"], "。请几分钟后重试。"],
-  "0a00f9710fca6bfb": ["此应用未找到可安装的 ", ["version"], " 版本。"],
-  "041ee8b4635da2e2": ["每台已连接的机器都已使用 ", ["label"], "。"],
-  "e8008eac68e87309": ["目前没有机器可以切换到 ", ["label"], "。"],
-  "a771da0f0109a587": ["所有已连接机器都已使用 ", ["label"], "。这只会保存更新通道。"],
-  "8e37da8f57090188": ["目前没有机器可以切换到 ", ["label"], "。这只会保存更新通道。"],
   "1591611d81463719": "此连接无法测试设备主机。",
   "abf442f5d96ccc55": "项目操作保存失败",
   "6e3ed65e6d847101": "没有可用的机器，或另一处操作改动正在保存。",
@@ -20661,6 +20604,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -20668,6 +20618,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -20780,6 +20731,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -20872,11 +20826,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {

@@ -7312,7 +7312,7 @@
   "c65de112b48a66ed": "Lägg till parkopplingslänk",
   "bc8ab792af1d656f": "Kör på din dator:",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -7324,7 +7324,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -9144,7 +9144,6 @@
   "004b2b37fbbf025e": ["Hanteras av ", ["organization"], "."],
   "32fc030f2962f0cf": "Anslut till den här servern för att söka efter versioner.",
   "14cba9a2080ebbc9": "Den här servern stöder inte registeruppslag. Uppdatera den innan du byter spår.",
-  "5d381e48fec89417": "Kunde inte kontrollera den här miljöns npm-register. Kontrollera anslutningen och registerinställningarna.",
   "86fc7cdafcf9b958": "Anslut till en server för att söka efter versioner.",
   "b7aedb07ed89a954": "Det gick inte att avgöra om den här miljön körs på den här datorn.",
   "6f0b47519a5e3916": "Portvidarebefordring kräver skrivbordsappen.",
@@ -13232,7 +13231,7 @@
   ],
   "e91952ce5869d80c": "nu",
   "216ab7514aea1d61": "Starta utan agent",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "Aktivera",
   "867aad9fa51d58df": "Konfigurera alla",
   "d45aa3e45e1f98e3": [
@@ -15770,20 +15769,12 @@
   "b35256ca61016104": "Lägg till källa",
   "52814dd6f7d0a15c": "Lägg till hubb",
   "27b770d3402abfa2": "Avancerat",
-  "2f0c483a5aea8b35": "Grafik",
-  "e1ade8e1d15f6e0d": "Nightly-grafik",
-  "e37677a15b1dc4dc": "Dev-grafik",
-  "83e9890e28774019": "Versionsetikett",
   "fa19d6dfe885a810": "Bekväm",
   "82489df317cb56f7": "Bred",
   "238e97d628be7d44": "Full",
   "3030dbd27556b44d": "Samma som chatten",
   "6e884c1f8bd20472": "Ord",
   "355a2fee28a2a337": "Staplar",
-  "9d870d19f23c6721": "Bara inbyggda teman visar grafik, så det här temat visar versionsetiketten.",
-  "054c67007b708d88": "Bara inbyggda teman visar grafik.",
-  "ad0aa38ee9fe8b32": "Välj hur Dev- och Nightly-miljöer identifieras.",
-  "ae855c2abea26b43": "Visa Dev- eller Nightly-grafik i sidofältets sidhuvud.",
   "a995ac8a302b6845": "Färger och teman",
   "ae718f151c87307e": "Gränssnitt",
   "409e93ab18470e6c": "Justera kontrasten för färger och kantlinjer i hela gränssnittet.",
@@ -15810,8 +15801,6 @@
   "d63c0bde4186681f": "Ange hur snabbt paneler öppnas och stängs.",
   "a7bf434e6b31c8fd": "Animationstid för paneler",
   "2d88cd7fbd517a40": "Återställ panelanimationer till standard",
-  "8e7e8ecec78893de": "Återställ miljöidentifiering till standard",
-  "1c5bd1c48e01c189": "Miljöidentifiering",
   "505798f02721ab9f": "Behåll gren- och worktree-kontroller under inmatningsfältet efter att en tråd har startat.",
   "ce581268956c79c1": "Återställ kontext i inmatningsfältet till standard",
   "b5b841f1f227da08": "Håll inmatningsfältets kontext synlig i aktiva trådar",
@@ -16180,15 +16169,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "Kunde inte installera t3",
-  "53d25c6a8148e181": "Kunde inte ta bort t3",
-  "c5e4d388ae5d901d": "Kunde inte lägga till t3 i PATH",
-  "c194e14b8355cfd1": [
-    "En annan t3 i ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    " körs först i en ny terminal. Ta bort den för att använda T3 Codes."
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "Kör T3 Codes CLI som `t3` från valfri terminal.",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": ["Installerad i ", ["path"], ". Öppna en ny terminal för att använda den."],
   "08a21c563e58a6e1": [
     "Installerad i ",
@@ -16198,10 +16187,10 @@
     ". Öppna en ny terminal för att använda den."
   ],
   "0f4950bf5da43e32": ["Installerad i ", ["path"], ", som inte finns i din PATH än."],
-  "06d1d1d6663b2bf2": [
-    "Installerad i ",
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    ", som inte finns i din PATH än. Lägg till mappen i din PATH för att köra `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "Ta bort",
   "5a7141d30e272792": "Installera",
@@ -19155,24 +19144,6 @@
   "93a0de7f3ff8287b": "Sök efter uppdateringar",
   "68898ceffcc969e0": "Uppdatering tillgänglig.",
   "074d225fd9ccdd66": "Programmets aktuella version.",
-  "57c78e9c8d07f649": [
-    ["policy"],
-    " Nightly-versioner är inte tillgängliga; byt till Stable för att fortsätta få uppdateringar."
-  ],
-  "ca076b96fd7c5815": [["policy"], " Nightly-versioner är inte tillgängliga."],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " dator kör fortfarande ", ["track"], "."],
-        "other": [["count"], " datorer kör fortfarande ", ["track"], "."]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "Byter den här appen och varje ansluten dator vars databas målversionen stöder.",
-  "22ebda96e6e5d30b": "Uppdateringsspår",
-  "8e331bd08e2e005e": "Byter releasekanal för den webbaserade appen.",
   "36c7621ada1896ee": "Navigeringsposter",
   "660d62a2c17be79f": "Tema",
   "0acdabe0cc54abe7": "Följ systemet",
@@ -19353,15 +19324,14 @@
   ],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "Juridiskt",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "Granska",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Senaste",
   "cbf6a6bbc17e75e1": "Visa ett popup-meddelande när en annan tråd blir klar, misslyckas eller behöver indata eller godkännande medan appen har fokus.",
   "83ca942c7163904f": "Slå ihop matchande repon från olika miljöer.",
   "609da998ca13521e": "Ordningen på projekt i sidofältets projektväljare och kommandopaletten.",
@@ -20843,32 +20813,6 @@
   "aa30e856573729b0": "Kodblock, diffar, förhandsvisningar av filer och terminalen.",
   "08b028810a47dcf4": "Typografi",
   "a1fdf30827883729": ["Teckensnittsfamilj för ", ["title"]],
-  "f185179de4cad4e1": [
-    "Kunde inte hitta den senaste versionen av ",
-    ["label"],
-    " i miljöns npm-register."
-  ],
-  "6809d46f90948c8f": "Kontrollerar versioner…",
-  "9009d3dd5fa62bb6": ["Kunde inte byta till ", ["label"]],
-  "c92ee2b4eb62994b": ["Appen laddade inte ned något, varken ", ["version"], " eller nyare."],
-  "f33eefd0ed491c5f": [
-    "Appen laddade ned ",
-    ["downloaded"],
-    ", inte ",
-    ["version"],
-    " eller nyare."
-  ],
-  "203b0c7de6b8a59b": ["Byta till ", ["label"], "?"],
-  "b12bea69716ccd10": "Appens uppdateringar är avstängda här, så installera om den själv för att byta.",
-  "b5e89aa812a44aa8": "Om T3 Code inte öppnas igen efter omstarten öppnar du det igen.",
-  "af1ffbe630449b72": ["Byt till ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Byt till ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "Inga användningskällor har konfigurerats.",
   "2a942f0bc16dcc63": "HTTP-källa för kvoter",
   "d0c48c036ea14b08": [["name"], " · Inaktiverad"],
@@ -21188,7 +21132,6 @@
   "b5c67211f1634ede": "anpassa layout sidofält tråd rad kort gren worktree miljö dator projekt pull request ärenden terminaler agenter dölj flytta",
   "a9c3ac6e1ee4a822": "resonemang ansträngning tänkande staplar diagram ord etikett nivå inmatningsfält",
   "d588ba32a73e7116": "latex tex katex ekvationer formler markdown",
-  "083607c9731cf2e5": "dev nightly latest kanal grafik pill etikett dölj ingen",
   "d63f5cf5fed19b5b": "typografi typsnitt familj storlek system sans",
   "12133f2f0cd67b83": "typografi typsnitt familj storlek inmatningsfält inmatning",
   "f6fb2301f2796641": "typografi typsnitt familj storlek fast bredd monospace kodblock diffar filförhandsvisningar",
@@ -21274,9 +21217,8 @@
   "2446344cc0192553": "genererade trådtitlar versionshantering innehåll standardleverantör",
   "d503b7b5c884e329": "genererade trådtitlar prompt anpassad stil namngivning byt namn generera om",
   "4a586e2689f2d497": "om sök efter uppdateringar ladda ner installera uppgradera version",
-  "44d8a71d6a8af6ff": "versionskanal stabil latest nightly förhandsversion",
-  "57e546f4a6e5972e": "Kommandot t3",
-  "53950e7deed2d40e": "cli terminal skal sökväg installera kommandorad",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "Välkomstsida",
   "52cc0414cbdbfbcf": "introduktion konfiguration första start kom igång agenter importera projekt",
   "499860ca38e0c4e4": "Privacy",
@@ -21388,23 +21330,6 @@
       }
     ]
   ],
-  "9ca6dc8dd0127c29": "Uppdateringsspåret ändrades inte.",
-  "62a91a077eb715c2": [
-    "Appen hittade ",
-    ["found"],
-    ", som är äldre än ",
-    ["version"],
-    ". Försök igen om några minuter."
-  ],
-  "0a00f9710fca6bfb": ["Appen hittade ingen version av ", ["version"], " att installera."],
-  "041ee8b4635da2e2": ["Alla anslutna datorer har redan ", ["label"], "."],
-  "e8008eac68e87309": ["Ingen dator kan byta till ", ["label"], " nu."],
-  "a771da0f0109a587": [
-    "Alla anslutna datorer har redan ",
-    ["label"],
-    ". Detta sparar bara spåret."
-  ],
-  "8e37da8f57090188": ["Ingen dator kan byta till ", ["label"], " nu. Detta sparar bara spåret."],
   "1591611d81463719": "Den här anslutningen kan inte testa enhetsvärdar.",
   "abf442f5d96ccc55": "Kunde inte spara projektåtgärder",
   "6e3ed65e6d847101": "Ingen tillgänglig dator, eller en annan åtgärdsändring håller på att sparas.",
@@ -22020,6 +21945,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -22027,6 +21959,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -22139,6 +22072,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -22231,11 +22167,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {

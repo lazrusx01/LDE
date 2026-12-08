@@ -7373,7 +7373,7 @@
   "c65de112b48a66ed": "Añadir enlace de emparejamiento",
   "bc8ab792af1d656f": "Ejecuta en tu equipo:",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -7385,7 +7385,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -9188,7 +9188,6 @@
   "004b2b37fbbf025e": ["Gestionado por ", ["organization"], "."],
   "32fc030f2962f0cf": "Conéctate a este servidor para comprobar las versiones.",
   "14cba9a2080ebbc9": "Este servidor no permite consultas al registro. Actualízalo antes de cambiar de canal.",
-  "5d381e48fec89417": "No se pudo comprobar el registro npm de este entorno. Revisa la conexión y los ajustes del registro.",
   "86fc7cdafcf9b958": "Conéctate a un servidor para comprobar las versiones.",
   "b7aedb07ed89a954": "No se pudo saber si este entorno se ejecuta en este equipo.",
   "6f0b47519a5e3916": "El reenvío de puertos necesita la app de escritorio.",
@@ -13297,7 +13296,7 @@
   ],
   "e91952ce5869d80c": "ahora",
   "216ab7514aea1d61": "Empezar sin agente",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "Activar",
   "867aad9fa51d58df": "Configurar todos",
   "d45aa3e45e1f98e3": [
@@ -15845,20 +15844,12 @@
   "b35256ca61016104": "Añadir origen",
   "52814dd6f7d0a15c": "Añadir hub",
   "27b770d3402abfa2": "Avanzado",
-  "2f0c483a5aea8b35": "Ilustración",
-  "e1ade8e1d15f6e0d": "Ilustración de Nightly",
-  "e37677a15b1dc4dc": "Ilustración de Dev",
-  "83e9890e28774019": "Etiqueta de versión",
   "fa19d6dfe885a810": "Cómodo",
   "82489df317cb56f7": "Ancho",
   "238e97d628be7d44": "Completo",
   "3030dbd27556b44d": "Igual que el chat",
   "6e884c1f8bd20472": "Palabra",
   "355a2fee28a2a337": "Barras",
-  "9d870d19f23c6721": "Solo los temas integrados muestran ilustración, así que este tema muestra la etiqueta de versión.",
-  "054c67007b708d88": "Solo los temas integrados muestran ilustración.",
-  "ad0aa38ee9fe8b32": "Elige cómo se identifican los entornos Dev y Nightly.",
-  "ae855c2abea26b43": "Muestra la ilustración de Dev o Nightly en la cabecera de la barra lateral.",
   "a995ac8a302b6845": "Colores y temas",
   "ae718f151c87307e": "Interfaz",
   "409e93ab18470e6c": "Ajusta el contraste de los colores y los bordes en toda la interfaz.",
@@ -15885,8 +15876,6 @@
   "d63c0bde4186681f": "Define la rapidez con la que se abren y cierran los paneles.",
   "a7bf434e6b31c8fd": "Duración de la animación de los paneles",
   "2d88cd7fbd517a40": "Restablecer las animaciones de paneles al valor predeterminado",
-  "8e7e8ecec78893de": "Restablecer la identificación del entorno al valor predeterminado",
-  "1c5bd1c48e01c189": "Identificación del entorno",
   "505798f02721ab9f": "Mantén los controles de rama y worktree debajo del cuadro de mensaje después de que empiece un hilo.",
   "ce581268956c79c1": "Restablecer el contexto del cuadro de mensaje al valor predeterminado",
   "b5b841f1f227da08": "Mantener visible el contexto del cuadro de mensaje en los hilos activos",
@@ -16255,15 +16244,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "No se pudo instalar t3",
-  "53d25c6a8148e181": "No se pudo quitar t3",
-  "c5e4d388ae5d901d": "No se pudo añadir t3 al PATH",
-  "c194e14b8355cfd1": [
-    "Otro t3 en ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    " se ejecuta primero en una terminal nueva. Quítalo para usar el de T3 Code."
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "Ejecuta la CLI de T3 Code como `t3` desde cualquier terminal.",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": ["Instalado en ", ["path"], ". Abre una terminal nueva para usarlo."],
   "08a21c563e58a6e1": [
     "Instalado en ",
@@ -16273,10 +16262,10 @@
     ". Abre una terminal nueva para usarlo."
   ],
   "0f4950bf5da43e32": ["Instalado en ", ["path"], ", que aún no está en tu PATH."],
-  "06d1d1d6663b2bf2": [
-    "Instalado en ",
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    ", que aún no está en tu PATH. Añade su carpeta a tu PATH para ejecutar `t3`."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "Quitar",
   "5a7141d30e272792": "Instalar",
@@ -19264,24 +19253,6 @@
   "93a0de7f3ff8287b": "Buscar actualizaciones",
   "68898ceffcc969e0": "Actualización disponible.",
   "074d225fd9ccdd66": "Versión actual de la aplicación.",
-  "57c78e9c8d07f649": [
-    ["policy"],
-    " Las compilaciones Nightly no están disponibles; cambia a Stable para seguir recibiendo actualizaciones."
-  ],
-  "ca076b96fd7c5815": [["policy"], " Las compilaciones Nightly no están disponibles."],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " máquina aún ejecuta ", ["track"], "."],
-        "other": [["count"], " máquinas aún ejecutan ", ["track"], "."]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "Cambia esta app y todas las máquinas conectadas cuya base de datos admita la versión de destino.",
-  "22ebda96e6e5d30b": "Canal de actualizaciones",
-  "8e331bd08e2e005e": "Cambia el canal de versiones de la app alojada.",
   "36c7621ada1896ee": "Elementos de navegación",
   "660d62a2c17be79f": "Tema",
   "0acdabe0cc54abe7": "Seguir al sistema",
@@ -19462,15 +19433,14 @@
   ],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "Legal",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "Revisar",
-  "7c0512387c3a42ea": "Estable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Última",
   "cbf6a6bbc17e75e1": "Muestra un aviso cuando otro hilo termina, falla o necesita una respuesta o aprobación mientras la app está en primer plano.",
   "83ca942c7163904f": "Combina los repositorios coincidentes de distintos entornos.",
   "609da998ca13521e": "Orden de los proyectos en el selector de la barra lateral y en la paleta de comandos.",
@@ -20938,32 +20908,6 @@
   "aa30e856573729b0": "Bloques de código, diffs, vistas previas de archivos y la terminal.",
   "08b028810a47dcf4": "Tipografía",
   "a1fdf30827883729": ["Familia de ", ["title"]],
-  "f185179de4cad4e1": [
-    "No se encontró la última versión de ",
-    ["label"],
-    " en el registro npm de este entorno."
-  ],
-  "6809d46f90948c8f": "Comprobando versiones…",
-  "9009d3dd5fa62bb6": ["No se pudo cambiar a ", ["label"]],
-  "c92ee2b4eb62994b": ["Esta app no descargó nada, ni ", ["version"], " ni una más reciente."],
-  "f33eefd0ed491c5f": [
-    "Esta app descargó ",
-    ["downloaded"],
-    ", no ",
-    ["version"],
-    " ni una más reciente."
-  ],
-  "203b0c7de6b8a59b": ["¿Cambiar a ", ["label"], "?"],
-  "b12bea69716ccd10": "Las actualizaciones de esta app están desactivadas aquí, así que reinstálala tú para cambiar.",
-  "b5e89aa812a44aa8": "Si T3 Code no se vuelve a abrir tras reiniciarse, ábrelo de nuevo.",
-  "af1ffbe630449b72": ["Cambiar a ", ["label"]],
-  "3f2a49a89d19f97d": [
-    "Cambiar a ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "72c93eccca3a0af2": "No hay fuentes de uso configuradas.",
   "2a942f0bc16dcc63": "Fuente de cuotas HTTP",
   "d0c48c036ea14b08": [["name"], " · Deshabilitado"],
@@ -21283,7 +21227,6 @@
   "b5c67211f1634ede": "personalizar diseño barra lateral hilo fila tarjeta línea rama worktree entorno máquina proyecto pull request incidencias terminales agentes ocultar mover",
   "a9c3ac6e1ee4a822": "esfuerzo de razonamiento pensamiento barras gráfico palabra etiqueta nivel cuadro mensaje compositor",
   "d588ba32a73e7116": "latex tex katex ecuaciones fórmulas markdown",
-  "083607c9731cf2e5": "dev nightly latest canal ilustración píldora etiqueta ocultar ninguno",
   "d63f5cf5fed19b5b": "tipografía familia tamaño sistema sans",
   "12133f2f0cd67b83": "tipografía familia tamaño cuadro mensaje compositor entrada",
   "f6fb2301f2796641": "tipografía familia tamaño monoespaciada bloques de código diffs vistas previas de archivos",
@@ -21369,9 +21312,8 @@
   "2446344cc0192553": "títulos de hilos generados control de versiones contenido proveedor predeterminado",
   "d503b7b5c884e329": "títulos de hilos generados prompt estilo personalizado nombres renombrar regenerar",
   "4a586e2689f2d497": "acerca de buscar actualizaciones descargar instalar actualizar versión",
-  "44d8a71d6a8af6ff": "canal de versiones estable latest nightly preliminar",
-  "57e546f4a6e5972e": "Comando t3",
-  "53950e7deed2d40e": "cli terminal shell ruta instalar línea de comandos",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "Página de bienvenida",
   "52cc0414cbdbfbcf": "bienvenida configuración primer inicio primeros pasos agentes importar proyectos",
   "499860ca38e0c4e4": "Privacy",
@@ -21482,31 +21424,6 @@
         ]
       }
     ]
-  ],
-  "9ca6dc8dd0127c29": "El canal de actualizaciones no cambió.",
-  "62a91a077eb715c2": [
-    "Esta app encontró ",
-    ["found"],
-    ", que es anterior a ",
-    ["version"],
-    ". Inténtalo de nuevo en unos minutos."
-  ],
-  "0a00f9710fca6bfb": [
-    "Esta app no encontró ninguna compilación de ",
-    ["version"],
-    " que instalar."
-  ],
-  "041ee8b4635da2e2": ["Todas las máquinas conectadas ya están en ", ["label"], "."],
-  "e8008eac68e87309": ["Ninguna máquina puede cambiar a ", ["label"], " ahora."],
-  "a771da0f0109a587": [
-    "Todas las máquinas conectadas ya están en ",
-    ["label"],
-    ". Esto solo guarda el canal."
-  ],
-  "8e37da8f57090188": [
-    "Ninguna máquina puede cambiar a ",
-    ["label"],
-    " ahora. Esto solo guarda el canal."
   ],
   "1591611d81463719": "Esta conexión no puede probar los hosts de dispositivos.",
   "abf442f5d96ccc55": "No se pudieron guardar las acciones del proyecto",
@@ -22129,6 +22046,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -22136,6 +22060,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -22248,6 +22173,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -22340,11 +22268,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {

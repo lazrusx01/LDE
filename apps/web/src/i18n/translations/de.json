@@ -7442,7 +7442,7 @@
   "c65de112b48a66ed": "Kopplungslink hinzufügen",
   "bc8ab792af1d656f": "Auf deinem Computer ausführen:",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -7454,7 +7454,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -9278,7 +9278,6 @@
   "004b2b37fbbf025e": ["Verwaltet von ", ["organization"], "."],
   "32fc030f2962f0cf": "Verbinde dich mit diesem Server, um nach Releases zu suchen.",
   "14cba9a2080ebbc9": "Dieser Server unterstützt keine Registry-Abfragen. Aktualisiere ihn, bevor du den Kanal wechselst.",
-  "5d381e48fec89417": "Die npm-Registry dieser Umgebung konnte nicht geprüft werden. Prüfe die Verbindung und die Registry-Einstellungen.",
   "86fc7cdafcf9b958": "Verbinde dich mit einem Server, um nach Releases zu suchen.",
   "b7aedb07ed89a954": "Es ließ sich nicht feststellen, ob diese Umgebung auf diesem Computer läuft.",
   "6f0b47519a5e3916": "Portweiterleitung braucht die Desktop-App.",
@@ -13438,7 +13437,7 @@
   ],
   "e91952ce5869d80c": "jetzt",
   "216ab7514aea1d61": "Ohne Agenten starten",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "Aktivieren",
   "867aad9fa51d58df": "Alle einrichten",
   "d45aa3e45e1f98e3": [
@@ -15911,20 +15910,12 @@
   "b35256ca61016104": "Quelle hinzufügen",
   "52814dd6f7d0a15c": "Hub hinzufügen",
   "27b770d3402abfa2": "Erweitert",
-  "2f0c483a5aea8b35": "Artwork",
-  "e1ade8e1d15f6e0d": "Nightly-Artwork",
-  "e37677a15b1dc4dc": "Dev-Artwork",
-  "83e9890e28774019": "Versions-Badge",
   "fa19d6dfe885a810": "Komfortabel",
   "82489df317cb56f7": "Breit",
   "238e97d628be7d44": "Voll",
   "3030dbd27556b44d": "Wie Chat",
   "6e884c1f8bd20472": "Wort",
   "355a2fee28a2a337": "Balken",
-  "9d870d19f23c6721": "Nur integrierte Designs zeigen Artwork, daher zeigt dieses Design das Versions-Badge.",
-  "054c67007b708d88": "Nur integrierte Designs zeigen Artwork.",
-  "ad0aa38ee9fe8b32": "Wähle, wie Dev- und Nightly-Umgebungen gekennzeichnet werden.",
-  "ae855c2abea26b43": "Dev- oder Nightly-Artwork im Kopf der Seitenleiste anzeigen.",
   "a995ac8a302b6845": "Farben & Designs",
   "ae718f151c87307e": "Oberfläche",
   "409e93ab18470e6c": "Passe den Kontrast von Farben und Rahmen in der ganzen Oberfläche an.",
@@ -15951,8 +15942,6 @@
   "d63c0bde4186681f": "Lege fest, wie schnell Panels sich öffnen und schließen.",
   "a7bf434e6b31c8fd": "Dauer der Panel-Animation",
   "2d88cd7fbd517a40": "Panel-Animationen auf Standard zurücksetzen",
-  "8e7e8ecec78893de": "Umgebungskennzeichnung auf Standard zurücksetzen",
-  "1c5bd1c48e01c189": "Umgebungskennzeichnung",
   "505798f02721ab9f": "Branch- und Worktree-Steuerelemente nach dem Start eines Threads unter dem Eingabefeld behalten.",
   "ce581268956c79c1": "Kontext im Eingabefeld auf Standard zurücksetzen",
   "b5b841f1f227da08": "Kontext des Eingabefelds in aktiven Threads sichtbar halten",
@@ -16331,15 +16320,15 @@
       "v": "v"
     }
   ],
-  "e2965944edd98775": "t3 konnte nicht installiert werden",
-  "53d25c6a8148e181": "t3 konnte nicht entfernt werden",
-  "c5e4d388ae5d901d": "t3 konnte nicht zu PATH hinzugefügt werden",
-  "c194e14b8355cfd1": [
-    "Ein anderes t3 unter ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    " wird in einem neuen Terminal zuerst ausgeführt. Entferne es, um das von T3 Code zu verwenden."
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "Die CLI von T3 Code als `t3` in jedem Terminal ausführen.",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": [
     "Installiert unter ",
     ["path"],
@@ -16353,10 +16342,10 @@
     " zu PATH hinzugefügt. Öffne ein neues Terminal, um es zu verwenden."
   ],
   "0f4950bf5da43e32": ["Installiert unter ", ["path"], ", das noch nicht in deinem PATH ist."],
-  "06d1d1d6663b2bf2": [
-    "Installiert unter ",
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    ", das noch nicht in deinem PATH ist. Füge den Ordner zu deinem PATH hinzu, um `t3` auszuführen."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "Entfernen",
   "5a7141d30e272792": "Installieren",
@@ -19331,24 +19320,6 @@
   "93a0de7f3ff8287b": "Nach Updates suchen",
   "68898ceffcc969e0": "Update verfügbar.",
   "074d225fd9ccdd66": "Aktuelle Version der Anwendung.",
-  "57c78e9c8d07f649": [
-    ["policy"],
-    " Nightly-Builds sind nicht verfügbar; wechsle zu Stable, um weiterhin Updates zu erhalten."
-  ],
-  "ca076b96fd7c5815": [["policy"], " Nightly-Builds sind nicht verfügbar."],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " Rechner verwendet noch ", ["track"], "."],
-        "other": [["count"], " Rechner verwenden noch ", ["track"], "."]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "Stellt diese App und jeden verbundenen Rechner um, dessen Datenbank die Ziel-Version unterstützt.",
-  "22ebda96e6e5d30b": "Update-Kanal",
-  "8e331bd08e2e005e": "Stellt den Release-Kanal der gehosteten App um.",
   "36c7621ada1896ee": "Navigationseinträge",
   "660d62a2c17be79f": "Design",
   "0acdabe0cc54abe7": "System folgen",
@@ -19529,15 +19500,14 @@
   ],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "Rechtliches",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "Review",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "Neueste",
   "cbf6a6bbc17e75e1": "Einen Hinweis anzeigen, wenn ein anderer Thread fertig ist, fehlschlägt oder auf Eingabe oder Genehmigung wartet, während die App aktiv ist.",
   "83ca942c7163904f": "Gleiche Repositorys aus verschiedenen Umgebungen zusammenfassen.",
   "609da998ca13521e": "Reihenfolge der Projekte in der Projektauswahl der Seitenleiste und in der Befehlspalette.",
@@ -21023,33 +20993,6 @@
   "aa30e856573729b0": "Codeblöcke, Diffs, Dateivorschauen und das Terminal.",
   "08b028810a47dcf4": "Typografie",
   "a1fdf30827883729": ["Schriftfamilie für ", ["title"]],
-  "f185179de4cad4e1": [
-    "Die neueste Version von ",
-    ["label"],
-    " wurde in der npm-Registry dieser Umgebung nicht gefunden."
-  ],
-  "6809d46f90948c8f": "Versionen werden geprüft…",
-  "9009d3dd5fa62bb6": ["Wechsel zu ", ["label"], " nicht möglich"],
-  "c92ee2b4eb62994b": ["Diese App hat nichts heruntergeladen, weder ", ["version"], " noch neuer."],
-  "f33eefd0ed491c5f": [
-    "Diese App hat ",
-    ["downloaded"],
-    " heruntergeladen, nicht ",
-    ["version"],
-    " oder neuer."
-  ],
-  "203b0c7de6b8a59b": ["Zu ", ["label"], " wechseln?"],
-  "b12bea69716ccd10": "Updates dieser App sind hier deaktiviert, daher musst du sie selbst neu installieren, um zu wechseln.",
-  "b5e89aa812a44aa8": "Falls sich T3 Code nach dem Neustart nicht wieder öffnet, öffne es erneut.",
-  "af1ffbe630449b72": ["Zu ", ["label"], " wechseln"],
-  "3f2a49a89d19f97d": [
-    "Zu ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " wechseln"
-  ],
   "72c93eccca3a0af2": "Keine Nutzungsquellen konfiguriert.",
   "2a942f0bc16dcc63": "HTTP-Kontingentquelle",
   "d0c48c036ea14b08": [["name"], " · Deaktiviert"],
@@ -21372,7 +21315,6 @@
   "b5c67211f1634ede": "anpassen layout seitenleiste thread zeile karte branch worktree umgebung rechner projekt pull request issues terminals agenten ausblenden verschieben",
   "a9c3ac6e1ee4a822": "reasoning aufwand denken balken grafik wort bezeichnung stufe eingabefeld",
   "d588ba32a73e7116": "latex tex katex gleichungen formeln markdown",
-  "083607c9731cf2e5": "dev nightly latest kanal artwork badge bezeichnung ausblenden keine",
   "d63f5cf5fed19b5b": "typografie schriftart größe system sans",
   "12133f2f0cd67b83": "typografie schriftart größe eingabefeld eingabe",
   "f6fb2301f2796641": "typografie schriftart größe monospace codeblöcke diffs dateivorschauen",
@@ -21458,9 +21400,8 @@
   "2446344cc0192553": "generierte thread-titel versionskontrolle inhalt standard anbieter",
   "d503b7b5c884e329": "generierte thread-titel prompt benutzerdefiniert stil benennung umbenennen neu generieren",
   "4a586e2689f2d497": "info nach updates suchen herunterladen installieren upgrade version",
-  "44d8a71d6a8af6ff": "release-kanal stabil latest nightly vorabversion",
-  "57e546f4a6e5972e": "t3-Befehl",
-  "53950e7deed2d40e": "cli terminal shell pfad installieren kommandozeile",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "Willkommensseite",
   "52cc0414cbdbfbcf": "onboarding einrichtung erster start erste schritte agenten import projekte",
   "499860ca38e0c4e4": "Privacy",
@@ -21571,31 +21512,6 @@
         ]
       }
     ]
-  ],
-  "9ca6dc8dd0127c29": "Der Update-Kanal hat sich nicht geändert.",
-  "62a91a077eb715c2": [
-    "Diese App hat ",
-    ["found"],
-    " gefunden, das älter als ",
-    ["version"],
-    " ist. Versuch es in ein paar Minuten erneut."
-  ],
-  "0a00f9710fca6bfb": [
-    "Diese App hat keinen Build von ",
-    ["version"],
-    " zum Installieren gefunden."
-  ],
-  "041ee8b4635da2e2": ["Jeder verbundene Rechner ist bereits auf ", ["label"], "."],
-  "e8008eac68e87309": ["Kein Rechner kann jetzt zu ", ["label"], " wechseln."],
-  "a771da0f0109a587": [
-    "Jeder verbundene Rechner ist bereits auf ",
-    ["label"],
-    ". Es wird nur der Kanal gespeichert."
-  ],
-  "8e37da8f57090188": [
-    "Kein Rechner kann jetzt zu ",
-    ["label"],
-    " wechseln. Es wird nur der Kanal gespeichert."
   ],
   "1591611d81463719": "Diese Verbindung kann keine Geräte-Hosts testen.",
   "abf442f5d96ccc55": "Projektaktionen konnten nicht gespeichert werden",
@@ -22224,6 +22140,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -22231,6 +22154,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -22343,6 +22267,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -22435,11 +22362,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {

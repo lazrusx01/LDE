@@ -284,6 +284,17 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
               .pipe(Effect.orElseSucceed(() => 0))
           : 0;
 
+      const changedFiles =
+        ctx.targetBranch !== null && aheadCount > 0
+          ? yield* git
+              .changedFilesBetweenRefs({
+                cwd: ctx.targetCwd,
+                baseRef: ctx.targetBranch,
+                headRef: branch,
+              })
+              .pipe(Effect.orElseSucceed(() => [] as const))
+          : ([] as const);
+
       const conflictCheck =
         ctx.targetBranch !== null && aheadCount > 0 && !alreadyAncestor
           ? yield* git
@@ -322,6 +333,7 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
         dirtyFileCount,
         wouldConflict: conflictCheck.conflicted,
         conflictFiles: [...conflictCheck.conflictFiles],
+        changedFiles: [...changedFiles],
         status,
         detail: null,
       });

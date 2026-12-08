@@ -6910,7 +6910,7 @@
   "c65de112b48a66ed": "페어링 링크 추가",
   "bc8ab792af1d656f": "컴퓨터에서 실행:",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -6922,7 +6922,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -8601,7 +8601,6 @@
   "004b2b37fbbf025e": [["organization"], "에서 관리합니다."],
   "32fc030f2962f0cf": "릴리스를 확인하려면 이 서버에 연결하세요.",
   "14cba9a2080ebbc9": "이 서버는 레지스트리 조회를 지원하지 않습니다. 트랙을 전환하기 전에 업데이트하세요.",
-  "5d381e48fec89417": "이 환경의 npm 레지스트리를 확인할 수 없습니다. 연결 및 레지스트리 설정을 확인하세요.",
   "86fc7cdafcf9b958": "릴리스를 확인하려면 서버에 연결하세요.",
   "b7aedb07ed89a954": "이 환경이 이 컴퓨터에서 실행 중인지 확인할 수 없습니다.",
   "6f0b47519a5e3916": "포트 포워딩은 데스크톱 앱이 필요합니다.",
@@ -12567,7 +12566,7 @@
   ],
   "e91952ce5869d80c": "지금",
   "216ab7514aea1d61": "에이전트 없이 시작",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "켜기",
   "867aad9fa51d58df": "모두 설정",
   "d45aa3e45e1f98e3": [
@@ -14954,20 +14953,12 @@
   "b35256ca61016104": "소스 추가",
   "52814dd6f7d0a15c": "허브 추가",
   "27b770d3402abfa2": "고급",
-  "2f0c483a5aea8b35": "아트워크",
-  "e1ade8e1d15f6e0d": "Nightly 아트워크",
-  "e37677a15b1dc4dc": "Dev 아트워크",
-  "83e9890e28774019": "버전 배지",
   "fa19d6dfe885a810": "보통",
   "82489df317cb56f7": "넓게",
   "238e97d628be7d44": "전체",
   "3030dbd27556b44d": "채팅에 맞춤",
   "6e884c1f8bd20472": "단어",
   "355a2fee28a2a337": "막대",
-  "9d870d19f23c6721": "기본 제공 테마에만 아트워크가 표시되므로 이 테마는 버전 배지를 표시합니다.",
-  "054c67007b708d88": "기본 제공 테마에만 아트워크가 표시됩니다.",
-  "ad0aa38ee9fe8b32": "Dev 및 Nightly 환경을 구분하는 방법을 선택합니다.",
-  "ae855c2abea26b43": "사이드바 헤더에 Dev 또는 Nightly 아트워크를 표시합니다.",
   "a995ac8a302b6845": "색 및 테마",
   "ae718f151c87307e": "인터페이스",
   "409e93ab18470e6c": "인터페이스 전체의 색과 테두리 대비를 조정합니다.",
@@ -14994,8 +14985,6 @@
   "d63c0bde4186681f": "패널이 열리고 닫히는 속도를 설정합니다.",
   "a7bf434e6b31c8fd": "패널 애니메이션 지속 시간",
   "2d88cd7fbd517a40": "패널 애니메이션 기본값으로 재설정",
-  "8e7e8ecec78893de": "환경 구분 기본값으로 재설정",
-  "1c5bd1c48e01c189": "환경 구분",
   "505798f02721ab9f": "스레드가 시작된 후에도 브랜치 및 워크트리 컨트롤을 입력창 아래에 유지합니다.",
   "ce581268956c79c1": "입력창 컨텍스트 기본값으로 재설정",
   "b5b841f1f227da08": "활성 스레드에서 입력창 컨텍스트 계속 표시",
@@ -15350,15 +15339,15 @@
     },
     ")"
   ],
-  "e2965944edd98775": "t3를 설치할 수 없습니다",
-  "53d25c6a8148e181": "t3를 제거할 수 없습니다",
-  "c5e4d388ae5d901d": "t3를 PATH에 추가할 수 없습니다",
-  "c194e14b8355cfd1": [
-    "새 터미널에서는 ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    "의 다른 t3가 먼저 실행됩니다. T3 Code의 t3를 사용하려면 해당 항목을 제거하세요."
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "어느 터미널에서나 T3 Code의 CLI를 `t3`로 실행합니다.",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": [["path"], "에 설치되었습니다. 사용하려면 새 터미널을 여세요."],
   "08a21c563e58a6e1": [
     ["path"],
@@ -15367,9 +15356,10 @@
     "에서 PATH에 추가되었습니다. 사용하려면 새 터미널을 여세요."
   ],
   "0f4950bf5da43e32": [["path"], "에 설치되었지만 아직 PATH에 없습니다."],
-  "06d1d1d6663b2bf2": [
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    "에 설치되었지만 아직 PATH에 없습니다. `t3`를 실행하려면 해당 폴더를 PATH에 추가하세요."
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "제거",
   "5a7141d30e272792": "설치",
@@ -18250,23 +18240,6 @@
   "93a0de7f3ff8287b": "업데이트 확인",
   "68898ceffcc969e0": "업데이트가 있습니다.",
   "074d225fd9ccdd66": "애플리케이션의 현재 버전입니다.",
-  "57c78e9c8d07f649": [
-    ["policy"],
-    " Nightly 빌드를 사용할 수 없습니다. 계속 업데이트를 받으려면 Stable로 전환하세요."
-  ],
-  "ca076b96fd7c5815": [["policy"], " Nightly 빌드를 사용할 수 없습니다."],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["머신 ", ["count"], "대가 아직 ", ["track"], "을(를) 실행합니다."]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "이 앱과, 대상 릴리스가 데이터베이스를 지원하는 연결된 모든 머신을 전환합니다.",
-  "22ebda96e6e5d30b": "업데이트 트랙",
-  "8e331bd08e2e005e": "호스팅된 앱의 릴리스 채널을 전환합니다.",
   "36c7621ada1896ee": "탐색 항목",
   "660d62a2c17be79f": "테마",
   "0acdabe0cc54abe7": "시스템 설정 따르기",
@@ -18447,15 +18420,14 @@
   ],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "법적 고지",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "검토",
-  "7c0512387c3a42ea": "Stable",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "최신",
   "cbf6a6bbc17e75e1": "이 앱이 활성 상태일 때 다른 스레드가 완료되거나 실패하거나, 입력 또는 승인이 필요하면 토스트 알림을 표시합니다.",
   "83ca942c7163904f": "여러 환경에 있는 같은 저장소를 하나로 묶어 표시합니다.",
   "609da998ca13521e": "사이드바 프로젝트 선택기와 명령 팔레트에 표시되는 프로젝트 순서입니다.",
@@ -19895,36 +19867,6 @@
   "aa30e856573729b0": "코드 블록, 변경 사항, 파일 미리 보기, 터미널입니다.",
   "08b028810a47dcf4": "타이포그래피",
   "a1fdf30827883729": [["title"], " 글꼴 패밀리"],
-  "f185179de4cad4e1": [
-    "이 환경의 npm 레지스트리에서 최신 ",
-    ["label"],
-    " 릴리스를 찾을 수 없습니다."
-  ],
-  "6809d46f90948c8f": "릴리스 확인 중…",
-  "9009d3dd5fa62bb6": [["label"], "(으)로 전환할 수 없습니다"],
-  "c92ee2b4eb62994b": [
-    "이 앱은 ",
-    ["version"],
-    " 이상을 다운로드하지 않았습니다. 다운로드된 항목이 없습니다."
-  ],
-  "f33eefd0ed491c5f": [
-    "이 앱은 ",
-    ["version"],
-    " 이상이 아닌 ",
-    ["downloaded"],
-    "을(를) 다운로드했습니다."
-  ],
-  "203b0c7de6b8a59b": [["label"], "(으)로 전환할까요?"],
-  "b12bea69716ccd10": "여기에서는 이 앱의 업데이트가 꺼져 있으므로 전환하려면 직접 다시 설치하세요.",
-  "b5e89aa812a44aa8": "다시 시작한 후 T3 Code가 다시 열리지 않으면 직접 여세요.",
-  "af1ffbe630449b72": [["label"], "(으)로 전환"],
-  "3f2a49a89d19f97d": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "(으)로 전환"
-  ],
   "72c93eccca3a0af2": "구성된 사용량 소스가 없습니다.",
   "2a942f0bc16dcc63": "HTTP 할당량 소스",
   "d0c48c036ea14b08": [["name"], " · 사용 안 함"],
@@ -20245,7 +20187,6 @@
   "b5c67211f1634ede": "사용자 지정 레이아웃 사이드바 스레드 행 카드 줄 브랜치 워크트리 환경 머신 프로젝트 풀 리퀘스트 이슈 터미널 에이전트 숨기기 이동",
   "a9c3ac6e1ee4a822": "추론 수준 생각 막대 그래프 단어 레이블 수준 입력창",
   "d588ba32a73e7116": "latex tex katex 수식 공식 마크다운",
-  "083607c9731cf2e5": "dev nightly latest 채널 아트워크 알약 레이블 숨기기 없음",
   "d63f5cf5fed19b5b": "타이포그래피 글꼴 크기 시스템 산세리프",
   "12133f2f0cd67b83": "타이포그래피 글꼴 크기 입력창 입력",
   "f6fb2301f2796641": "타이포그래피 글꼴 크기 고정폭 코드 블록 변경 사항 파일 미리 보기",
@@ -20331,9 +20272,8 @@
   "2446344cc0192553": "생성된 스레드 제목 소스 제어 콘텐츠 기본 제공자",
   "d503b7b5c884e329": "생성된 스레드 제목 프롬프트 사용자 지정 스타일 이름 지정 이름 바꾸기 다시 생성",
   "4a586e2689f2d497": "정보 업데이트 확인 다운로드 설치 업그레이드 릴리스",
-  "44d8a71d6a8af6ff": "릴리스 채널 안정 latest nightly 사전 릴리스",
-  "57e546f4a6e5972e": "t3 명령",
-  "53950e7deed2d40e": "CLI 터미널 셸 경로 설치 명령줄",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "시작 페이지",
   "52cc0414cbdbfbcf": "온보딩 설정 첫 실행 시작하기 에이전트 프로젝트 가져오기",
   "499860ca38e0c4e4": "Privacy",
@@ -20431,23 +20371,6 @@
         "other": ["동시에 최대 기기 ", ["count"], "대, 각 기기는 ", ["minutes"], "분 후 반환"]
       }
     ]
-  ],
-  "9ca6dc8dd0127c29": "업데이트 트랙이 변경되지 않았습니다.",
-  "62a91a077eb715c2": [
-    "이 앱이 ",
-    ["version"],
-    "보다 오래된 ",
-    ["found"],
-    "을(를) 찾았습니다. 몇 분 후 다시 시도하세요."
-  ],
-  "0a00f9710fca6bfb": ["이 앱이 설치할 ", ["version"], " 빌드를 찾지 못했습니다."],
-  "041ee8b4635da2e2": ["연결된 모든 머신이 이미 ", ["label"], "에 있습니다."],
-  "e8008eac68e87309": ["지금 ", ["label"], "(으)로 전환할 수 있는 머신이 없습니다."],
-  "a771da0f0109a587": ["연결된 모든 머신이 이미 ", ["label"], "에 있습니다. 트랙만 저장합니다."],
-  "8e37da8f57090188": [
-    "지금 ",
-    ["label"],
-    "(으)로 전환할 수 있는 머신이 없습니다. 트랙만 저장합니다."
   ],
   "1591611d81463719": "이 연결로는 기기 호스트를 테스트할 수 없습니다.",
   "abf442f5d96ccc55": "프로젝트 작업을 저장하지 못했습니다",
@@ -21034,6 +20957,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -21041,6 +20971,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -21153,6 +21084,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -21245,11 +21179,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {

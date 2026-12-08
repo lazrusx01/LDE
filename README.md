@@ -1,8 +1,10 @@
-<h1 align="center">LDE</h1>
+<p align="center">
+  <img src="./assets/prod/logo.svg" alt="LDE — Lazrus Development Environment" width="96" />
+</p>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">LDE — Lazrus Development Environment</p>
 
-LDE runs the coding agents on your machine and gives them one fast interface with interactive multi-agent teams, worktree coworkers, and remote access.
+LDE (Lazrus Development Environment) runs the coding agents on your machine and gives them one fast interface with interactive multi-agent teams, worktree coworkers, and remote access.
 
 It works with Claude Code, Codex, OpenCode, Grok Build, Antigravity, Kiro, Pi, Muse Code, fx, and any [ACP](./docs/user/providers-acp.md) agent installed on your computer.
 

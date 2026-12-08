@@ -420,8 +420,8 @@ function TelemetryNotice({
   return (
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       <T>
-        LDE runs locally on your machine or self-hosted server and does not send telemetry to T3
-        Tools.
+        LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and
+        does not send telemetry to T3 Tools.
       </T>
     </p>
   );

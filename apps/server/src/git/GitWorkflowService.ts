@@ -166,6 +166,11 @@ export class GitWorkflowService extends Context.Service<
       readonly baseRef: string;
       readonly headRef: string;
     }) => Effect.Effect<number, GitCommandError>;
+    readonly changedFilesBetweenRefs: (input: {
+      readonly cwd: string;
+      readonly baseRef: string;
+      readonly headRef: string;
+    }) => Effect.Effect<ReadonlyArray<string>, GitCommandError>;
     readonly isAncestor: (input: {
       readonly cwd: string;
       readonly ancestorRef: string;
@@ -640,6 +645,17 @@ export const make = Effect.gen(function* () {
       const parsed = Number.parseInt(result.stdout.trim(), 10);
       return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
     }),
+    changedFilesBetweenRefs: Effect.fn("GitWorkflowService.changedFilesBetweenRefs")(
+      function* (input) {
+        yield* ensureGitCommand("GitWorkflowService.changedFilesBetweenRefs", input.cwd);
+        const result = yield* git.execute({
+          operation: "GitWorkflowService.changedFilesBetweenRefs",
+          cwd: input.cwd,
+          args: ["diff", "--name-only", "-z", `${input.baseRef}...${input.headRef}`],
+        });
+        return result.stdout.split("\0").filter((entry) => entry.length > 0);
+      },
+    ),
     isAncestor: Effect.fn("GitWorkflowService.isAncestor")(function* (input) {
       yield* ensureGitCommand("GitWorkflowService.isAncestor", input.cwd);
       const result = yield* git.execute({

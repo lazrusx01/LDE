@@ -24,7 +24,7 @@ export function StandalonePageHeader({
     <>
       <div className="flex items-baseline justify-between gap-3 text-muted-foreground">
         <span className="flex items-center gap-1.5" role="img" aria-label="LDE">
-          <T3Wordmark className="h-3.5 w-auto shrink-0 text-foreground" aria-hidden />
+          <T3Wordmark className="h-5 w-auto shrink-0 text-foreground" aria-hidden />
         </span>
         {context ? <span className="text-sm">{context}</span> : null}
       </div>

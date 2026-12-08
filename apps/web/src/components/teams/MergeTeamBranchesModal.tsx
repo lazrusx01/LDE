@@ -84,6 +84,11 @@ function formatWorkerBranchStatus(
 
 function WorkerBranchRow({ worker }: { readonly worker: TeamMergeWorkerPreview }) {
   const gt = useGT();
+  const [showAllFiles, setShowAllFiles] = useState(false);
+  const changedFiles = worker.changedFiles ?? [];
+  const visibleFiles = showAllFiles ? changedFiles : changedFiles.slice(0, 4);
+  const hiddenFileCount = Math.max(0, changedFiles.length - visibleFiles.length);
+
   return (
     <div className="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-card/60 px-3 py-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -102,6 +107,13 @@ function WorkerBranchRow({ worker }: { readonly worker: TeamMergeWorkerPreview }
               +<Var>{worker.aheadCount}</Var>
             </Badge>
           ) : null}
+          {changedFiles.length > 0 ? (
+            <Badge size="sm" variant="outline">
+              <T>
+                <Var>{changedFiles.length}</Var> files
+              </T>
+            </Badge>
+          ) : null}
           {worker.dirtyFileCount > 0 ? (
             <Badge size="sm" variant="warning">
               <T>
@@ -114,6 +126,35 @@ function WorkerBranchRow({ worker }: { readonly worker: TeamMergeWorkerPreview }
           </Badge>
         </div>
       </div>
+      {changedFiles.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-1 text-2xs text-muted-foreground">
+          {visibleFiles.map((filePath) => (
+            <span
+              key={filePath}
+              className="max-w-full truncate rounded bg-muted/40 px-1.5 py-0.5 font-mono"
+            >
+              {filePath}
+            </span>
+          ))}
+          {hiddenFileCount > 0 ? (
+            <button
+              type="button"
+              className="cursor-pointer rounded px-1 py-0.5 text-2xs font-medium text-primary hover:underline"
+              onClick={() => setShowAllFiles(true)}
+            >
+              +<Var>{hiddenFileCount}</Var> <T>more</T>
+            </button>
+          ) : showAllFiles && changedFiles.length > 4 ? (
+            <button
+              type="button"
+              className="cursor-pointer rounded px-1 py-0.5 text-2xs font-medium text-muted-foreground hover:underline"
+              onClick={() => setShowAllFiles(false)}
+            >
+              <T>Show less</T>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {worker.conflictFiles.length > 0 ? (
         <div className="text-2xs text-warning-foreground">
           <T>

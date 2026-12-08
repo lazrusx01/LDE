@@ -23,7 +23,7 @@ export function InstallT3Commands({
       <p className="text-xs text-muted-foreground">
         <T>
           Start the LDE server (<code className="font-mono">vp run start</code> or{" "}
-          <code className="font-mono">t3</code>) on the host machine, then run the command above.
+          <code className="font-mono">lde</code>) on the host machine, then run the command above.
         </T>
       </p>
     </div>

@@ -195,7 +195,7 @@ function SidebarBrand({ onBackdrop }: { onBackdrop: boolean }) {
 function SidebarBrandMark() {
   return (
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold tracking-tight">
-      <T3Wordmark aria-label="LDE" className="h-[1.05cap] w-auto shrink-0" />
+      <T3Wordmark aria-label="LDE" className="h-4 w-auto shrink-0" />
     </span>
   );
 }

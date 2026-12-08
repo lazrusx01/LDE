@@ -7017,7 +7017,7 @@
   "c65de112b48a66ed": "ペアリングリンクを追加",
   "bc8ab792af1d656f": "コンピューターで実行:",
   "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "fe8ccc12c88a7486": [
+  "04c8c830692c79a0": [
     "Start the LDE server (",
     {
       "t": "code",
@@ -7029,7 +7029,7 @@
     {
       "t": "code",
       "i": 2,
-      "c": "t3"
+      "c": "lde"
     },
     ") on the host machine, then run the command above."
   ],
@@ -8706,7 +8706,6 @@
   "004b2b37fbbf025e": [["organization"], " によって管理されています。"],
   "32fc030f2962f0cf": "リリースを確認するには、このサーバーに接続してください。",
   "14cba9a2080ebbc9": "このサーバーはレジストリの検索をサポートしていません。トラックを切り替える前に更新してください。",
-  "5d381e48fec89417": "この環境の npm レジストリを確認できませんでした。接続とレジストリの設定を確認してください。",
   "86fc7cdafcf9b958": "リリースを確認するにはサーバーに接続してください。",
   "b7aedb07ed89a954": "この環境がこのコンピューターで動いているか判断できませんでした。",
   "6f0b47519a5e3916": "ポート転送にはデスクトップアプリが必要です。",
@@ -12732,7 +12731,7 @@
   ],
   "e91952ce5869d80c": "たった今",
   "216ab7514aea1d61": "エージェントなしで開始",
-  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
+  "48231689d3c3055d": "LDE (Lazrus Development Environment) runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "オンにする",
   "867aad9fa51d58df": "すべてセットアップ",
   "d45aa3e45e1f98e3": [
@@ -15036,20 +15035,12 @@
   "b35256ca61016104": "ソースを追加",
   "52814dd6f7d0a15c": "ハブを追加",
   "27b770d3402abfa2": "詳細設定",
-  "2f0c483a5aea8b35": "アートワーク",
-  "e1ade8e1d15f6e0d": "Nightly のアートワーク",
-  "e37677a15b1dc4dc": "Dev のアートワーク",
-  "83e9890e28774019": "バージョン表示",
   "fa19d6dfe885a810": "標準",
   "82489df317cb56f7": "広い",
   "238e97d628be7d44": "全幅",
   "3030dbd27556b44d": "チャットに合わせる",
   "6e884c1f8bd20472": "文字",
   "355a2fee28a2a337": "バー",
-  "9d870d19f23c6721": "アートワークを表示するのは組み込みのテーマだけのため、このテーマではバージョン表示を使用します。",
-  "054c67007b708d88": "アートワークを表示するのは組み込みのテーマだけです。",
-  "ad0aa38ee9fe8b32": "Dev と Nightly の環境の見分け方を選択します。",
-  "ae855c2abea26b43": "サイドバーのヘッダーに Dev または Nightly のアートワークを表示します。",
   "a995ac8a302b6845": "色とテーマ",
   "ae718f151c87307e": "インターフェイス",
   "409e93ab18470e6c": "インターフェイス全体の色と境界線のコントラストを調整します。",
@@ -15076,8 +15067,6 @@
   "d63c0bde4186681f": "パネルの開閉の速さを設定します。",
   "a7bf434e6b31c8fd": "パネルのアニメーション時間",
   "2d88cd7fbd517a40": "パネルのアニメーションをデフォルトにリセット",
-  "8e7e8ecec78893de": "環境の識別をデフォルトにリセット",
-  "1c5bd1c48e01c189": "環境の識別",
   "505798f02721ab9f": "スレッドの開始後も、入力欄の下にブランチとワークツリーのコントロールを表示します。",
   "ce581268956c79c1": "入力欄のコンテキストをデフォルトにリセット",
   "b5b841f1f227da08": "アクティブなスレッドで入力欄のコンテキストを表示し続ける",
@@ -15435,15 +15424,15 @@
     },
     ")"
   ],
-  "e2965944edd98775": "t3 をインストールできませんでした",
-  "53d25c6a8148e181": "t3 を削除できませんでした",
-  "c5e4d388ae5d901d": "t3 を PATH に追加できませんでした",
-  "c194e14b8355cfd1": [
-    "新しいターミナルでは ",
+  "280affb94699d2b2": "Could not install lde",
+  "680b6ea2bc024766": "Could not remove lde",
+  "8e4018949130ca29": "Could not add lde to PATH",
+  "22a2caf614fc7808": [
+    "Another lde at ",
     ["path"],
-    " にある別の t3 が先に実行されます。T3 Code の t3 を使うには、それを削除してください。"
+    " runs first in a new terminal. Remove it to use LDE's."
   ],
-  "003d296d65c98d09": "T3 Code の CLI を、どのターミナルからでも `t3` として実行できるようにします。",
+  "d8815998f46d1434": "Run LDE's CLI as `lde` from any terminal.",
   "497204e7b2dfae2d": [
     ["path"],
     " にインストールしました。使うには新しいターミナルを開いてください。"
@@ -15455,9 +15444,10 @@
     " で PATH に追加しました。使うには新しいターミナルを開いてください。"
   ],
   "0f4950bf5da43e32": [["path"], " にインストールしましたが、まだ PATH に含まれていません。"],
-  "06d1d1d6663b2bf2": [
+  "d80b8c991eca6182": [
+    "Installed at ",
     ["path"],
-    " にインストールしましたが、まだ PATH に含まれていません。`t3` を実行するには、そのフォルダーを PATH に追加してください。"
+    ", which is not on your PATH yet. Add its folder to your PATH to run `lde`."
   ],
   "9fcba6ab75be131d": "削除",
   "5a7141d30e272792": "インストール",
@@ -18372,23 +18362,6 @@
   "93a0de7f3ff8287b": "更新を確認",
   "68898ceffcc969e0": "更新があります。",
   "074d225fd9ccdd66": "アプリケーションの現在のバージョン。",
-  "57c78e9c8d07f649": [
-    ["policy"],
-    " Nightly ビルドは利用できません。更新を受け取り続けるには安定版に切り替えてください。"
-  ],
-  "ca076b96fd7c5815": [["policy"], " Nightly ビルドは利用できません。"],
-  "26ce9e63ab01b36f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 台のマシンがまだ ", ["track"], " を実行しています。"]
-      }
-    ]
-  ],
-  "f6e315143348a1ff": "このアプリと、対象リリースがデータベースに対応している接続済みのすべてのマシンを切り替えます。",
-  "22ebda96e6e5d30b": "更新トラック",
-  "8e331bd08e2e005e": "ホストされたアプリのリリースチャネルを切り替えます。",
   "36c7621ada1896ee": "ナビゲーション項目",
   "660d62a2c17be79f": "テーマ",
   "0acdabe0cc54abe7": "システムに従う",
@@ -18569,15 +18542,14 @@
   ],
   "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "法的情報",
-  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
-  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "16fb72889388db80": "LDE (Lazrus Development Environment) runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "43f6ca2ebbb22451": [
+    "LDE (Lazrus Development Environment) runs on your own machine or server. ",
+    ["telemetryOff"]
+  ],
   "38704d8285c60ab4": "Fork attribution",
-  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "879ec021bacbfd90": "LDE (Lazrus Development Environment) is an unofficial fork based on the T3 Code source code (MIT License).",
   "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
-  "e39a57514be028e9": "レビュー",
-  "7c0512387c3a42ea": "安定版",
-  "3476687eaa175b32": "Nightly",
-  "0dde92a0e2d0258a": "最新",
   "cbf6a6bbc17e75e1": "アプリがフォーカスされているときに、別のスレッドの完了・失敗や、入力・承認の要求をトースト通知で表示します。",
   "83ca942c7163904f": "環境をまたいで同じリポジトリをまとめて表示します。",
   "609da998ca13521e": "サイドバーのプロジェクト選択メニューとコマンドパレットでの表示順です。",
@@ -20036,36 +20008,6 @@
   "aa30e856573729b0": "コードブロック、差分、ファイルのプレビュー、ターミナル。",
   "08b028810a47dcf4": "タイポグラフィ",
   "a1fdf30827883729": [["title"], " のファミリー"],
-  "f185179de4cad4e1": [
-    "この環境の npm レジストリで ",
-    ["label"],
-    " の最新リリースが見つかりませんでした。"
-  ],
-  "6809d46f90948c8f": "リリースを確認しています…",
-  "9009d3dd5fa62bb6": [["label"], " に切り替えられませんでした"],
-  "c92ee2b4eb62994b": [
-    "このアプリは何もダウンロードしていません。",
-    ["version"],
-    " 以降が必要です。"
-  ],
-  "f33eefd0ed491c5f": [
-    "このアプリがダウンロードしたのは ",
-    ["downloaded"],
-    " で、",
-    ["version"],
-    " 以降ではありません。"
-  ],
-  "203b0c7de6b8a59b": [["label"], " に切り替えますか？"],
-  "b12bea69716ccd10": "ここではこのアプリの更新がオフになっているため、切り替えるには自分で再インストールしてください。",
-  "b5e89aa812a44aa8": "再起動後に T3 Code が再び開かない場合は、もう一度開いてください。",
-  "af1ffbe630449b72": [["label"], " に切り替え"],
-  "3f2a49a89d19f97d": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " に切り替え"
-  ],
   "72c93eccca3a0af2": "使用量ソースが設定されていません。",
   "2a942f0bc16dcc63": "HTTP クォータソース",
   "d0c48c036ea14b08": [["name"], " · 無効"],
@@ -20392,7 +20334,6 @@
   "b5c67211f1634ede": "カスタマイズ レイアウト サイドバー スレッド 行 カード ブランチ ワークツリー 環境 マシン プロジェクト プルリクエスト イシュー ターミナル エージェント 非表示 移動",
   "a9c3ac6e1ee4a822": "推論レベル 思考 バー グラフ 単語 ラベル レベル 入力欄 reasoning effort",
   "d588ba32a73e7116": "LaTeX TeX KaTeX 数式 方程式 Markdown latex math",
-  "083607c9731cf2e5": "dev nightly latest チャンネル アートワーク ピル ラベル 非表示 なし channel",
   "d63f5cf5fed19b5b": "タイポグラフィ フォント ファミリー サイズ システム サンセリフ font",
   "12133f2f0cd67b83": "タイポグラフィ フォント ファミリー サイズ 入力欄 入力 font",
   "f6fb2301f2796641": "タイポグラフィ フォント ファミリー サイズ 等幅 コードブロック 差分 ファイルプレビュー monospace",
@@ -20478,9 +20419,8 @@
   "2446344cc0192553": "生成 スレッドタイトル ソース管理 コンテンツ デフォルト プロバイダー titles",
   "d503b7b5c884e329": "生成 スレッドタイトル プロンプト カスタム スタイル 命名 名前の変更 再生成 titles",
   "4a586e2689f2d497": "情報 更新を確認 アップデート ダウンロード インストール アップグレード リリース update",
-  "44d8a71d6a8af6ff": "リリース チャンネル stable latest nightly プレリリース channel",
-  "57e546f4a6e5972e": "t3 コマンド",
-  "53950e7deed2d40e": "CLI ターミナル シェル パス インストール コマンドライン cli",
+  "48932db6659a746e": "lde command",
+  "af7e26cf2e28b938": "cli terminal shell path install command line lde t3",
   "85f5f7c3376675f8": "ようこそページ",
   "52cc0414cbdbfbcf": "オンボーディング セットアップ 初回起動 はじめに エージェント インポート プロジェクト onboarding",
   "499860ca38e0c4e4": "Privacy",
@@ -20584,31 +20524,6 @@
         ]
       }
     ]
-  ],
-  "9ca6dc8dd0127c29": "更新トラックは変更されませんでした。",
-  "62a91a077eb715c2": [
-    "このアプリが見つけたのは ",
-    ["found"],
-    " で、",
-    ["version"],
-    " より古いバージョンです。数分後にもう一度お試しください。"
-  ],
-  "0a00f9710fca6bfb": [
-    "このアプリはインストールできる ",
-    ["version"],
-    " のビルドを見つけられませんでした。"
-  ],
-  "041ee8b4635da2e2": ["接続されているすべてのマシンはすでに ", ["label"], " です。"],
-  "e8008eac68e87309": ["現在 ", ["label"], " に切り替えられるマシンはありません。"],
-  "a771da0f0109a587": [
-    "接続されているすべてのマシンはすでに ",
-    ["label"],
-    " です。トラックの保存のみ行います。"
-  ],
-  "8e37da8f57090188": [
-    "現在 ",
-    ["label"],
-    " に切り替えられるマシンはありません。トラックの保存のみ行います。"
   ],
   "1591611d81463719": "この接続ではデバイスホストをテストできません。",
   "abf442f5d96ccc55": "プロジェクトのアクションを保存できませんでした",
@@ -21196,6 +21111,13 @@
   "d60b6b409d88cae5": "Merged",
   "1d9513a13ee493c5": "Cleaned up",
   "e268b02831ea2881": "Branch missing",
+  "744c88cc7dbc27c1": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " files"
+  ],
   "bcd9f93e75060a9d": [
     {
       "i": 1,
@@ -21203,6 +21125,7 @@
     },
     " uncommitted"
   ],
+  "eecdae1978725c3e": "more",
   "80e780fcc6c5b1ee": [
     "Conflicts in: ",
     {
@@ -21315,6 +21238,9 @@
   "037b420fbf345c93": "Provider / Account",
   "d068ef22752d7f3d": "Select provider",
   "b4143a13f7128a67": "Select model",
+  "f6950a174eafadd4": "Feature squad",
+  "17d46e42438fdec2": "Full stack",
+  "5ac7c260b3dafb16": "Debug & fix",
   "befafe8b2e7988ce": "Isolated worktree",
   "e6ae255b0859fbf4": "Shared checkout",
   "7c1d6020bdd6beb9": "Inherit from parent",
@@ -21407,11 +21333,11 @@
     },
     "):"
   ],
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
   "b166a80a33a6e496": "Merge worker branches & clean up",
   "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
   "5b86eef49abb9605": "Review & merge",
-  "04cfc0a0f896cfa6": "Complete",
-  "ce9b50637b688736": "Cancel team",
   "76c7623b2b19c3e0": [
     "Workers (",
     {
