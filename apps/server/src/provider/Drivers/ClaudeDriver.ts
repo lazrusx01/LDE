@@ -1,4 +1,9 @@
-import { ClaudeSettings, ProviderDriverKind, type ServerProvider } from "@t3tools/contracts";
+import {
+  ClaudeSettings,
+  defaultInstanceIdForDriver,
+  ProviderDriverKind,
+  type ServerProvider,
+} from "@t3tools/contracts";
 import * as Cache from "effect/Cache";
 import type * as Cause from "effect/Cause";
 import * as DateTime from "effect/DateTime";
@@ -128,8 +133,25 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
     const modelCatalog = catalogService
       .current(DRIVER_KIND)
       .pipe(Effect.map(resolveClaudeModelCatalog));
+    const homeDirectory = yield* HostProcess.HomeDirectory;
+    const isDefaultClaudeInstance = instanceId === defaultInstanceIdForDriver(DRIVER_KIND);
+    const resolvedInstanceHomePath =
+      !isDefaultClaudeInstance && config.homePath.trim().length === 0
+        ? path.join(stateDir, "providers", "claude", instanceId)
+        : config.homePath;
+    if (resolvedInstanceHomePath !== config.homePath) {
+      yield* fileSystem
+        .makeDirectory(resolvedInstanceHomePath, { recursive: true })
+        .pipe(Effect.ignore);
+    }
+    const effectiveConfig = {
+      ...config,
+      enabled,
+      homePath: resolvedInstanceHomePath,
+      binaryPath: expandHomePath(config.binaryPath, homeDirectory),
+    } satisfies ClaudeSettings;
     const processEnv = yield* mergeClaudeProcessEnvironment(
-      { ...config, enabled },
+      effectiveConfig,
       environment,
       process.env,
     );
@@ -137,12 +159,6 @@ export const ClaudeDriver: ProviderDriver<ClaudeSettings, ClaudeDriverEnv, Path.
       driverKind: DRIVER_KIND,
       instanceId,
     });
-    const homeDirectory = yield* HostProcess.HomeDirectory;
-    const effectiveConfig = {
-      ...config,
-      enabled,
-      binaryPath: expandHomePath(config.binaryPath, homeDirectory),
-    } satisfies ClaudeSettings;
     const resolveMaintenance = yield* makeClaudeMaintenanceResolution({
       binaryPath: effectiveConfig.binaryPath,
       env: processEnv,

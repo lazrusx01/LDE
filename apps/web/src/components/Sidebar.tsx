@@ -80,10 +80,14 @@ import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/th
 import {
   CheckIcon,
   ChevronDownIcon,
+  ChevronsDownUpIcon,
+  ChevronsUpDownIcon,
   FolderIcon,
   FolderPlusIcon,
+  ListTreeIcon,
   PlusIcon,
   SettingsIcon,
+  UsersIcon,
 } from "lucide-react";
 import {
   useEffect,
@@ -150,7 +154,7 @@ import { isCommandPaletteOpen, openCommandPalette } from "../commandPaletteBus";
 import { registerAdvanceToNextThread } from "../advanceToNextThread";
 import { registerSettleAndAdvance } from "../settleAndAdvance";
 import { resolveThreadActionProjectRef, startNewThreadFromContext } from "../lib/chatThreadActions";
-import { useClientSettings } from "../hooks/useSettings";
+import { updateClientSettings, useClientSettings } from "../hooks/useSettings";
 import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { useLocalStorage } from "../hooks/useLocalStorage";
 import { useNowMinute } from "../hooks/useNowMinute";
@@ -277,6 +281,7 @@ import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrom
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { SidebarHeaderIconButton, SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
+import { Menu, MenuItem, MenuItemLabel, MenuPopup, MenuSeparator, MenuTrigger } from "./ui/menu";
 import { TooltipScrollDismissArea } from "./ui/tooltip";
 import {
   composerDraftHasUserContent,
@@ -625,6 +630,16 @@ function useSidebarThreads(input: {
     toggleProjectFolder: (group: SidebarProjectSnapshot) => {
       const keys = sidebarFolderExpansionKeys(group);
       setProjectExpanded(keys, !resolveProjectExpanded(projectExpandedById, keys));
+    },
+    setAllProjectFoldersExpanded: (expanded: boolean) => {
+      if (projectFolders === null || projectFolders.length === 0) return;
+      const allKeys = projectFolders.flatMap((folder) => sidebarFolderExpansionKeys(folder.group));
+      setProjectExpanded(allKeys, expanded);
+    },
+    setAllShelvesExpanded: (expanded: boolean) => {
+      setWorkingShelfExpanded(expanded);
+      setSnoozedShelfExpanded(expanded);
+      setSettledShelfExpanded(expanded);
     },
     toggleProjectFolderShowAll: (projectKey: string) =>
       setShowAllFolderKeys((current) => {
@@ -1384,6 +1399,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     toggleWorkingShelf,
     projectFolders,
     toggleProjectFolder,
+    setAllProjectFoldersExpanded,
+    setAllShelvesExpanded,
     toggleProjectFolderShowAll,
     renderedSettledThreads,
     visibleSnoozedThreads,
@@ -3543,6 +3560,81 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 )
               }
               searchInputRef={threadSearchInputRef}
+              organizationMenu={
+                <Menu>
+                  <MenuTrigger
+                    render={<SidebarHeaderIconButton label={gt`Group & fold sidebar`} />}
+                  >
+                    <ListTreeIcon className="size-4" />
+                  </MenuTrigger>
+                  <MenuPopup align="end">
+                    <MenuItem
+                      onClick={() =>
+                        void updateClientSettings({
+                          boringSidebarEnabled: !boringSidebarEnabled,
+                        })
+                      }
+                    >
+                      {boringSidebarEnabled ? (
+                        <CheckIcon className="size-3.5" />
+                      ) : (
+                        <ListTreeIcon className="size-3.5" />
+                      )}
+                      <MenuItemLabel>{gt`Group by project`}</MenuItemLabel>
+                    </MenuItem>
+                    {boringSidebarEnabled ? (
+                      <>
+                        <MenuItem
+                          onClick={() =>
+                            void updateClientSettings({
+                              boringSidebarMultilineRows: !folderRowsMultiline,
+                            })
+                          }
+                        >
+                          {folderRowsMultiline ? (
+                            <CheckIcon className="size-3.5" />
+                          ) : (
+                            <span className="inline-block size-3.5" />
+                          )}
+                          <MenuItemLabel>{gt`Two-line project rows`}</MenuItemLabel>
+                        </MenuItem>
+                        {projectFolders !== null && projectFolders.length > 0 ? (
+                          <>
+                            <MenuSeparator />
+                            <MenuItem onClick={() => setAllProjectFoldersExpanded(false)}>
+                              <ChevronsDownUpIcon className="size-3.5" />
+                              <MenuItemLabel>{gt`Fold all project folders`}</MenuItemLabel>
+                            </MenuItem>
+                            <MenuItem onClick={() => setAllProjectFoldersExpanded(true)}>
+                              <ChevronsUpDownIcon className="size-3.5" />
+                              <MenuItemLabel>{gt`Unfold all project folders`}</MenuItemLabel>
+                            </MenuItem>
+                          </>
+                        ) : null}
+                      </>
+                    ) : null}
+                    <MenuSeparator />
+                    <MenuItem onClick={() => setAllShelvesExpanded(false)}>
+                      <ChevronsDownUpIcon className="size-3.5" />
+                      <MenuItemLabel>{gt`Fold sidebar sections`}</MenuItemLabel>
+                    </MenuItem>
+                    <MenuItem onClick={() => setAllShelvesExpanded(true)}>
+                      <ChevronsUpDownIcon className="size-3.5" />
+                      <MenuItemLabel>{gt`Unfold sidebar sections`}</MenuItemLabel>
+                    </MenuItem>
+                    <MenuSeparator />
+                    <MenuItem
+                      onClick={() => {
+                        if (isMobile) setOpenMobile(false);
+                        void router.navigate({ to: "/teams" });
+                      }}
+                    >
+                      <UsersIcon className="size-3.5" />
+                      <MenuItemLabel>{gt`Open Teams`}</MenuItemLabel>
+                    </MenuItem>
+                  </MenuPopup>
+                </Menu>
+              }
               searchQuery={threadSearchQuery}
               onSearchQueryChange={(value) => {
                 setThreadSearchQuery(value);

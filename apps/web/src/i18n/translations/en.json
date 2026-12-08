@@ -404,6 +404,8 @@
     ]
   ],
   "fdd298e5952bda51": "Answer the question to edit queued messages",
+  "efe351f7ec99eea8": "Could not read this response.",
+  "15dd6ee655517763": "Could not resume speech.",
   "84207cfdd492fd97": "Context, no code",
   "79ffc779b271fe0b": [
     [
@@ -1313,6 +1315,26 @@
       {
         "one": ["Tried to send ", ["count"], " message"],
         "other": ["Tried to send ", ["count"], " messages"]
+      }
+    ]
+  ],
+  "b48545cc23f6fed3": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated ", ["count"], " team action"],
+        "other": ["Updated ", ["count"], " team actions"]
+      }
+    ]
+  ],
+  "d5c349a65ee847f7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried ", ["count"], " team action"],
+        "other": ["Tried ", ["count"], " team actions"]
       }
     ]
   ],
@@ -2939,6 +2961,12 @@
   ],
   "0711643f9d3fb731": "Relay rejected an expired agent activity publish proof.",
   "57a2b2f0a8bbe64e": ["Relay rejected the agent activity publish proof (", ["reason"], ")."],
+  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment.",
+  "60b223a4ed49fb07": "This machine's key changed. Refresh and compare the code again.",
+  "93cd1976850fed52": ["Relay rejected the machine request (", ["reason"], ")."],
+  "2bd26446508bc312": "This machine request no longer exists.",
+  "c68e969fff89a16e": "This machine request was already handled.",
+  "6fc38d4f0413a5d5": "Too many machines are waiting for this address.",
   "95690dfe04bff138": ["Relay encountered an internal error (", ["reason"], ")."],
   "451052f59781a678": "Relay timed out before it finished the request (HTTP 504). Try again in a few minutes. If it keeps failing, copy the trace ID when you report it.",
   "cd1b7f7fe4209f60": ["Relay returned an unexpected HTTP ", ["status"], "."],
@@ -2959,6 +2987,9 @@
   "aac81e62cf8cd19b": "Relay T3 Chat link lookup timed out.",
   "fd16edb8e14be650": "Relay T3 Chat link request timed out.",
   "3757a7e7e6614061": "Relay T3 Chat unlinking timed out.",
+  "ee5ae0984a30bebf": "Loading machine requests timed out.",
+  "d9496b9763a7f3b3": "Adding the machine timed out.",
+  "54466884913fc9fd": "Rejecting the machine timed out.",
   "3972e190f347696f": "Relay URL must be a secure absolute HTTPS origin.",
   "ea5ada135b0ccf17": "Could not exchange relay DPoP access token.",
   "737d3906ffff5cc6": "Could not exchange relay DPoP access token:",
@@ -2990,6 +3021,12 @@
   "2a84feba2a5a0f50": "Could not start T3 Chat linking:",
   "2574c185a04794cc": "Could not unlink T3 Chat account.",
   "9aede2e3f482a399": "Could not unlink T3 Chat account:",
+  "3fee85a44fb6e14e": "Could not load machine requests.",
+  "56aab9a5adf8bd92": "Could not load machine requests:",
+  "64d07c90396d11ae": "Could not add the machine.",
+  "d94081fe7365f85b": "Could not add the machine:",
+  "a91876ba6f77c9da": "Could not reject the machine.",
+  "9d4f6d521e23b390": "Could not reject the machine:",
   "732a89aba392f0e2": "Relay granted unexpected DPoP access token scopes.",
   "5f452876d6f22e93": "Could not create relay token DPoP proof.",
   "5ccb5d6ac62fb4c4": "Could not create relay request DPoP proof.",
@@ -2999,6 +3036,7 @@
   "5dcd1920bf4390e5": "Sign in to T3 Connect before deregistering an environment.",
   "90eecee7de5a621f": "Sign in to T3 Connect before linking T3 Chat.",
   "165d0f587b040a74": "Sign in to T3 Connect before unlinking T3 Chat.",
+  "92ec6fee3f2afee1": "Sign in to T3 Connect before adding or rejecting a machine.",
   "4ab74e5b04bcbbdb": "Sign in to T3 Connect before loading relay data.",
   "f50c2c167df8c59e": "Could not load T3 Connect data.",
   "3d04fa76db44a4c8": ["This connection requires ", ["scope"], "."],
@@ -3502,6 +3540,7 @@
     ]
   ],
   "e9f7bbee69f6ff6b": [["items"], " and ", ["last"]],
+  "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
   "6c9cb181dee397d3": ["Waiting · ", ["label"]],
   "d6e16bc660376879": ["Running · ", ["label"]],
   "82aeb2358dc16045": ["Waiting on ", ["groups"]],
@@ -6526,7 +6565,7 @@
   "7ad1ff3a368cfe88": "New thread in...",
   "571ffaa4bc0b1432": "New thread without a project",
   "9a9813c9ac981d18": "Triage an issue",
-  "e11e974339bb75ad": "An agent investigates a T3 Code problem and helps file an issue",
+  "1caa7c390eb928df": "An agent investigates an LDE problem and helps file an issue",
   "f6386ab1adfc0f0a": "Find in current thread",
   "0a11016604287688": "Find on page in browser",
   "1e4799a24780496c": "Copy prompt link",
@@ -6544,8 +6583,9 @@
   "5e80a98bcdfca4b7": "Open WSL folder",
   "62b66356b58cb841": "Open pull requests",
   "6e63446be265174c": "Open issues",
-  "c239ef746faef305": "Use T3 Code in another app (MCP)",
+  "0677c03303d6e506": "Use LDE in another app (MCP)",
   "c4a57796810f295b": "Open workflows",
+  "62d68f4364cc053d": "Open teams",
   "cb786d50180baabf": "Open usage",
   "43bf8f748f083289": "Focus Next Workspace Area",
   "b67bb846c01caafa": "Focus Previous Workspace Area",
@@ -6853,7 +6893,7 @@
   "2c7dd1701c1e4878": "The provider recorded file content without a diff.",
   "7af7238975f15a8f": "Loading code...",
   "0b9f7b7a24d4faf3": ["Machine, ", ["label"]],
-  "6d1ddb14a32cd331": "T3 Code environment",
+  "b238c4c6542826a5": "LDE environment",
   "6f06b922ea9c03e7": "Machine not in this app",
   "ad68fc61081a248e": "Cloud VM",
   "4d1054ac404cc03d": "Linux/WSL",
@@ -7178,6 +7218,7 @@
   "105f99a4e5b6c362": "Files",
   "72c74536ea4cbbb4": "Done",
   "b0d6a54da63aa886": "Edit",
+  "9bbecec926c3b695": "Retry",
   "f780864e3218484a": "none",
   "df6dad594cd78417": "Excluded",
   "983426d3b3735ae3": "Commit message (optional)",
@@ -7185,19 +7226,11 @@
   "0bafdf01b3799538": "Commit",
   "2d786f6466f42ba1": "Abort",
   "809d74fd98dd8b0f": "Check out feature branch & continue",
-  "cfb1a85746fe42a4": "Starring…",
-  "567b7f461cf778d0": "Thanks for the star!",
-  "db949852ac5b4c41": "It really helps T3 Code grow.",
-  "3c5be802ccc64b05": "Open GitHub",
-  "dd3a8796f47ecdb8": "Enjoying T3 Code?",
-  "99020a2649fd8ba8": "Give us a star on GitHub to let us know!",
-  "0bd1b8f50cb4b363": "Star on GitHub",
-  "a9c009ddc444e832": "Dismiss",
   "6df5a5badc04a75a": "This computer is off",
   "ae659281075cedc6": "No computer connected",
   "3ad17519c118edf8": "Turn it back on, or connect a different computer.",
   "1fa714c0c7855545": "Your agents run on your computer.",
-  "5ba39b13f1bfe4f5": "Your agents run on your computer. Start T3 Code there first.",
+  "db7ba61fb4670cc2": "Your agents run on your computer. Start LDE there first.",
   "0e2f68b7c6915c72": "Open Environments",
   "6b4bbecf3df324fa": "Retry sign-in",
   "83be7aade7ff6360": "Signed in",
@@ -7205,23 +7238,22 @@
   "665d27df5960e6b2": "Waiting for your computer…",
   "c65de112b48a66ed": "Add pairing link",
   "bc8ab792af1d656f": "Run on your computer:",
-  "0ba14e4e920cfa00": "Or download the desktop app",
-  "0e79b7a6508a6286": "Then",
-  "363b9991fa23d36b": [
-    "Skip the install if you already have ",
+  "95737d0a8ffbd482": "Run in your LDE server terminal",
+  "fe8ccc12c88a7486": [
+    "Start the LDE server (",
     {
       "t": "code",
       "i": 1,
-      "c": "t3"
+      "c": "vp run start"
     },
-    ". If",
+    " or",
     " ",
     {
       "t": "code",
       "i": 2,
       "c": "t3"
     },
-    " is not found after installing, add the folder the installer names to your PATH."
+    ") on the host machine, then run the command above."
   ],
   "ba27e7c4e7a7e907": "Unable to open keybindings file",
   "36c667ef3056f8c7": "Unknown error opening file.",
@@ -7273,6 +7305,7 @@
   "b811b5f23bd8c714": ["Permissions have changed for ", ["label"]],
   "84e3d9146dd3e79f": "This connection still uses the old permissions, so some actions may no longer be available. Pair again using a new link with the permissions you need.",
   "0456cc6a5159b7f9": "Open Sharing & access",
+  "a9c009ddc444e832": "Dismiss",
   "5f1f54e42cd5b57a": "Previous worktree",
   "68b22e747355ffc4": ["Cloning ", ["name"]],
   "744985ab3a0d1e4e": "Cancel",
@@ -7761,6 +7794,14 @@
   "985e9f1dac7c604e": "Search projects",
   "c5411f9b4e5753a8": "Search projects...",
   "a39800db88f2d5c6": ["Project settings for ", ["project"]],
+  "03cfbfffaf28a87d": "Group & fold sidebar",
+  "ccbbc3e6068263d0": "Group by project",
+  "5927dd24f9f5cd0f": "Two-line project rows",
+  "da30e613fe190780": "Fold all project folders",
+  "35570bf6c72fe865": "Unfold all project folders",
+  "12f742734e3c5e10": "Fold sidebar sections",
+  "0d069a0c3523b83e": "Unfold sidebar sections",
+  "e06abe5f9df9f554": "Open Teams",
   "67869bdb794465ef": "Thread search results",
   "234faf7d865dd9e7": "Couldn't search thread messages",
   "783b07af89f80cc1": "No threads found",
@@ -7869,8 +7910,8 @@
   "3cfff9baf0809826": "Guest request",
   "fdfb7966ab932a7c": "Input needed",
   "c14ef1651db95d7f": "Open thread",
-  "70bdebaa3d291d3b": "Thread unavailable",
   "f3de0e2fedbaace6": "Could not load this thread",
+  "70bdebaa3d291d3b": "Thread unavailable",
   "a351ebbdcf1a3f7a": "This thread is on an environment this app is not connected to.",
   "54fccb6e1ebbd42a": [["label"], ":"],
   "3e597ec938e7551b": "You:",
@@ -8528,10 +8569,12 @@
   ],
   "48a27989d7021873": ["Could not list targets: ", ["cause"]],
   "973e4a358c53313f": ["Could not list disabled targets: ", ["cause"]],
+  "90dc1a10c5f91071": ["Could not list pinned targets: ", ["cause"]],
   "85597037a07d509b": ["Could not register connection: ", ["cause"]],
   "23deac1c3ab0c1ab": ["Could not set connection routes: ", ["cause"]],
   "a16c00b0b70123d2": ["Could not remove connection: ", ["cause"]],
   "0aec0587f838a979": ["Could not set connection enabled: ", ["cause"]],
+  "a76c815f75905b7c": ["Could not set connection pinned: ", ["cause"]],
   "a07cfe14a1b67ee4": ["Could not load shell: ", ["cause"]],
   "63ad088bf0d29f54": ["Could not save shell: ", ["cause"]],
   "dca14d90e7fef651": ["Could not load thread: ", ["cause"]],
@@ -8670,6 +8713,10 @@
   "609cb65aa4b24ee9": "Failed to copy text to the clipboard.",
   "a2e88c6000ce259f": "Clipboard API is unavailable while reading text.",
   "29e03bbf849d87e3": "Failed to read text from the clipboard.",
+  "2738331b829934c0": "Could not pin environment",
+  "97f8c83ea826b655": "Could not unpin environment",
+  "fd9d8d170c75cbb5": "Failed to pin the environment.",
+  "4836930a469c8a9c": "Failed to unpin the environment.",
   "d0615e8d78797816": ["Could not create the ", ["label"], " repository"],
   "5c159f439485e134": [["error"], " Use Publish Repository in the Git menu to try again."],
   "2b0b172fde910204": ["Published to ", ["label"]],
@@ -9116,8 +9163,8 @@
   ],
   "c54cc9c75db9dc58": "Only approve a sign-in you just started.",
   "e9f4b93c4ec30453": "Sign-in code",
-  "33194f3e1b80f838": [
-    "Get one from Use T3 Code in another app (MCP), Settings → Sharing & access, or",
+  "ef7f697b1db3957e": [
+    "Get one from Use LDE in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
@@ -9213,11 +9260,13 @@
   "9589508432b3f913": "Click the citation to try again.",
   "6d81f52fa8882a54": "The quoted text has changed",
   "e6314752a98ebf43": "Showing the source response. The saved quote is unchanged.",
+  "f6b33f6c6ccc404d": "Selection actions",
   "ffabe82493bb2edc": "Selection is too long to cite",
   "9e1e62e0dcb6c4a6": "Cite selection in composer",
   "3f14c9a413fb5094": "Shorten selection",
   "66181bbbc33b88fc": "Cite",
   "b6b373dd217d8ca9": "Ask in side chat",
+  "a64fc1719e73c34e": "Read from here",
   "b4e94c16db1d9373": "subagent",
   "a296bc3c238859b9": "command",
   "b6ef047cb7b6c0dd": "monitor",
@@ -9622,6 +9671,7 @@
   "ddb7e6f8ce99e657": "Only someone who can run agents on this machine can send or decline it.",
   "03c1eb603c112f47": "Don't send",
   "653405e4ed498d9f": "Send",
+  "f983c86e40757526": ["Line ", ["lineStart"]],
   "a2d36524ccd2b5fb": ["Lines ", ["lineStart"], "–", ["lineEnd"]],
   "f63fb71a692af97e": "File contents",
   "a74ff7b09cc64019": [
@@ -9873,7 +9923,6 @@
       "v": "v"
     }
   ],
-  "9bbecec926c3b695": "Retry",
   "de5331276861cb54": "Copy message",
   "4e61e6a74e395adc": [
     [
@@ -9887,6 +9936,7 @@
   ],
   "42b5d2e261922d73": "Superseded attempt",
   "c2cd1abeed1da46d": "Context compaction",
+  "96596a9c1cf43dcc": "Could not read aloud",
   "b155a9a21242207e": "Context from",
   "fe3b3460786d3529": "Subagent of",
   "06eaa31e4413f4f0": "Open parent thread",
@@ -10144,9 +10194,19 @@
   "0a390286be34ef82": "Saving",
   "aa48b4d278b7fae5": "Editing in the composer",
   "49414ffb9aed57ab": "Remove from queue",
-  "de5c52c3f47ff209": "Sent by T3 Code",
+  "709bb04d0a8eef3c": "Sent by LDE",
   "ded43a280aed9f20": "Open thread",
   "7635dd64bbbe10ec": "Open automation",
+  "a5f0bcfda41e0b8c": "Resume reading",
+  "945aec5c9eb93728": "Pause reading",
+  "e8390228d598643b": "Read aloud",
+  "da71f3e542e592d1": "Preparing to read",
+  "93efe2d31392f93f": "Paused",
+  "1651b2b4470b3502": "Reading aloud",
+  "ee5965c6551e270b": "Jump to current",
+  "3156457de567e2e3": "Read-aloud speed",
+  "88e63f144acff25e": "Stop reading",
+  "912fdb97fe4427d7": "Cancel speech generation",
   "6f0e108a57a89d78": "Pull requests unavailable",
   "41a63028636d3638": "Update this environment's T3 Code server to browse pull requests.",
   "9d4dd7d1d3c2c1bf": "Issues unavailable",
@@ -10183,7 +10243,6 @@
   "f89100d54ae622a7": "cancelled",
   "80c1884a08d542b2": "interrupted",
   "a004925201ea5f96": ["Terminal excerpt, ", ["label"]],
-  "f983c86e40757526": ["Line ", ["lineStart"]],
   "5ab46cb99970414f": "Captured terminal output",
   "557a3ede45db441c": ["Terminal excerpt, ", ["label"], ", expired"],
   "ebd68575d384a0ee": [
@@ -10307,6 +10366,27 @@
   "0d10fae8b000d03a": ["Assignees: ", ["names"]],
   "42f634397f3960aa": "Show in thread details",
   "e3738ef0423ddfe7": "Reset to default",
+  "378baf0052fef265": [
+    ["free"],
+    " free across ",
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " disk"],
+        "other": [["count"], " disks"]
+      }
+    ]
+  ],
+  "0ac46648469c172c": [["used"], " / ", ["total"], " used (", ["percent"], "%)"],
+  "dad537d19fd2b20d": [["free"], " free of ", ["total"]],
+  "db135655b9ec1f23": [["percent"], "% used · 1 disk · ", ["name"]],
+  "5e392fe6184a9cfd": [["percent"], "% used"],
+  "6e3c8364346c2462": ["Almost out of disk space · ", ["free"], " free"],
+  "73c1c19ec2b2398d": "Almost out of disk space",
+  "dc7dde9e5aa8c55e": "Agents fail once the disk is full. Free space or remove unused worktrees.",
+  "58a95270c996a4c9": ["Running low on disk space · ", ["free"], " free"],
+  "8c4d63afc3ec27fc": "Running low on disk space",
   "6db1a671fe0d556c": "Machine load",
   "a249c54a2e2de3b4": "CPU",
   "15166c1be00d83be": "Unavailable",
@@ -10325,6 +10405,7 @@
   "1c528b5b00db717f": [["available"], " available"],
   "2a38ecc77815d9a8": "Agents keep waiting while the system frees up memory.",
   "b4d3e3d43fd03323": "Disk",
+  "41301931ddd142c7": [["used"], " of ", ["total"], " used, ", ["free"], " free"],
   "8ab1235557b08956": "Choose what to show",
   "f3e7ef7251a8e6f4": "Added to the composer",
   "14f9582ca9470f21": "The task is in the composer. Read it over, then send.",
@@ -10727,6 +10808,7 @@
       "v": "v"
     }
   ],
+  "de5c52c3f47ff209": "Sent by T3 Code",
   "31c5a7eb89641aba": "Edit from here",
   "918cd5477d0c0e9b": "Show full message",
   "b11d48e47593e6a3": ["Tool input\n", ["input"]],
@@ -11184,16 +11266,16 @@
   "d20f79d41609a48e": "Chat code block",
   "31b60d3150b19482": "This question cannot accept attachments.",
   "ae7c801438d57a3c": ["'", ["name"], "' could not be read as an image."],
-  "422734bb99eac85f": ["You can attach up to ", ["max"], " files per message."],
   "e6fe89c225496515": [
     "'",
     ["name"],
     "' is not a supported image type. Attach GIF, HEIC, HEIF, JPEG, PNG, or WebP images."
   ],
+  "019717b4c58809c6": ["'", ["name"], "' is too large to attach, even after compression."],
+  "422734bb99eac85f": ["You can attach up to ", ["max"], " files per message."],
   "d4e09351930b6f94": ["'", ["name"], "' is empty or could not be read."],
   "c6ccb0295c76cfbb": ["Large paste attached as ", ["name"]],
   "e21de5544877528d": [["size"], " · Use ", ["shortcut"], " to keep a large paste inline."],
-  "019717b4c58809c6": ["'", ["name"], "' is too large to attach, even after compression."],
   "0fcedfe017ea763a": [
     ["names"],
     " could not be restored: the composer is at its ",
@@ -11218,6 +11300,8 @@
   "da42facd035a4101": "Downloading it from the source failed.",
   "0eb20c05c6f7254f": "The attachment limit has been reached.",
   "ee0fa654072fd5eb": "The draft rejected this attachment (duplicate or attachment limit reached).",
+  "b694814199fac916": "Setup coworkers, choose models/providers, and launch a team",
+  "16b6a2bfae2125bb": "Open Teams control room",
   "9b9e4718603d7ee4": "Switch response model for this thread",
   "7622fc5f36567f48": "Ask a side question in a new side chat",
   "fc03ea4f0b8998b7": "Same as /side",
@@ -11630,6 +11714,47 @@
   "caaf2ca5395728f5": "Don't show this again",
   "fb4516dffeebe159": "Done",
   "a4461ecfdea68985": "No other environments are published to your account yet. Publish one from another device and it will show up here.",
+  "f86e7e678621647e": "Could not add machine",
+  "8b883c038d6b98a6": "Could not reject machine",
+  "d87189f4efe88d9a": "Try again in a moment.",
+  "cd54512f1e4f9f95": "Machines waiting to join",
+  "d0f0ffdbc8828415": [
+    "Reported: ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    ", T3 Code",
+    " ",
+    {
+      "i": 3,
+      "v": "v"
+    }
+  ],
+  "e68641b96cc3941d": [
+    "Seen from ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b8993e80e33c44b6": [
+    "Requested ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "b8cdfff5c128f754": "Reject",
+  "826346d0d6895dd7": "Add machine",
+  "60886391b6fa0380": "This request's key does not match. Reject it.",
+  "53d86c6c1d6bd54c": "Add it only if the machine shows this code.",
+  "ed5a32eddd489a9d": "Waiting for the machine to connect",
   "1a8f76b3aee18b3c": "Checking current installation",
   "eff1b91c43c2b398": "Waiting for installer",
   "5e9af86ca862bfd6": "Downloading relay client",
@@ -11984,6 +12109,7 @@
   "5795a0816a769bb2": "Show HTML source",
   "e72b61666a3eb635": "Show rendered page",
   "66251caf5c62b282": "Could not load this file.",
+  "13d102953829974d": "Could not copy file",
   "17152036324b3d69": "The file could not be loaded. Try again.",
   "844e7289a3f27db4": "Could not save file",
   "6c987c36a20ce867": "Please try again.",
@@ -11994,7 +12120,6 @@
   "cd5b9b44450869c0": "Enable word wrap",
   "ee361b7450085f83": "Copy preview",
   "537ec701af9e7cd6": "Copy contents",
-  "13d102953829974d": "Could not copy file",
   "54367c72c33f08aa": "Wait for the file to finish loading before copying.",
   "194297f5a3784c22": "Preparing file…",
   "875b2caa1031dd9a": "Save file",
@@ -12080,7 +12205,6 @@
   "8fb4451717425201": "Video preview",
   "2d65ecab1d4b2e9e": "Audio preview",
   "6b15826a94660c9d": "Pause narration",
-  "e8390228d598643b": "Read aloud",
   "db2ceba8607de735": "Could not play narration.",
   "23bbde5000dbfcac": ["Chapter ", ["number"]],
   "2eadad21918d4f2e": "Previous chapter",
@@ -12285,7 +12409,6 @@
   ],
   "8b66f7a0e87bdd36": "Fit width",
   "7a7a8dede71dc0db": "Find in PDF",
-  "00599d4c3d46849e": "Find in file",
   "c1c52ebba3cc943a": "Next matching page",
   "b2c0f3e7631946a4": "Loading image…",
   "d97b3b273277772c": "Fit image",
@@ -12300,6 +12423,7 @@
   "21737fd15a710fa9": "Open file",
   "25a3381da355603a": "Search files…",
   "12e0b17270235916": "Open a project to search its files.",
+  "00599d4c3d46849e": "Find in file",
   "6717e2e8af697d48": "Image decoding cancelled.",
   "3923e90b159dc12f": "This image took too long to decode.",
   "2f6d3ddf55da6c24": "Could not load the image decoder.",
@@ -12607,6 +12731,7 @@
   "d10b9053652c352a": "App",
   "e97ae06dbdd1bb66": "Access",
   "11940688ec3a7047": "Connect",
+  "c239ef746faef305": "Use T3 Code in another app (MCP)",
   "f5ccb1b5c018dcf4": "Connect to an environment first.",
   "035b7343f23df8b2": "T3 Connect is not available in this build.",
   "3086b6040d9dca6a": "What can the app do?",
@@ -12762,7 +12887,9 @@
   "cc423ba542c74378": "Reload",
   "148cf2b3cf1dc68a": "Clipboard API is unavailable while copying the sign-in code.",
   "462408c0af7ee994": "Failed to copy the sign-in code to the clipboard.",
+  "b9c52595a28114dd": "Could not install.",
   "9b69b797e414b981": ["Could not start sign-in to ", ["agent"], "."],
+  "c870f332717d2183": "Could not sign in. Try again.",
   "4591b4cd227d043e": "Installed · up next",
   "0275eb1124b6ad4a": "Up next",
   "8eacea665a81477b": "Not set up",
@@ -12772,12 +12899,10 @@
   "263bbf1f89b24081": ["Installing · ", ["downloaded"], " of ", ["total"], " MB"],
   "dda722035074c27b": ["Step ", ["step"], " of ", ["total"]],
   "b7a51955fca275ca": ["Cancel setup: ", ["agent"]],
-  "c870f332717d2183": "Could not sign in. Try again.",
   "8301f8ff80b05204": "Could not open the sign-in page. Copy the link and open it in your browser.",
   "fca4fee455eb9f83": ["Installed · ", ["version"]],
   "621605b2a21e3ef5": "Installed",
   "f05e14274ba999ff": ["Install ", ["agent"]],
-  "b9c52595a28114dd": "Could not install.",
   "3cb18bcc0f51cfd2": "Starting the official installer…",
   "fafa2027faa4bc6f": "Installs with the official installer.",
   "1f9bc880de61009e": "Install",
@@ -12789,8 +12914,8 @@
   "30e0e6c6c14637ab": "Sign-in stopped.",
   "1dc0940634d324a9": "Getting the sign-in page ready…",
   "7b87ecd5d1497d56": "the sign-in page",
-  "e960190b2d7ffefd": [["host"], " opened"],
   "32f61b4fa30d9d3e": ["Sign in at ", ["host"]],
+  "e960190b2d7ffefd": [["host"], " opened"],
   "f1163af4ee00a757": ["Finish signing in at ", ["host"], ". This page updates when you are done."],
   "2cf71d200399706e": [
     "This opens ",
@@ -12908,7 +13033,6 @@
   ],
   "7f07dbeb56cf7789": ["Could not check projects again. ", ["error"]],
   "37594e7aadec2c39": "Phone",
-  "a561dea696a57dbd": "T3 Code app for iPhone and Android",
   "d555ef79e7e50037": "Check T3 Connect",
   "13cf23e550bff7c3": "T3 Connect is on, but the app cannot reach this computer.",
   "2a87380f9cfca8b4": "Signed in. Share this computer so the app can reach it.",
@@ -12958,26 +13082,7 @@
   ],
   "e91952ce5869d80c": "now",
   "216ab7514aea1d61": "Start without an agent",
-  "b089e0792d542bed": [
-    "T3 Code collects pseudonymous product usage data to improve the app. To opt out, see the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
-  "b33f35083757b42c": [
-    "See the",
-    " ",
-    {
-      "t": "a",
-      "i": 1,
-      "c": "privacy policy"
-    },
-    "."
-  ],
+  "539e59bbe55dc540": "LDE runs locally on your machine or self-hosted server and does not send telemetry to T3 Tools.",
   "f77d000c0710f066": "Turn on",
   "867aad9fa51d58df": "Set up all",
   "d45aa3e45e1f98e3": [
@@ -13017,8 +13122,8 @@
     },
     " history"
   ],
-  "0070a15f6b693068": "Use T3 Code on your phone",
-  "37c66042ce1906da": "Scan with your phone to get the app.",
+  "e9ace6d6e67ab1e5": "Use LDE on your phone",
+  "427e85198659a7a0": "Open your LDE server web address in your phone’s browser.",
   "1b4364ef89b07f35": "Could not check T3 Connect.",
   "7b10d40dd15938e5": "Your phone can reach this computer. Sign in to the app with the same account.",
   "8330812e7b81f020": "T3 Connect is on for this computer. Sign in to the app with the same account.",
@@ -13248,7 +13353,6 @@
   "60abb7032bfcfda5": "Open in desktop app",
   "74da45ffb53c3ab1": "This prompt had hidden characters, it may be malicious",
   "2053d7c11214c657": "Continue here",
-  "5765f408ae142259": "Get T3 Code",
   "d2e48075c05360e5": "Remember my choice",
   "f3498c9e655a4498": [
     "The link asked for ",
@@ -13983,6 +14087,19 @@
     " is in its own worktree, with a thread open on it."
   ],
   "8c5f332ff347a550": "Checkout ready",
+  "34bb5bc6948a02bf": [
+    "Could not load ",
+    [
+      "term",
+      "select",
+      {
+        "cr": "change request",
+        "mr": "merge request",
+        "other": "pull request"
+      }
+    ],
+    " activity"
+  ],
   "1517e82329a0bdd1": ["Delete branch ", ["branch"], "?"],
   "c4d6af780a065085": [
     "This deletes ",
@@ -15398,16 +15515,28 @@
   "357990deea2bcf58": "Agent providers",
   "615119bd425385a3": "Configure non-secret routing. Headers are write-only.",
   "ab5a2a5731282a75": "Disable",
+  "f0bef1947a182d53": "Work",
+  "e2c1f82833576380": "Add Antigravity Google account",
+  "d70eb2a0dba48c79": "Each account keeps its own Google profile (for example Personal and Work) so you can sign in separately or assign separate accounts to coworkers.",
+  "848b1e469dd24426": "Antigravity account",
+  "b440b5b215426714": "Preparing sign-in for the new Google profile.",
+  "9c239cd8bbce4799": "Account name",
+  "76fbe583ff9be877": "Shown in provider lists, the model picker, and coworker setup.",
+  "036d109b40fb2552": "e.g. Work or Personal 2",
+  "512373bedfc9726f": "Adding account…",
+  "dcd0fc3afe1b15d5": "Finish later",
+  "32e4aa700f718930": "Work",
+  "564c1e888336c98c": "Add Claude account",
+  "b77c1340dd9e6fe1": "Each account uses an isolated Claude config directory (for example Personal and Work) so you can sign in separately or assign specific accounts to coworkers.",
+  "518173459abbb666": "Claude account",
+  "90391ca1144afa61": "Preparing sign-in for the isolated Claude profile.",
   "6a2ffa44596f88ca": "Personal",
   "ec1861cb511607a6": "Add ChatGPT account",
   "2586a4f199e1b2ab": "Each account has its own Codex instance and sign-in. Choose the other account on the sign-in page.",
   "0708395b968a9c69": "Codex runtime",
   "67aa733858141cde": "Preparing managed setup.",
-  "9c239cd8bbce4799": "Account name",
   "e15b371d6fbeeadd": "Shown in the provider list and model picker.",
   "47ccc853f0820a36": "e.g. Personal or Work",
-  "512373bedfc9726f": "Adding account…",
-  "dcd0fc3afe1b15d5": "Finish later",
   "05c20e07375e8110": "Route added",
   "ecf6d25bd856417f": "Environment connected",
   "3b10ff2dab001152": [["environment"], " can now be reached over SSH ", ["host"], "."],
@@ -16016,7 +16145,6 @@
     " to use OpenRouter dictation."
   ],
   "d7acad5dde4c1d1b": "Checking for an API key…",
-  "8257030da7a4ad4e": "Model",
   "e3202f9db28aaf1c": [
     "Ask an administrator on ",
     {
@@ -16258,6 +16386,8 @@
   "4014c9f0505a6337": "Network exposure information is unavailable.",
   "49811d498a77ce28": "Primary environment",
   "7174ec78d27b54d4": "More actions for this machine",
+  "70cf445fcddd0a13": "Unpin",
+  "a0264063c718257f": "Pin",
   "32f50e2de26da758": "Version",
   "7bc4713b617218c1": "server",
   "a6fb12d3c1a0859c": "Retry update",
@@ -16319,6 +16449,8 @@
   "2a0148ea9068a814": "HTTPS port",
   "7f4f2ba57d3d1c76": "Enter a port from 1 to 65535.",
   "82af9c66caf2f40c": "HTTPS endpoint",
+  "3f48a92617b7e6ce": "Pinned",
+  "f505b62311ba6476": "Other environments",
   "7925ae502ce5cf55": "value",
   "ed9c8f4da4edf8e3": "Choice value",
   "05464c1206795a4e": "Choice label",
@@ -17486,29 +17618,40 @@
   "0be6b2546df12f66": "Stop",
   "7dbd7e8943e8931f": "Opening microphone…",
   "efa31f38b611e912": "Could not play this recording. Try recording again.",
-  "5e863511e8af63b1": "iPhone and iPad",
-  "9c44d877725e13a7": "Connect to your server from your phone or tablet.",
-  "a70037f5ab490816": [["store"], " link"],
-  "cdcdc54a444a3636": "Scan with your phone camera.",
-  "3f2d35c74165d3fb": [
-    "We do not recommend managing multiple ",
+  "4d8e39af5dac3ee2": "All languages",
+  "a08041ce01ad26cd": "Search models",
+  "09239b357ef4f844": ["Filter by language: ", ["languagesLabel"]],
+  "8718916fbebbc891": "Search languages",
+  "77dce8bc4cb85009": "Browse models by language",
+  "ef01f3dbff322a51": ["Sort and filter models: ", ["sort"], ", downloaded only"],
+  "4b3d0128311d3d2f": ["Sort and filter models: ", ["sort"]],
+  "dc4980666a27677e": "All languages",
+  "111dbc8f88feacff": "No languages match.",
+  "003aa9115365f752": "Sort by",
+  "736406a96ddadcd8": "Downloaded only",
+  "d177d7c772237f69": [
+    "Adding a separate work or personal ",
     {
       "i": 1,
       "v": "v"
     },
-    " accounts in T3 Code.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "More info"
-    }
+    " account uses an isolated profile in LDE. For larger external pools (for example via CLIProxyAPI), connect a hub under Usage providers instead of rotating accounts."
   ],
   "b98758fde5f1896b": "System alerts when a thread finishes, fails, or needs input or approval. Applies to this device while T3 Code is open.",
   "8f3543ce0f2efc8f": "Notifications need a supported browser over HTTPS, or the desktop app. Sound only is still available.",
   "ef17f1556922239b": "Notifications are unavailable in this browser. Sound only is still available.",
   "9ee6f063bf6f5ed6": "Allow notifications in your browser or system settings, then choose this option again. Sound only is still available.",
   "492e983fffbd2d95": "Thread notifications",
+  "09b131a81b2a523b": "Couldn’t start signing in with OpenRouter. Try again.",
+  "02157f2744ed96c4": "OpenRouter didn’t accept this sign-in. Sign in again.",
+  "293d38ac52586556": "Couldn’t reach OpenRouter. Try again.",
+  "e395a22746810e5d": "This OpenRouter sign-in expired. Sign in again.",
+  "f4abbd30baa9742f": "OpenRouter didn’t accept this code. Sign in again.",
+  "3b93e2367d454a12": "Code from OpenRouter",
+  "efe494823426a7f9": "Sign in again",
+  "fa06965dfd9ea0d0": "Sign in with OpenRouter",
+  "afbadb4e8f9cf280": "Finish signing in on OpenRouter, then come back here.",
+  "394673f8222519ae": "or paste an API key",
   "6fecb28c9edcca49": ["The license manifest request failed with status ", ["status"], "."],
   "3da7bd7eaf07f4f9": "The license manifest could not load.",
   "fde6363e9a175991": "The license manifest took too long to load.",
@@ -17736,6 +17879,40 @@
   "b6475c221b0fa725": "Change accent color",
   "68f5659ea150ca22": "Clear color",
   "09455633d6d8eb3a": "Accent color",
+  "3c15f08183b04675": "Google accounts",
+  "1f84362b83d40c3c": "ChatGPT & Codex accounts",
+  "f0cbdb2ef171077f": "Claude accounts",
+  "ff5a269f60aa4b56": [["provider"], " connections"],
+  "158d6923fab9dc11": [
+    "Connect separate ",
+    ["provider"],
+    " accounts (for example Personal and Work) in one place, or assign specific accounts to coworkers."
+  ],
+  "798d795e962329d5": [
+    "Manage multiple ",
+    ["provider"],
+    " connections and credentials cleanly inside one section."
+  ],
+  "d030c87f6e88a4a5": [["connected"], " / ", ["total"], " connected"],
+  "9ba7387897649d2a": [["provider"], " (Default)"],
+  "e42fd25c651cf773": "Disabled",
+  "12494b00a17ce8b7": ["Authenticated · ", ["email"]],
+  "5d91deb6e6c5cb88": "Ready",
+  "7a5f67f0a5d21dab": "Sign in required",
+  "86a99c2fdac34df7": "Manage",
+  "46d65943e4f39c17": ["Enable ", ["provider"]],
+  "6036666b69a80fd6": ["Remove ", ["provider"]],
+  "607bc08c130d5b4a": "Shown when selecting accounts in the model picker or assigning coworkers.",
+  "32adb86636c69f8f": "ChatGPT login",
+  "87101faa255b1203": "Using your local Codex CLI login, or switch to an isolated LDE-managed ChatGPT account for this slot.",
+  "f7c0813edbe0529d": "Account sign-in",
+  "9008e7c94bf6df11": "Account sign-in is read-only.",
+  "8542bbab597ce62a": "Enable this account to connect.",
+  "efa3e5f46fdf8e33": "Uses the CLI or environment variables configured below.",
+  "4af71d34e811f5e1": "Preparing account sign-in.",
+  "affaa9baf4210546": "Default",
+  "dc0c13f4fb5c396f": "Quota reached",
+  "8b077c6baa20288b": "Use separate ChatGPT login",
   "87a02e918f260b79": "Could not open the provider link.",
   "1dc7d71048455fa8": "Could not load the sign-in terminal. Cancel and retry sign-in.",
   "1ee0928d28ec4af2": "Provider sign-in terminal",
@@ -17835,7 +18012,6 @@
   "18e3d04a9ccf0009": ["Updating · ", ["progress"]],
   "c8dd07c646952679": ["Reset ", ["provider"], " enablement to default"],
   "0cd107bb75be1dc8": "Reset to the device setting",
-  "46d65943e4f39c17": ["Enable ", ["provider"]],
   "edf15df3ca3a5494": ["Delete instance ", ["instanceId"]],
   "6b841ed86e53896b": "Driver",
   "2ae162803828606a": "Status",
@@ -18008,6 +18184,7 @@
   "589d377cc1945adc": ["Reset the ", ["provider"], " provider to its defaults?"],
   "a8c47158ab868bc5": "It will also be turned off.",
   "83df3974f69b8f9e": "Could not reset provider instance",
+  "95ddf6b87b268e76": [["connected"], " / ", ["total"], " accounts connected"],
   "0886ab613479add3": "Refreshing providers",
   "70637b2572ccdabd": "Limited permissions",
   "edfb4e1dda239c75": [
@@ -18076,6 +18253,167 @@
   "db1e3734340dd332": "Could not save pull request routing permission",
   "e91d7f236678f00d": [["environment"], " pull request routing"],
   "ae4761ddc038b102": "Machines you trust here can read PR data through each other's source control access. Enable both machines. Read and act may use broader permissions than the machine that owns them. This applies only to this device.",
+  "06b1ecea7b15828d": ["Read replies aloud with ", ["name"], "?"],
+  "bee4ec4cd3cfddf7": "Updating the key keeps read aloud on.",
+  "d714166664a03cf0": [
+    "Everyone using ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " for dictation or read aloud on",
+    " ",
+    {
+      "t": "strong",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    },
+    " ",
+    "will lose access."
+  ],
+  "6a2aa7285096e11d": [
+    "Replies you play are sent to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " through",
+    " ",
+    {
+      "t": "strong",
+      "i": 2,
+      "c": {
+        "i": 3,
+        "v": "v"
+      }
+    },
+    ", which bills its API key. The key is shared with dictation."
+  ],
+  "82c3fa468dc6423c": [
+    "Connect to ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to continue."
+  ],
+  "b0900f4938210634": "API key",
+  "0387aace40c65bee": ["Stop using your ", ["name"], " file; the file stays on disk"],
+  "d810ec7c6078968a": ["Delete ", ["name"]],
+  "d36051f565e7adbe": "Could not download the model. Check the environment’s connection and disk space.",
+  "0a75e07822f0a9dc": "Could not change the model. Try again.",
+  "b04636a77e7686a9": "Recommended",
+  "d7a188a723ac7d5a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " language"],
+        "other": [["count"], " languages"]
+      }
+    ]
+  ],
+  "382b5d1725db7488": [["name"], " download progress"],
+  "43585b71a2f6edd2": "Verifying download…",
+  "f3df412f1662e110": [["percent"], "% downloaded"],
+  "635dac88b4f0e978": ["Cancel ", ["name"], " download"],
+  "71c234bec79ffadf": "Word timing",
+  "3c7e71927fd34fac": "Follows each spoken word exactly and starts reading right at the word you pick. Without it, the highlight is estimated. The model is for non-commercial use only.",
+  "6824eba4ad58e35a": "Cancel word timing download",
+  "6914a3bab90407f8": "Delete the word timing model",
+  "28b12cbfd2d8ff59": ["Download ", ["size"]],
+  "5980af7915ca477f": "No speech model file was found at that path.",
+  "f604a0ac7b8d5637": "Path to a model file or folder already on this environment",
+  "18cdcfdb859e8bde": "Already downloaded elsewhere? Paste the model file or folder path",
+  "4c322a734555389a": "Smallest",
+  "7cf85962765685ae": "Downloaded once to the selected environment, which reads replies without the text leaving it.",
+  "5022f68899d7f68b": "Search speech models",
+  "a895ce2cca36dcc5": "Read-aloud models",
+  "885e0aee8c35a656": "Could not load speech models. Check the selected environment and provider configuration.",
+  "261386581f512a13": "Speech provider",
+  "9ed2e7d282523c0e": [
+    ["environment"],
+    " has no ",
+    ["company"],
+    " API key. Add one with the key button."
+  ],
+  "effc8d20d853fff8": [
+    "This environment has no ",
+    ["company"],
+    " API key. Add one with the key button."
+  ],
+  "281d3070965b1ad3": "Read completed replies with the play button beside Copy. Hosted providers receive the response text through the selected environment; a local model runs on it.",
+  "6245b7bc0bbe2c25": "Read-aloud provider",
+  "2852779774344558": "Chosen environment (unavailable)",
+  "53e6bb4bce806746": "unavailable environment",
+  "16686b85fec51704": "System voices",
+  "dae732e30148d98c": "Off",
+  "d5d3f2346f187a20": "Manage read-aloud key",
+  "b4ce3aedbbaf7da7": "Model",
+  "22ad648f364e866c": ["The ", ["company"], " model that reads replies aloud."],
+  "46358e5ef2c56554": "Read-aloud model",
+  "19e2a9ff13a49122": "Voice",
+  "eebf4c72cea52c81": "An empty value uses the provider’s default voice.",
+  "3a00471c7a24c9ca": "Default",
+  "191adbb054026bc0": "Read-aloud voice",
+  "97f5396b2104de65": "Search voices",
+  "95392c8b9041ca83": "Default voice",
+  "b971c34c2a6001c1": "Speed",
+  "b406fdff78ca6204": "Playback speed.",
+  "06159fe223ae0433": "Skip code blocks",
+  "8e581086faee8a75": "Read the prose and inline identifiers without narrating fenced code blocks.",
+  "a7ed9f047a895afc": "Skip code blocks when reading",
+  "c4bc14284dfb850e": "Preview",
+  "327315889483ee44": "Play a short sample using the selected speech provider.",
+  "184c28e16922152d": "This is T3 Code. Your agent’s response is ready to read aloud.",
+  "95be9183d2878d55": "Stop preview",
+  "92d17671e6a4dff8": "Play preview",
+  "41713934f94f2521": [
+    "Using your file at ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "bff944189ba9c100": "Download",
+  "b3976c9787134fd1": "Selected",
+  "f4c5cba0cd5dbb68": "Use model",
+  "0b5ab0399461fdbd": "Use existing",
+  "b2ae5ae37b088f1b": "No models match.",
+  "3b7e02db063aee0c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
+  ],
+  "26aafec418058787": "On this device",
+  "23196cabaa71f1da": "On an environment",
+  "0380a55af2abd035": [
+    "Cloud via ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "6793112a0a873441": "Manage key",
+  "172bd168010e1783": "No speech model matches.",
+  "15cf1e5f6faf65ee": "No voice matches.",
   "add9fe899cdbb545": "Connect to this environment to rename it.",
   "b628f596e7e9e45d": "Update T3 Code on this environment to rename it.",
   "d9b307729a2ddeaf": "Machine name",
@@ -18170,7 +18508,6 @@
   "422555fc3d8132fd": "External power",
   "964dfac8128e3c84": "Low power mode",
   "d5042c871aa6729a": "Enabled",
-  "e42fd25c651cf773": "Disabled",
   "8d60a0a27c146cab": "Idle",
   "2cca418a60f63106": "Active",
   "e55b6868eba798d4": "Session",
@@ -18283,6 +18620,8 @@
   ],
   "356a351409aa54b5": [["label"], " server"],
   "7c16da895b8f6c2a": "Update",
+  "36fe056f9e13d36f": ["Unpin ", ["label"]],
+  "b71568956ab7ff02": ["Pin ", ["label"]],
   "b0c86b3130480d20": ["Switch off ", ["label"]],
   "84cc62623bcaa084": ["Switch on ", ["label"]],
   "9e36adf4dc5897ed": "Switch off",
@@ -18353,11 +18692,6 @@
   "0f484a0f0e6fd385": ["Loading scheduled tasks on ", ["environments"]],
   "b8a4f85c2d1fe38e": ["Could not load scheduled tasks: ", ["environments"]],
   "8e9ec7138b378b59": ["No tasks on ", ["environments"]],
-  "ee29435a561b86a5": "Not scheduled",
-  "91c0fe1419e4a850": "in under a minute",
-  "7137f6f0bd5b92f5": ["in ", ["minutes"], "m"],
-  "6a7f69bef2f46ade": ["in ", ["hours"], "h"],
-  "1f2255cd761b5a11": ["in ", ["days"], "d"],
   "c234d189cb320d47": "Never run",
   "fc52382a95ac165d": "Running",
   "5ff891d376a6312e": "Succeeded",
@@ -18382,8 +18716,8 @@
   "5c31830a0107114a": ["Delete \"", ["title"], "\"?"],
   "916cac37cfe13e64": "This cannot be undone.",
   "b0526919863fa87e": "Could not update scheduled task",
-  "93efe2d31392f93f": "Paused",
   "1c4e8f979f5fe1f0": "Listening",
+  "ee29435a561b86a5": "Not scheduled",
   "9eef6c4b1c023fee": ["Enable ", ["title"]],
   "8e922e5211799412": ["Actions for ", ["title"]],
   "8b56e0605e19e3dc": "Scheduled run",
@@ -18908,11 +19242,13 @@
     ["organization"],
     ". Some settings and features follow its policy."
   ],
-  "f21837892a7c1322": "See your agents, import projects, and set up your phone.",
+  "2e74715f6d1b51dc": "See your agents, import projects, and configure remote access.",
   "4caaafb5bd6e5556": "Legal",
-  "3f03f3e80b3c8c28": "How we handle your data, including the pseudonymous product usage data T3 Code collects.",
-  "839480a750be0623": ["How we handle your data. ", ["telemetryOff"]],
-  "54519fa37a8ba2b2": "Notices for dependencies, assets, and optional tools used by T3 Code.",
+  "3966efd1349244c1": "LDE runs on your own machine or server and does not send product telemetry to T3 Tools.",
+  "466c53dd3c856aa2": ["LDE runs on your own machine or server. ", ["telemetryOff"]],
+  "38704d8285c60ab4": "Fork attribution",
+  "e5e9b24dc9391adf": "LDE is an unofficial fork based on the T3 Code source code (MIT License).",
+  "2fbae625a9b0a2d3": "Notices for dependencies, assets, and optional tools used by LDE.",
   "e39a57514be028e9": "Review",
   "7c0512387c3a42ea": "Stable",
   "3476687eaa175b32": "Nightly",
@@ -18939,7 +19275,6 @@
   "126a28a1ad4b2d57": "Connect an environment to choose its text generation model.",
   "5fe5a45199fa9c07": "No text generation providers available.",
   "99ceba64591c9257": "View diagnostics",
-  "66647e8c8123a51f": "View policy",
   "6d59e1e516e53d17": "View licenses",
   "717fd012104018c8": "Archived",
   "d797fbfe831c7e34": "Open all environments",
@@ -19973,7 +20308,6 @@
     ]
   ],
   "62ed9af1f3e53073": "Save and continue",
-  "a08041ce01ad26cd": "Search models",
   "9ad488fdfbc6d6b0": ["Couldn't load ", ["name"], " models"],
   "58515932773d9d0e": [["name"], " models"],
   "b396d0685d40620a": "The model list couldn't load.",
@@ -20018,7 +20352,6 @@
     " answered. It works."
   ],
   "74718b8533319acb": "Follows the text generation model",
-  "b2ae5ae37b088f1b": "No models match.",
   "726e44c1a56e4a44": "Background",
   "89d6e86f80c8fc6b": "Toolbar background",
   "27fa2e889df0f1ce": "Toolbar text",
@@ -20415,7 +20748,6 @@
   "c40923cf1430cbfe": "After 10 minutes",
   "4bd1a474bd649f6f": "After 15 minutes",
   "cbf46839bd191a3b": "After 1 hour",
-  "b04636a77e7686a9": "Recommended",
   "2f66d69eba48ff4c": "Faster",
   "f354124cf85736d0": "More accurate",
   "d6680863aecd5aad": "Balanced accuracy and speed for your selected languages on Handy’s reference benchmarks.",
@@ -20425,22 +20757,6 @@
   "a7e74fc6f2e96237": "Shows words in your draft as you speak, before the recording finishes.",
   "0e49a875f4e8853c": "Translate",
   "e8ec4ed1bb30bb41": "Can write English text from speech in another language. Turn on Translate to English to use it.",
-  "d7a188a723ac7d5a": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " language"],
-        "other": [["count"], " languages"]
-      }
-    ]
-  ],
-  "382b5d1725db7488": [["name"], " download progress"],
-  "43585b71a2f6edd2": "Verifying download…",
-  "f3df412f1662e110": [["percent"], "% downloaded"],
-  "635dac88b4f0e978": ["Cancel ", ["name"], " download"],
-  "0387aace40c65bee": ["Stop using your ", ["name"], " file; the file stays on disk"],
-  "d810ec7c6078968a": ["Delete ", ["name"]],
   "07eef13e9bd59a25": "Add words, separated by commas",
   "79bd76f73cb78738": ["Add a word or phrase to the ", ["label"]],
   "77c7740b0f77268b": ["Alias for ", ["term"]],
@@ -20476,21 +20792,14 @@
   "41672160686ac197": "Unload model",
   "df473787d3255703": "Release the model’s memory on the environment after it sits idle.",
   "8b1eae2b2d097c84": "Could not change when the model unloads",
-  "4c322a734555389a": "Smallest",
   "7093490e3e3d7f13": "Most accurate",
   "b0666712d61dddd1": "Fastest",
-  "4d8e39af5dac3ee2": "All languages",
   "49948e775d2c43a0": ["This environment can’t transcribe audio: ", ["reason"], "."],
   "5dfc522fe7e3f728": [
     "Grades and seconds per 30 s use Handy’s reference ",
     ["tier"],
     ", not your hardware. Select languages for balanced recommendations."
   ],
-  "09239b357ef4f844": ["Filter by language: ", ["languagesLabel"]],
-  "8718916fbebbc891": "Search languages",
-  "77dce8bc4cb85009": "Browse models by language",
-  "ef01f3dbff322a51": ["Sort and filter models: ", ["sort"], ", downloaded only"],
-  "4b3d0128311d3d2f": ["Sort and filter models: ", ["sort"]],
   "23604cafef636979": ["Most accurate in ", ["language"]],
   "fe315230bfb476ef": "Transcription models",
   "75aebd806f505fd2": "Could not download the model",
@@ -20498,8 +20807,6 @@
   "d3d4ee48c1a1c271": "Could not cancel the download",
   "61dcc4eb4e4ea337": "Could not delete the model",
   "fcd0d677469f083a": "Could not use a model from that path",
-  "f604a0ac7b8d5637": "Path to a model file or folder already on this environment",
-  "18cdcfdb859e8bde": "Already downloaded elsewhere? Paste the model file or folder path",
   "798b900ac3d8496c": "Waiting for the environment to connect",
   "87f5a4a50c13781c": "Test transcript",
   "8315d9aff8b15b04": "No speech recognized. Try again.",
@@ -20514,8 +20821,8 @@
   "4bd49aa9ad3673e4": "Transcribe with",
   "d8f0cf01b570f653": [["label"], " can’t transcribe audio locally. Choose another destination."],
   "74f386d545336418": "Where your speech is turned into text.",
-  "2852779774344558": "Chosen environment (unavailable)",
-  "53e6bb4bce806746": "unavailable environment",
+  "466fedece1f482ae": "Model",
+  "b04d07a7e53f477b": "The OpenRouter model that transcribes your dictation.",
   "5e9c9a38a3605adb": "Checking which languages the model supports…",
   "93fbea9e08d34925": "Automatic uses your Mac’s language. The first use of a language downloads it.",
   "366c2e196d62d437": "The provider detects your language automatically.",
@@ -20544,37 +20851,14 @@
   "c0669001abafbec7": "Custom cleanup instructions",
   "aee29150e98ad30c": "Correction cue",
   "a828c1aab4c856c6": "The phrase you say to fix a mistake, like “scratch that”.",
-  "41713934f94f2521": [
-    "Using your file at ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "bff944189ba9c100": "Download",
-  "b3976c9787134fd1": "Selected",
-  "f4c5cba0cd5dbb68": "Use model",
   "38b344bfa7d50343": "Alias",
   "c893707203cb6aee": "Connect an environment first.",
   "adbdddea9a7ee3ec": "Unload now",
   "a4f43ec3d6dbdef6": "Auto",
-  "dc4980666a27677e": "All languages",
-  "111dbc8f88feacff": "No languages match.",
-  "003aa9115365f752": "Sort by",
-  "736406a96ddadcd8": "Downloaded only",
-  "0b5ab0399461fdbd": "Use existing",
   "790951b4fc82052f": "Test model",
   "a3eda37e8d337ebb": "Say a sentence. Cleanup is skipped, so you see exactly what the model heard.",
   "c613b9c5d54f3c91": "Refresh microphones",
   "1119a2b45988a069": "On this Mac",
-  "23196cabaa71f1da": "On an environment",
-  "0380a55af2abd035": [
-    "Cloud via ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
   "625f25278bc683ba": "Chosen environment (unavailable)",
   "e69e34d4f44d4136": "Built-in",
   "cddc988a3dec56bf": "Uses the latest commit of the base branch’s tracked remote branch, even if its name differs. Otherwise uses the same-named branch on origin. Uses your local branch if that remote branch is missing.",
@@ -20681,6 +20965,10 @@
   "422484200eafc3e7": "Too old",
   "f7dd19c838cedc00": "Opened window",
   "501f7cad16bb6365": "Ran",
+  "91c0fe1419e4a850": "in under a minute",
+  "7137f6f0bd5b92f5": ["in ", ["minutes"], "m"],
+  "6a7f69bef2f46ade": ["in ", ["hours"], "h"],
+  "1f2255cd761b5a11": ["in ", ["days"], "d"],
   "78f1a93496fc08c7": "This setting is environment-wide and cannot be overridden by a project.",
   "2cd5344147152fed": "Connect the selected checkouts, or update their environments, to save a project override.",
   "7adfab5b775b2fbe": ["Connect ", ["environment"], " to save this setting."],
@@ -20775,7 +21063,7 @@
   "87826b0c9c56666e": "hide tool calls commands edits searches work log activity quiet chat zen final answers only",
   "c5fe746ec731243f": "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
   "6a6e92b79568d715": "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
-  "88a0f175a2ee5030": "beta share guest invite link teammate watch t3 connect tunnel",
+  "fe0b8531814a5aca": "beta share guest invite link teammate watch tunnel",
   "5100b41c18d510a4": "beta link another machine vps peer agents work there delegate",
   "250a9fc4b7e8bbda": "beta workflow durable runs automation steps schedule webhook folder",
   "ad9c3407cab83d7a": "workflow history retention delete old skipped runs webhook",
@@ -20785,6 +21073,7 @@
   "f64cfb78d6194173": "beta alpha simlock callstack simulator emulator ios android pool lease gateway",
   "53893f6abff70b43": "beta fast worktree checkout clone apfs copy-on-write cache macos speed",
   "7980d0b2268783f3": "send microphone audio dictation destination speech voice stt transcription environment machine consent privacy cloud OpenAI Grok OpenRouter",
+  "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
   "3645943f4c91d7ff": "mic input audio device order priority preferred",
   "a2fbf8687257120c": "speech voice keyboard hotkey hold toggle auto",
   "4313846f0ecda368": "speech voice translate english auto detect",
@@ -20843,12 +21132,10 @@
   "44d8a71d6a8af6ff": "release channel stable latest nightly prerelease",
   "57e546f4a6e5972e": "t3 command",
   "53950e7deed2d40e": "cli terminal shell path install command line",
-  "91b2507cf21becbe": "Mobile app",
-  "9fd00997254ee3c0": "phone tablet iPhone iPad iOS Android App Store Google Play QR",
   "85f5f7c3376675f8": "Welcome page",
   "52cc0414cbdbfbcf": "onboarding setup first run getting started agents import projects",
-  "c3bdc69d53bbc007": "Privacy policy",
-  "0c46d104588a93ed": "telemetry analytics usage data tracking legal opt out",
+  "499860ca38e0c4e4": "Privacy",
+  "d5745a91e0a40100": "telemetry analytics usage data tracking local legal",
   "4a235d1b7925d25e": "OTel OTLP telemetry export endpoints logs traces metrics Grafana",
   "ed563ada609c0b4a": "logs traces processes resource history failures spans cpu memory",
   "6d39b0ef101b8992": "report bug problem t3 team send feedback agents tools automatic when i ask",
@@ -20989,7 +21276,8 @@
   "5d79960ab601b701": "Choose shortcut",
   "2fbd421139ce3c29": "Go back",
   "c4828c33d09ed09c": "Go forward",
-  "18600b36873c0a35": "T3 Code home",
+  "35c4ef6104ffa384": "LDE home",
+  "394a951013b2c44a": "Teams",
   "aba2fe3ecdb4e1ed": [
     [
       "count",
@@ -21019,7 +21307,6 @@
   "363c45212a7c270b": [["count"], " machines are overloaded"],
   "a5f1381358ff85c4": "Low on memory",
   "17cd422cc04c96ad": [["name"], " is low on memory"],
-  "73c1c19ec2b2398d": "Almost out of disk space",
   "ac73cf5a2fe2e009": [["name"], " is almost out of disk space"],
   "d931ea4a823c5243": "Machine overloaded",
   "20de429f218cecde": [["name"], " is overloaded"],
@@ -21571,6 +21858,285 @@
     " again from the update button."
   ],
   "9e415f0ae5ad30e1": "Provider update interrupted",
+  "126cbf095a74fc95": "Orchestrator",
+  "adcdebb62f850ca1": "target branch",
+  "cd5ecc149906cb2e": "Ready to merge",
+  "9811b87d084c5161": "Uncommitted edits",
+  "c96cf2fea4a3ad75": "Likely conflict",
+  "b6eb6faa80b130fd": "Already merged",
+  "6e5dc86cd8807f06": "No commits ahead",
+  "d60b6b409d88cae5": "Merged",
+  "1d9513a13ee493c5": "Cleaned up",
+  "e268b02831ea2881": "Branch missing",
+  "bcd9f93e75060a9d": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " uncommitted"
+  ],
+  "80e780fcc6c5b1ee": [
+    "Conflicts in: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "8b6fe425d3edb655": "Merge worker branches",
+  "7f8d40e4f8b0a71a": [
+    "Merge completed coworker commits into",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    " ",
+    "and safely remove merged worker branches and worktrees."
+  ],
+  "5286610b7e4079e9": "Merge completed coworker commits into the parent branch and safely remove unused worker branches.",
+  "e67b0c500a014c59": "Target branch checkout has uncommitted changes",
+  "bf279f3be451b9f6": [
+    "Commit or stash your uncommitted edits on",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " before merging worker branches."
+  ],
+  "fe95bc3bd3ef33ad": "Merge paused on conflict",
+  "30cd77e99819e50c": "Resolve these conflicted files, or ask the orchestrator to resolve them:",
+  "9813b47b09435539": "A merge is in progress in the target checkout. Continue after committing or abort cleanly to preserve all worker branches.",
+  "cdf6efc2d5101782": "Orchestrator was notified to inspect the conflict markers, run checks, and commit the merge. Click Retry merge once it finishes.",
+  "ecd41d67e95e89b0": [
+    "Worker branches merged into",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "fa5795428a5e890e": "All worker branches are already up to date",
+  "562cf5dbcda96574": [
+    "Deleted ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "merged worker branch(es) and worktree(s)."
+  ],
+  "6d7e4de69c27fbf2": [
+    "View Pull Request #",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "c8a66988032864fd": [
+    "PR creation issue: ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "9b76bd1ad3b37f4e": [
+    "Worktree branches (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
+  "f1fdc0605240db73": "No worktree worker branches were found for this team.",
+  "ed6dda38d4d9a23b": "Save uncommitted worker edits before merging",
+  "5ba123ce1303ae80": "Commits dirty worker worktrees on their own branch before merging.",
+  "ba5c7247db8e25fb": "Delete merged worker branches automatically",
+  "eae15eeed1f12370": [
+    "Only removes a worktree and deletes its branch after git verifies its commits are safely in",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "."
+  ],
+  "2e2702b5bfe27698": "Push & open one Pull Request after merge",
+  "cb32900b38560252": [
+    "Creates a single PR from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "containing all merged worker commits."
+  ],
+  "6af3c04672ac11fb": "Abort merge",
+  "58a5c868b9f11e9c": "Ask orchestrator to resolve",
+  "db785a259fc15675": "Retry / continue merge",
+  "56ad0c95fe8728a2": "Create Pull Request",
+  "cd3b26d53d362d93": "Keep branches",
+  "c40f793bd0747106": "Merge & clean up",
+  "752c2c81c45d73c4": "Merge branches",
+  "805250847bdf078a": "sign in required",
+  "5e3af6b5b5709bc7": "quota reached",
+  "037b420fbf345c93": "Provider / Account",
+  "d068ef22752d7f3d": "Select provider",
+  "b4143a13f7128a67": "Select model",
+  "befafe8b2e7988ce": "Isolated worktree",
+  "e6ae255b0859fbf4": "Shared checkout",
+  "7c1d6020bdd6beb9": "Inherit from parent",
+  "187b6999407b3b71": "Every coworker needs a name.",
+  "eed8bce914948d30": ["Duplicate coworker name: ", ["name"]],
+  "6d57b2bae55ff154": "Keep at least one coworker or cancel this setup.",
+  "e724100d82a8dd25": "Agent team",
+  "1eeb6b02aedee445": "Select a project and describe the team goal.",
+  "9ad2e23b71225335": [
+    "Choose the provider, model, workspace isolation, and prompt for each coworker before starting work on ",
+    ["team"],
+    "."
+  ],
+  "baa55fae8bbbf4fb": "Configure your parent orchestrator and pick each coworker's provider/account, model, worktree isolation, and focus.",
+  "ffafd2577e92e203": "Select project",
+  "7d8a2a28c135c280": "Defaults from your goal",
+  "1aaa50215d08564b": "Describe what the team should build, split, and verify...",
+  "ae4ea6adee0a9045": "Project default",
+  "895ac9b89077d7b4": "Coworker name",
+  "b2ea59590184c1cc": "Remove coworker",
+  "76714a43628f09c7": "Project / team default",
+  "2628ea09ec6c0072": "Specific scope, files, or goals for this coworker...",
+  "d0f44ffd98864788": "Setup coworkers",
+  "06beb89149e1f1bc": "Setup team & coworkers",
+  "c3650d4c459957b4": "Add a project first before creating a team.",
+  "a17585d7d135e7d3": "Team title (optional)",
+  "8bd9158ae71c6743": "Goal / prompt",
+  "a58da85f215f63cd": "Run parent orchestrator",
+  "189d412ffe3bbc01": "Coordinates coworkers, reviews handoffs, and keeps worker threads hidden.",
+  "877cdb8a5bb07170": "Coworkers",
+  "7c53812a1fb02ddf": "Add coworker",
+  "f56dfc9437b31d2b": "No upfront coworkers. The orchestrator will propose coworkers when needed.",
+  "b6cd086a8a97ebe3": "Instructions / focus (optional)",
+  "13dd3e2dfd5da9ac": "Launch coworkers",
+  "2e0de69b38c9cabe": "Create team & launch",
+  "f21797fabb6d1701": "Open full thread",
+  "bb48cde32e9806cb": "Close inspector",
+  "ea0a4d4fcc4bee5f": "Thread is no longer available.",
+  "03734500b29b2e20": "Loading thread…",
+  "6c756a28e2b2ab1b": "Prompt the orchestrator (launches a parent thread automatically)...",
+  "18ebac2e2f9eac1c": "Instruct the orchestrator (e.g. spawn workers, split tasks, review handoffs)...",
+  "bc8d17432d8cb195": ["Send a direct prompt to @", ["member"], "..."],
+  "24bcdca2d226266c": "Post a note to the shared team board...",
+  "43c0c5a0a6a44c09": "Team prompt input",
+  "8f9685bcfa27a5d2": "Close add task",
+  "8b050c111e864441": "Task title",
+  "41ac507a571af05d": "Description (optional)",
+  "bde474497057a560": "Acceptance criteria (optional)",
+  "6ac0f0380eedd253": "Worktree (isolated branch)",
+  "2863651d37565a19": "Shared workspace",
+  "aaaa9e343e61b573": "Let worker claim a ready task",
+  "914169e89174cd51": "Close spawn worker",
+  "b02dac2a593055fa": "Worker name (e.g. backend)",
+  "55c33c6c01d02ded": "Inherit orchestrator / project model",
+  "a04f56c2d8b51037": "Optional instructions for this worker...",
+  "956adcc722552806": "Removed",
+  "d1bd69a5bfa7946a": "worktree",
+  "2ed249ed32b51a7b": "shared",
+  "22f83735edef37b5": "Cancel task",
+  "59ade802874ac617": "Review note (optional for accept, explain for reject)",
+  "77d568a36dd7c0a5": "Review reason",
+  "d6f4745513696323": "Accepted by user",
+  "338818322791c5be": "Changes requested by user",
+  "d02ca3f24018a8d9": "Cancelled by user",
+  "8c2127454b02c8c9": ["Cancel team ", ["title"], "? Active worker threads will be stopped."],
+  "f74bc679bfde4ead": "Teams breadcrumb",
+  "e2409a74e480d0c1": "Blocked",
+  "9f6c523d5c8281ea": "In progress",
+  "d214ea6f26024cf5": "Handoff",
+  "2658694e4e3791d5": "Rejected",
+  "0325345a208bc875": "Active",
+  "d3efb45c0e7ac1dc": "Send to:",
+  "2e96a6b4384fb03d": "Orchestrator",
+  "a6d9d8664a21fd94": "Board note",
+  "9f5028cc4b8fa000": "Add task",
+  "1afccf6407b50b76": "Assignee:",
+  "510deebd07f77b7c": "Depends on:",
+  "2abdc9ba8c1ad365": "Spawn worker",
+  "3f751a3f9e7b7b70": "worktree",
+  "0a4483d548f69b5e": "Switching provider hands over context",
+  "5f6f945bcbdb9943": "Inspect",
+  "3c6e7b02cb4c62de": "Prompt",
+  "541e33b4d28dcbe7": "Acceptance criteria:",
+  "9329c4e878a7577d": "Handoff summary",
+  "05b1e76df7573c64": [
+    "Decision (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "):"
+  ],
+  "b166a80a33a6e496": "Merge worker branches & clean up",
+  "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
+  "5b86eef49abb9605": "Review & merge",
+  "04cfc0a0f896cfa6": "Complete",
+  "ce9b50637b688736": "Cancel team",
+  "76c7623b2b19c3e0": [
+    "Workers (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
+  "7747fa95acbdc80b": "No workers spawned yet. Prompt the orchestrator or click Spawn worker to start one.",
+  "4592a890e000087d": [
+    "Tasks (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
+  "316f47ce25f0547c": "No tasks added yet.",
+  "e06fabd631520f3b": "Board activity",
+  "0be07d8a1879644c": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " accepted"
+  ],
+  "89d780f934bb67ed": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " handoff"
+  ],
+  "96e533d1e8319bf6": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " working"
+  ],
+  "27db937cba80a4da": "Teams",
+  "a65ad03dda72be9a": "All",
+  "2543655df54b5176": "Active",
+  "496f4b9a48eba645": "Completed",
+  "08a475d59d367320": "New team",
+  "98fe2f219ee8b259": "No agent teams yet",
+  "7a6e29b391c228b7": "Create a team here to launch an orchestrator and coordinate hidden worktree workers across a shared task graph.",
+  "7346c28a1121e424": "Loading team...",
   "aed147971ae54e39": "Failed to copy",
   "6f1987ad33d55517": [["label"], " saturation and brightness"],
   "7370efcc114209eb": [["label"], " saturation"],
@@ -21649,7 +22215,6 @@
   "978ddc74c8ebe025": ["+", ["percent"], "% of pool"],
   "1d276746d73a51bd": "Using reset credit…",
   "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% left"],
-  "a8a79aa2f38c0d46": "Segment",
   "6bbf019322d4310a": "$0 cap",
   "809a44f7d19a7a67": "Manage usage",
   "a00e74aaa421c524": "left",
@@ -21800,6 +22365,7 @@
   "6753deea17e91bf5": "ChatGPT shared usage",
   "b3481abb98960bd9": "Totals",
   "8a86175b5560c0b4": "Breakdown",
+  "8257030da7a4ad4e": "Model",
   "f144193ca84271f5": "Cost",
   "fc41173bcd7495a4": "Share",
   "b4ae29a86f8a6ade": "Tokens",
@@ -22015,7 +22581,7 @@
     }
   ],
   "7934a79b6cf5cf3e": "Back to the list",
-  "783e616cb0476c17": [
+  "8d0d31a11ee3bc1f": [
     "A workflow ties agents, code, schedules and questions to you into one run that survives restarts. Write one under",
     " ",
     {
@@ -22023,13 +22589,7 @@
       "i": 1,
       "c": "Definitions"
     },
-    ", or ask an agent to.",
-    " ",
-    {
-      "t": "a",
-      "i": 2,
-      "c": "Read the guide"
-    }
+    ", or ask an agent to."
   ],
   "4af0894e3bf41cce": "Loading the run…",
   "5d8d278ff828102d": "All workflows",
@@ -22495,254 +23055,5 @@
   "8a7fde7c3ead39fc": "Review guide ready",
   "6d7f7e9d1c304fbf": "Review guide failed",
   "3c0251c48f1b09b1": "Open guide",
-  "f105ebba00bd4f07": "Could not start a review guide",
-  "60b223a4ed49fb07": "This machine's key changed. Refresh and compare the code again.",
-  "93cd1976850fed52": ["Relay rejected the machine request (", ["reason"], ")."],
-  "2bd26446508bc312": "This machine request no longer exists.",
-  "c68e969fff89a16e": "This machine request was already handled.",
-  "6fc38d4f0413a5d5": "Too many machines are waiting for this address.",
-  "ee5ae0984a30bebf": "Loading machine requests timed out.",
-  "d9496b9763a7f3b3": "Adding the machine timed out.",
-  "54466884913fc9fd": "Rejecting the machine timed out.",
-  "3fee85a44fb6e14e": "Could not load machine requests.",
-  "56aab9a5adf8bd92": "Could not load machine requests:",
-  "64d07c90396d11ae": "Could not add the machine.",
-  "d94081fe7365f85b": "Could not add the machine:",
-  "a91876ba6f77c9da": "Could not reject the machine.",
-  "9d4f6d521e23b390": "Could not reject the machine:",
-  "92ec6fee3f2afee1": "Sign in to T3 Connect before adding or rejecting a machine.",
-  "f86e7e678621647e": "Could not add machine",
-  "8b883c038d6b98a6": "Could not reject machine",
-  "d87189f4efe88d9a": "Try again in a moment.",
-  "cd54512f1e4f9f95": "Machines waiting to join",
-  "d0f0ffdbc8828415": [
-    "Reported: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "i": 2,
-      "v": "v"
-    },
-    ", T3 Code",
-    " ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
-  "e68641b96cc3941d": [
-    "Seen from ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8993e80e33c44b6": [
-    "Requested ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "b8cdfff5c128f754": "Reject",
-  "826346d0d6895dd7": "Add machine",
-  "60886391b6fa0380": "This request's key does not match. Reject it.",
-  "53d86c6c1d6bd54c": "Add it only if the machine shows this code.",
-  "ed5a32eddd489a9d": "Waiting for the machine to connect",
-  "90dc1a10c5f91071": ["Could not list pinned targets: ", ["cause"]],
-  "a76c815f75905b7c": ["Could not set connection pinned: ", ["cause"]],
-  "2738331b829934c0": "Could not pin environment",
-  "97f8c83ea826b655": "Could not unpin environment",
-  "fd9d8d170c75cbb5": "Failed to pin the environment.",
-  "4836930a469c8a9c": "Failed to unpin the environment.",
-  "70cf445fcddd0a13": "Unpin",
-  "a0264063c718257f": "Pin",
-  "3f48a92617b7e6ce": "Pinned",
-  "f505b62311ba6476": "Other environments",
-  "36fe056f9e13d36f": ["Unpin ", ["label"]],
-  "b71568956ab7ff02": ["Pin ", ["label"]],
-  "34bb5bc6948a02bf": [
-    "Could not load ",
-    [
-      "term",
-      "select",
-      {
-        "cr": "change request",
-        "mr": "merge request",
-        "other": "pull request"
-      }
-    ],
-    " activity"
-  ],
-  "6e3c8364346c2462": ["Almost out of disk space · ", ["free"], " free"],
-  "dc7dde9e5aa8c55e": "Agents fail once the disk is full. Free space or remove unused worktrees.",
-  "58a95270c996a4c9": ["Running low on disk space · ", ["free"], " free"],
-  "db135655b9ec1f23": [["percent"], "% used · 1 disk · ", ["name"]],
-  "378baf0052fef265": [
-    ["free"],
-    " free across ",
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " disk"],
-        "other": [["count"], " disks"]
-      }
-    ]
-  ],
-  "0ac46648469c172c": [["used"], " / ", ["total"], " used (", ["percent"], "%)"],
-  "dad537d19fd2b20d": [["free"], " free of ", ["total"]],
-  "5e392fe6184a9cfd": [["percent"], "% used"],
-  "41301931ddd142c7": [["used"], " of ", ["total"], " used, ", ["free"], " free"],
-  "8c4d63afc3ec27fc": "Running low on disk space",
-  "efe351f7ec99eea8": "Could not read this response.",
-  "15dd6ee655517763": "Could not resume speech.",
-  "f6b33f6c6ccc404d": "Selection actions",
-  "a64fc1719e73c34e": "Read from here",
-  "96596a9c1cf43dcc": "Could not read aloud",
-  "a5f0bcfda41e0b8c": "Resume reading",
-  "945aec5c9eb93728": "Pause reading",
-  "da71f3e542e592d1": "Preparing to read",
-  "1651b2b4470b3502": "Reading aloud",
-  "ee5965c6551e270b": "Jump to current",
-  "3156457de567e2e3": "Read-aloud speed",
-  "88e63f144acff25e": "Stop reading",
-  "912fdb97fe4427d7": "Cancel speech generation",
-  "09b131a81b2a523b": "Couldn’t start signing in with OpenRouter. Try again.",
-  "02157f2744ed96c4": "OpenRouter didn’t accept this sign-in. Sign in again.",
-  "293d38ac52586556": "Couldn’t reach OpenRouter. Try again.",
-  "e395a22746810e5d": "This OpenRouter sign-in expired. Sign in again.",
-  "f4abbd30baa9742f": "OpenRouter didn’t accept this code. Sign in again.",
-  "3b93e2367d454a12": "Code from OpenRouter",
-  "efe494823426a7f9": "Sign in again",
-  "fa06965dfd9ea0d0": "Sign in with OpenRouter",
-  "afbadb4e8f9cf280": "Finish signing in on OpenRouter, then come back here.",
-  "394673f8222519ae": "or paste an API key",
-  "06b1ecea7b15828d": ["Read replies aloud with ", ["name"], "?"],
-  "bee4ec4cd3cfddf7": "Updating the key keeps read aloud on.",
-  "d714166664a03cf0": [
-    "Everyone using ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " for dictation or read aloud on",
-    " ",
-    {
-      "t": "strong",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    },
-    " ",
-    "will lose access."
-  ],
-  "6a2aa7285096e11d": [
-    "Replies you play are sent to ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " through",
-    " ",
-    {
-      "t": "strong",
-      "i": 2,
-      "c": {
-        "i": 3,
-        "v": "v"
-      }
-    },
-    ", which bills its API key. The key is shared with dictation."
-  ],
-  "82c3fa468dc6423c": [
-    "Connect to ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " to continue."
-  ],
-  "b0900f4938210634": "API key",
-  "d36051f565e7adbe": "Could not download the model. Check the environment’s connection and disk space.",
-  "0a75e07822f0a9dc": "Could not change the model. Try again.",
-  "71c234bec79ffadf": "Word timing",
-  "3c7e71927fd34fac": "Follows each spoken word exactly and starts reading right at the word you pick. Without it, the highlight is estimated. The model is for non-commercial use only.",
-  "6824eba4ad58e35a": "Cancel word timing download",
-  "6914a3bab90407f8": "Delete the word timing model",
-  "28b12cbfd2d8ff59": ["Download ", ["size"]],
-  "5980af7915ca477f": "No speech model file was found at that path.",
-  "7cf85962765685ae": "Downloaded once to the selected environment, which reads replies without the text leaving it.",
-  "5022f68899d7f68b": "Search speech models",
-  "a895ce2cca36dcc5": "Read-aloud models",
-  "885e0aee8c35a656": "Could not load speech models. Check the selected environment and provider configuration.",
-  "261386581f512a13": "Speech provider",
-  "9ed2e7d282523c0e": [
-    ["environment"],
-    " has no ",
-    ["company"],
-    " API key. Add one with the key button."
-  ],
-  "effc8d20d853fff8": [
-    "This environment has no ",
-    ["company"],
-    " API key. Add one with the key button."
-  ],
-  "281d3070965b1ad3": "Read completed replies with the play button beside Copy. Hosted providers receive the response text through the selected environment; a local model runs on it.",
-  "6245b7bc0bbe2c25": "Read-aloud provider",
-  "16686b85fec51704": "System voices",
-  "dae732e30148d98c": "Off",
-  "d5d3f2346f187a20": "Manage read-aloud key",
-  "b4ce3aedbbaf7da7": "Model",
-  "22ad648f364e866c": ["The ", ["company"], " model that reads replies aloud."],
-  "46358e5ef2c56554": "Read-aloud model",
-  "19e2a9ff13a49122": "Voice",
-  "eebf4c72cea52c81": "An empty value uses the provider’s default voice.",
-  "3a00471c7a24c9ca": "Default",
-  "191adbb054026bc0": "Read-aloud voice",
-  "97f5396b2104de65": "Search voices",
-  "95392c8b9041ca83": "Default voice",
-  "b971c34c2a6001c1": "Speed",
-  "b406fdff78ca6204": "Playback speed.",
-  "06159fe223ae0433": "Skip code blocks",
-  "8e581086faee8a75": "Read the prose and inline identifiers without narrating fenced code blocks.",
-  "a7ed9f047a895afc": "Skip code blocks when reading",
-  "c4bc14284dfb850e": "Preview",
-  "327315889483ee44": "Play a short sample using the selected speech provider.",
-  "184c28e16922152d": "This is T3 Code. Your agent’s response is ready to read aloud.",
-  "95be9183d2878d55": "Stop preview",
-  "92d17671e6a4dff8": "Play preview",
-  "3b7e02db063aee0c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " ",
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        "via",
-        " ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ]
-    }
-  ],
-  "26aafec418058787": "On this device",
-  "6793112a0a873441": "Manage key",
-  "172bd168010e1783": "No speech model matches.",
-  "15cf1e5f6faf65ee": "No voice matches.",
-  "466fedece1f482ae": "Model",
-  "b04d07a7e53f477b": "The OpenRouter model that transcribes your dictation.",
-  "e7099a2abf7a2773": "tts text to speech speak read aloud Grok OpenRouter ElevenLabs voice playback",
-  "9cbfb8fc9be6b579": ["Watching pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "Relay is limiting agent activity updates from this environment."
+  "f105ebba00bd4f07": "Could not start a review guide"
 }

@@ -161,6 +161,51 @@ export class GitWorkflowService extends Context.Service<
       readonly oldBranch: string;
       readonly newBranch: string;
     }) => Effect.Effect<{ readonly branch: string }, GitManagerServiceError>;
+    readonly aheadCommitCount: (input: {
+      readonly cwd: string;
+      readonly baseRef: string;
+      readonly headRef: string;
+    }) => Effect.Effect<number, GitCommandError>;
+    readonly isAncestor: (input: {
+      readonly cwd: string;
+      readonly ancestorRef: string;
+      readonly descendantRef: string;
+    }) => Effect.Effect<boolean, GitCommandError>;
+    readonly checkMergeConflicts: (input: {
+      readonly cwd: string;
+      readonly targetRef: string;
+      readonly sourceRef: string;
+    }) => Effect.Effect<
+      {
+        readonly supported: boolean;
+        readonly conflicted: boolean;
+        readonly conflictFiles: ReadonlyArray<string>;
+      },
+      GitCommandError
+    >;
+    readonly listConflictFiles: (input: {
+      readonly cwd: string;
+    }) => Effect.Effect<
+      { readonly mergeInProgress: boolean; readonly conflictFiles: ReadonlyArray<string> },
+      GitCommandError
+    >;
+    readonly commitAllChanges: (input: {
+      readonly cwd: string;
+      readonly message: string;
+    }) => Effect.Effect<{ readonly committed: boolean }, GitCommandError>;
+    readonly mergeBranch: (input: {
+      readonly cwd: string;
+      readonly branch: string;
+      readonly message: string;
+    }) => Effect.Effect<
+      { readonly status: "merged" | "conflicted"; readonly conflictFiles: ReadonlyArray<string> },
+      GitCommandError
+    >;
+    readonly continueMergeCommit: (input: {
+      readonly cwd: string;
+      readonly message?: string;
+    }) => Effect.Effect<{ readonly committed: boolean }, GitCommandError>;
+    readonly abortMerge: (input: { readonly cwd: string }) => Effect.Effect<void, GitCommandError>;
   }
 >()("t3/git/GitWorkflowService") {}
 
@@ -583,6 +628,199 @@ export const make = Effect.gen(function* () {
     renameBranch: Effect.fn("GitWorkflowService.renameBranch")(function (input) {
       return ensureGit("GitWorkflowService.renameBranch", input.cwd).pipe(
         Effect.andThen(git.renameBranch(input)),
+      );
+    }),
+    aheadCommitCount: Effect.fn("GitWorkflowService.aheadCommitCount")(function* (input) {
+      yield* ensureGitCommand("GitWorkflowService.aheadCommitCount", input.cwd);
+      const result = yield* git.execute({
+        operation: "GitWorkflowService.aheadCommitCount",
+        cwd: input.cwd,
+        args: ["rev-list", "--count", `${input.baseRef}..${input.headRef}`],
+      });
+      const parsed = Number.parseInt(result.stdout.trim(), 10);
+      return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    }),
+    isAncestor: Effect.fn("GitWorkflowService.isAncestor")(function* (input) {
+      yield* ensureGitCommand("GitWorkflowService.isAncestor", input.cwd);
+      const result = yield* git.execute({
+        operation: "GitWorkflowService.isAncestor",
+        cwd: input.cwd,
+        args: ["merge-base", "--is-ancestor", input.ancestorRef, input.descendantRef],
+        allowNonZeroExit: true,
+      });
+      return result.exitCode === 0;
+    }),
+    checkMergeConflicts: Effect.fn("GitWorkflowService.checkMergeConflicts")(function* (input) {
+      yield* ensureGitCommand("GitWorkflowService.checkMergeConflicts", input.cwd);
+      const result = yield* git.execute({
+        operation: "GitWorkflowService.checkMergeConflicts",
+        cwd: input.cwd,
+        args: ["merge-tree", "--write-tree", "--name-only", "-z", input.targetRef, input.sourceRef],
+        allowNonZeroExit: true,
+      });
+      if (result.exitCode === 0) {
+        return { supported: true, conflicted: false, conflictFiles: [] as const };
+      }
+      if (result.exitCode !== 1) {
+        return { supported: false, conflicted: false, conflictFiles: [] as const };
+      }
+      // First NUL token is the tree OID, followed by conflict paths up to the empty separator.
+      const tokens = result.stdout.split("\0");
+      const conflictFiles: Array<string> = [];
+      for (let i = 1; i < tokens.length; i += 1) {
+        const entry = tokens[i];
+        if (entry === undefined || entry.length === 0) break;
+        conflictFiles.push(entry);
+      }
+      return { supported: true, conflicted: true, conflictFiles };
+    }),
+    listConflictFiles: Effect.fn("GitWorkflowService.listConflictFiles")(function* (input) {
+      yield* ensureGitCommand("GitWorkflowService.listConflictFiles", input.cwd);
+      const [mergeHead, diff] = yield* Effect.all([
+        git.execute({
+          operation: "GitWorkflowService.listConflictFiles.mergeHead",
+          cwd: input.cwd,
+          args: ["rev-parse", "-q", "--verify", "MERGE_HEAD"],
+          allowNonZeroExit: true,
+        }),
+        git.execute({
+          operation: "GitWorkflowService.listConflictFiles.unmerged",
+          cwd: input.cwd,
+          args: ["diff", "--name-only", "--diff-filter=U", "-z"],
+          allowNonZeroExit: true,
+        }),
+      ]);
+      const conflictFiles = diff.stdout
+        .split("\0")
+        .map((entry) => entry.trim())
+        .filter((entry) => entry.length > 0);
+      return {
+        mergeInProgress: mergeHead.exitCode === 0,
+        conflictFiles,
+      };
+    }),
+    commitAllChanges: Effect.fn("GitWorkflowService.commitAllChanges")(function* (input) {
+      const handle = yield* ensureGitCommand("GitWorkflowService.commitAllChanges", input.cwd);
+      return yield* withCheckoutLease(
+        handle.repository?.rootPath ?? input.cwd,
+        Effect.gen(function* () {
+          yield* git.execute({
+            operation: "GitWorkflowService.commitAllChanges.add",
+            cwd: input.cwd,
+            args: ["add", "-A"],
+          });
+          const staged = yield* git.execute({
+            operation: "GitWorkflowService.commitAllChanges.diffCached",
+            cwd: input.cwd,
+            args: ["diff", "--cached", "--quiet"],
+            allowNonZeroExit: true,
+          });
+          if (staged.exitCode === 0) {
+            return { committed: false };
+          }
+          yield* git.execute({
+            operation: "GitWorkflowService.commitAllChanges.commit",
+            cwd: input.cwd,
+            args: ["commit", "-m", input.message],
+          });
+          yield* git.invalidateRefs(input.cwd);
+          yield* gitManager.invalidateStatus(input.cwd);
+          return { committed: true };
+        }),
+      );
+    }),
+    mergeBranch: Effect.fn("GitWorkflowService.mergeBranch")(function* (input) {
+      const handle = yield* ensureGitCommand("GitWorkflowService.mergeBranch", input.cwd);
+      return yield* withCheckoutLease(
+        handle.repository?.rootPath ?? input.cwd,
+        Effect.gen(function* () {
+          const mergeResult = yield* git.execute({
+            operation: "GitWorkflowService.mergeBranch",
+            cwd: input.cwd,
+            args: ["merge", "--no-ff", "-m", input.message, input.branch],
+            allowNonZeroExit: true,
+          });
+          yield* git.invalidateRefs(input.cwd);
+          yield* gitManager.invalidateStatus(input.cwd);
+          if (mergeResult.exitCode === 0) {
+            return { status: "merged" as const, conflictFiles: [] as const };
+          }
+          const [mergeHead, diff] = yield* Effect.all([
+            git.execute({
+              operation: "GitWorkflowService.mergeBranch.mergeHead",
+              cwd: input.cwd,
+              args: ["rev-parse", "-q", "--verify", "MERGE_HEAD"],
+              allowNonZeroExit: true,
+            }),
+            git.execute({
+              operation: "GitWorkflowService.mergeBranch.unmerged",
+              cwd: input.cwd,
+              args: ["diff", "--name-only", "--diff-filter=U", "-z"],
+              allowNonZeroExit: true,
+            }),
+          ]);
+          const conflictFiles = diff.stdout
+            .split("\0")
+            .map((entry) => entry.trim())
+            .filter((entry) => entry.length > 0);
+          if (mergeHead.exitCode === 0 || conflictFiles.length > 0) {
+            return { status: "conflicted" as const, conflictFiles };
+          }
+          return yield* new GitCommandError({
+            operation: "GitWorkflowService.mergeBranch",
+            command: "git merge",
+            cwd: input.cwd,
+            argumentCount: 4,
+            ...(mergeResult.exitCode === null ? {} : { exitCode: mergeResult.exitCode }),
+            stdoutLength: mergeResult.stdout.length,
+            stderrLength: mergeResult.stderr.length,
+            detail: mergeResult.stderr.trim() || `Failed to merge branch ${input.branch}.`,
+          });
+        }),
+      );
+    }),
+    continueMergeCommit: Effect.fn("GitWorkflowService.continueMergeCommit")(function* (input) {
+      const handle = yield* ensureGitCommand("GitWorkflowService.continueMergeCommit", input.cwd);
+      return yield* withCheckoutLease(
+        handle.repository?.rootPath ?? input.cwd,
+        Effect.gen(function* () {
+          const mergeHead = yield* git.execute({
+            operation: "GitWorkflowService.continueMergeCommit.mergeHead",
+            cwd: input.cwd,
+            args: ["rev-parse", "-q", "--verify", "MERGE_HEAD"],
+            allowNonZeroExit: true,
+          });
+          if (mergeHead.exitCode !== 0) {
+            return { committed: false };
+          }
+          yield* git.execute({
+            operation: "GitWorkflowService.continueMergeCommit.commit",
+            cwd: input.cwd,
+            args:
+              input.message !== undefined && input.message.trim().length > 0
+                ? ["commit", "-m", input.message]
+                : ["commit", "--no-edit"],
+          });
+          yield* git.invalidateRefs(input.cwd);
+          yield* gitManager.invalidateStatus(input.cwd);
+          return { committed: true };
+        }),
+      );
+    }),
+    abortMerge: Effect.fn("GitWorkflowService.abortMerge")(function* (input) {
+      const handle = yield* ensureGitCommand("GitWorkflowService.abortMerge", input.cwd);
+      return yield* withCheckoutLease(
+        handle.repository?.rootPath ?? input.cwd,
+        Effect.gen(function* () {
+          yield* git.execute({
+            operation: "GitWorkflowService.abortMerge",
+            cwd: input.cwd,
+            args: ["merge", "--abort"],
+            allowNonZeroExit: true,
+          });
+          yield* git.invalidateRefs(input.cwd);
+          yield* gitManager.invalidateStatus(input.cwd);
+        }),
       );
     }),
   });

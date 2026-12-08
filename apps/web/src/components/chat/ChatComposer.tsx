@@ -304,6 +304,7 @@ import { useSoftwareKeyboardOpen } from "../../hooks/useSoftwareKeyboardOpen";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { usePanelAnimationSettings } from "../../panelAnimations";
 import { readHostEnvironmentId } from "../../state/primaryEnvironment";
+import { openTeamSetupModal } from "../../teamSetupBus";
 import {
   readEnvironmentScope,
   readPreparedConnection,
@@ -2232,6 +2233,32 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       return;
     }
     if (item.type === "slash-command") {
+      if (item.command === "team") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+          focusEditorAfterReplace: false,
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          openTeamSetupModal({
+            environmentId,
+            projectId: activeProjectId,
+            parentThreadId: activeThreadId,
+          });
+        }
+        return;
+      }
+      if (item.command === "teams") {
+        const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
+          expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
+          focusEditorAfterReplace: false,
+        });
+        if (applied) {
+          setComposerHighlightedItemId(null);
+          void navigate({ to: "/teams" });
+        }
+        return;
+      }
       if (item.command === "model") {
         const applied = applyPromptReplacement(trigger.rangeStart, trigger.rangeEnd, "", {
           expectedText: snapshot.value.slice(trigger.rangeStart, trigger.rangeEnd),
@@ -2573,6 +2600,34 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       if (isSendBusy || environmentUnavailable !== null) return false;
       onResume();
       return true;
+    }
+    if (!activePendingProgress && !isEditingQueuedMessage) {
+      const trimmedPrompt = promptRef.current.trim();
+      if (/^\/teams$/i.test(trimmedPrompt)) {
+        event?.preventDefault();
+        applyPromptReplacement(0, promptRef.current.length, "", {
+          expectedText: promptRef.current,
+          focusEditorAfterReplace: false,
+        });
+        void navigate({ to: "/teams" });
+        return true;
+      }
+      const teamSlashMatch = trimmedPrompt.match(/^\/team(?:\s+([\s\S]+))?$/i);
+      if (teamSlashMatch) {
+        event?.preventDefault();
+        const initialGoal = teamSlashMatch[1]?.trim();
+        applyPromptReplacement(0, promptRef.current.length, "", {
+          expectedText: promptRef.current,
+          focusEditorAfterReplace: false,
+        });
+        openTeamSetupModal({
+          environmentId,
+          projectId: activeProjectId,
+          parentThreadId: activeThreadId,
+          ...(initialGoal ? { initialGoal } : {}),
+        });
+        return true;
+      }
     }
     const submission = submitComposerDraft({
       prompt: promptRef.current,

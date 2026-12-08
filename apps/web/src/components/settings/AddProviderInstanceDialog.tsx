@@ -154,6 +154,8 @@ interface AddProviderInstanceDialogProps {
   readonly showMoreProviders?: boolean;
   /** False leaves out the link to connect a ChatGPT account, as the Welcome page does. */
   readonly offerChatGptAccount?: boolean;
+  /** When set, opens directly at identity configuration for the chosen driver. */
+  readonly initialDriver?: ProviderDriverKind | undefined;
 }
 
 export function AddProviderInstanceDialog({
@@ -164,6 +166,7 @@ export function AddProviderInstanceDialog({
   onCreated,
   showMoreProviders: initialShowMoreProviders = false,
   offerChatGptAccount = true,
+  initialDriver,
 }: AddProviderInstanceDialogProps) {
   const gt = useGT();
   const m = useMessages();
@@ -172,7 +175,7 @@ export function AddProviderInstanceDialog({
   const persistProviderInstance = usePersistEnvironmentProviderInstanceMutation(environmentId);
   const canManageProviders = useEnvironmentScope(environmentId, AuthProvidersManageScope);
 
-  const [wizardStep, setWizardStep] = useState(0);
+  const [wizardStep, setWizardStep] = useState(initialDriver ? 1 : 0);
   const [addingChatGptAccount, setAddingChatGptAccount] = useState(false);
   // Drivers the administrator's policy leaves out are not offered at all.
   const managedPolicy = useManagedPolicy(environmentId);
@@ -185,6 +188,7 @@ export function AddProviderInstanceDialog({
   const acpRegistryAllowed = isManagedDriverAllowed(managedPolicy, ACP_REGISTRY_DRIVER_KIND);
   const [driver, setDriver] = useState<ProviderDriverKind>(
     () =>
+      initialDriver ??
       (featuredDriverOptions[0] ?? moreDriverOptions[0])?.driverKind ??
       (acpRegistryAllowed ? ACP_REGISTRY_DRIVER_KIND : DEFAULT_DRIVER_KIND),
   );

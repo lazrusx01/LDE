@@ -267,6 +267,20 @@ export function useComposerMenuItems({
     if (composerTrigger.kind === "slash-command") {
       const builtInSlashCommandItems = [
         {
+          id: "slash:team",
+          type: "slash-command",
+          command: "team",
+          label: "/team",
+          description: gt`Setup coworkers, choose models/providers, and launch a team`,
+        },
+        {
+          id: "slash:teams",
+          type: "slash-command",
+          command: "teams",
+          label: "/teams",
+          description: gt`Open Teams control room`,
+        },
+        {
           id: "slash:model",
           type: "slash-command",
           command: "model",

@@ -52,6 +52,7 @@ import {
   ProviderDriverKind,
   type ScheduledTaskListResult,
   WorkflowRequestError,
+  TeamRequestError,
   AuthSessionId,
   ClientConnectionMethod,
   ClientDeviceType,
@@ -162,6 +163,7 @@ import * as ThreadMessageIntake from "./orchestration-v2/ThreadMessageIntake.ts"
 import * as DocumentText from "./provider/DocumentText.ts";
 import * as ScheduledTasks from "./scheduledTasks/ScheduledTaskService.ts";
 import * as Workflows from "./workflows/Workflows.ts";
+import * as TeamService from "./teams/TeamService.ts";
 import * as WorkflowRuntime from "./workflows/WorkflowRuntime.ts";
 import * as SecretRequests from "./secrets/SecretRequests.ts";
 import * as FeedbackStore from "./feedback/FeedbackStore.ts";
@@ -2044,9 +2046,12 @@ export const layerWsRpc = (
       const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
       const workflows = yield* Workflows.Workflows;
       const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
+      const teams = yield* TeamService.TeamService;
       // The service's messages are built from its own attributes, so they are safe to send.
       const toWorkflowRequestError = (error: Workflows.WorkflowError) =>
         new WorkflowRequestError({ message: error.message });
+      const toTeamRequestError = (error: TeamService.TeamError) =>
+        new TeamRequestError({ message: error.message });
       const secretRequests = yield* SecretRequests.SecretRequests;
       const feedbackStore = yield* FeedbackStore.FeedbackStore;
       const guestShares = yield* GuestShareService.GuestShareService;
@@ -3158,6 +3163,108 @@ export const layerWsRpc = (
         [WS_METHODS.workflowsSaveDefinition]: (input) =>
           workflowDefinitions.save(input.name, input.source),
         [WS_METHODS.workflowsDeleteDefinition]: (input) => workflowDefinitions.remove(input.name),
+        [WS_METHODS.teamsSubscribe]: (input) =>
+          teams.subscribe(input).pipe(Stream.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsGet]: (input) =>
+          teams.getTeam(input.teamId).pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsCreate]: (input) =>
+          teams.createTeam(input).pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsAddTask]: (input) =>
+          teams.addTask(input.teamId, input).pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsSpawnMember]: (input) =>
+          teams
+            .spawnMember({
+              teamId: input.teamId,
+              name: input.name,
+              role: input.role,
+              taskId: input.taskId,
+              prompt: input.prompt,
+              isolation: input.isolation,
+              target: input.target,
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsDispatchMember]: (input) =>
+          teams
+            .dispatchMember({
+              teamId: input.teamId,
+              name: input.member,
+              prompt: input.prompt,
+              taskId: input.taskId,
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsPromptOrchestrator]: (input) =>
+          teams
+            .promptOrchestrator({
+              teamId: input.teamId,
+              prompt: input.prompt,
+              target: input.target,
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsStopMember]: (input) =>
+          teams
+            .stopMember({
+              teamId: input.teamId,
+              member: input.member,
+              reason: input.reason,
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsUpdateMember]: (input) =>
+          teams
+            .updateMember({
+              teamId: input.teamId,
+              member: input.member,
+              role: input.role,
+              isolation: input.isolation,
+              target: input.target,
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsCancelTask]: (input) =>
+          teams
+            .cancelTask({
+              teamId: input.teamId,
+              taskId: input.taskId,
+              reason: input.reason,
+              actor: "user",
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsPostNote]: (input) =>
+          teams
+            .postNote({
+              teamId: input.teamId,
+              from: "user",
+              to: input.to,
+              taskId: input.taskId,
+              kind: "note",
+              body: input.body,
+            })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsReviewTask]: (input) =>
+          teams
+            .reviewTask({
+              teamId: input.teamId,
+              taskId: input.taskId,
+              decision: input.decision,
+              reason: input.reason,
+              decidedBy: "user",
+            })
+            .pipe(
+              Effect.map((result) => result.detail),
+              Effect.mapError(toTeamRequestError),
+            ),
+        [WS_METHODS.teamsComplete]: (input) =>
+          teams.completeTeam(input.teamId).pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsCancel]: (input) =>
+          teams
+            .cancelTeam({ teamId: input.teamId, reason: input.reason })
+            .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsMergePreview]: (input) =>
+          teams.getMergePreview(input.teamId).pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsMerge]: (input) =>
+          teams.mergeTeamBranches(input).pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsSetupSubscribe]: (input) =>
+          teams.subscribeSetupRequests(input).pipe(Stream.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsAnswerSetup]: (input) =>
+          teams.answerSetupRequest(input).pipe(Effect.mapError(toTeamRequestError)),
         [WS_METHODS.scheduledTasksSubscribe]: (_input) =>
           scheduledTasks.subscribeList().pipe(Stream.map(withVisibleWebhookUrls)),
         [WS_METHODS.scheduledTasksUpsert]: (input) => scheduledTasks.upsert(input),

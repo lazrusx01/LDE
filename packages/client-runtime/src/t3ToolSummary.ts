@@ -1159,6 +1159,29 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "team": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Updated ${{ count }} team action`,
+                other: part`Updated ${{ count }} team actions`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried ${{ count }} team action`,
+                other: part`Tried ${{ count }} team actions`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "thread-list": {
       const count = selected.length;
       label = done

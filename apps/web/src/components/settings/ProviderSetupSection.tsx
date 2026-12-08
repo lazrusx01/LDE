@@ -22,9 +22,9 @@ import { useEnvironmentQuery } from "../../state/query";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
-import { SettingsRow } from "./settingsLayout";
-import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
+import { SettingsRow } from "./settingsLayout";
 
 interface ProviderSetupSectionProps {
   readonly environmentId: EnvironmentId;
@@ -38,8 +38,9 @@ interface ProviderSetupSectionProps {
   readonly onEnable: () => void;
   // The name the user sees, such as "Antigravity" or "Claude Code".
   readonly displayName: string;
-  // Antigravity can also download a runtime T3 Code manages, next to a CLI on PATH.
+  // Antigravity can also download a runtime LDE manages, next to a CLI on PATH.
   readonly managedRuntime?: boolean;
+  readonly hideAuthentication?: boolean;
 }
 
 export function readAntigravityAuthMethod(config: unknown): AntigravityAuthMethod {
@@ -97,6 +98,7 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
           enabled={props.enabled}
           name={name}
           managedRuntime={props.managedRuntime ?? false}
+          hideAuthentication={props.hideAuthentication ?? false}
         />
       )}
     </section>
@@ -112,6 +114,7 @@ function ProviderSetupActions({
   binaryPath,
   name,
   managedRuntime,
+  hideAuthentication,
 }: Pick<
   ProviderSetupSectionProps,
   "environmentId" | "environmentLabel" | "instanceId" | "enabled" | "binaryPath"
@@ -120,6 +123,7 @@ function ProviderSetupActions({
   readonly authMethod: AntigravityAuthMethod;
   readonly name: string;
   readonly managedRuntime: boolean;
+  readonly hideAuthentication: boolean;
 }) {
   const gt = useGT();
   const target = { environmentId, input: { instanceId } };
@@ -340,13 +344,15 @@ function ProviderSetupActions({
         }
       />
 
-      <ProviderAuthenticationSection
-        environmentId={environmentId}
-        environmentLabel={environmentLabel}
-        instanceId={instanceId}
-        provider={provider}
-        readOnly={false}
-      />
+      {!hideAuthentication ? (
+        <ProviderAuthenticationSection
+          environmentId={environmentId}
+          environmentLabel={environmentLabel}
+          instanceId={instanceId}
+          provider={provider}
+          readOnly={false}
+        />
+      ) : null}
 
       {error || queryError ? (
         <div className="grid gap-2 px-3 py-3 sm:px-4">

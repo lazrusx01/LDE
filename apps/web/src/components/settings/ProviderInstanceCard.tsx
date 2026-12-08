@@ -778,6 +778,10 @@ interface ProviderInstanceCardProps {
   readonly environmentId?: EnvironmentId | undefined;
   readonly secretSources?: ReadonlyArray<SecretSource>;
   readonly projectOverride?: ProjectOverrideControl | undefined;
+  readonly listTitleOverride?: string | undefined;
+  readonly listSummaryOverride?: string | undefined;
+  readonly hideIdentitySection?: boolean | undefined;
+  readonly accountsSection?: ReactNode | undefined;
   readonly acpProjects?:
     | ReadonlyArray<{
         readonly id: ProjectId;
@@ -850,6 +854,10 @@ export function ProviderInstanceCard({
   acpProjects = EMPTY_ACP_PROJECTS,
   secretSources = NO_SECRET_SOURCES,
   projectOverride,
+  listTitleOverride,
+  listSummaryOverride,
+  hideIdentitySection = false,
+  accountsSection,
 }: ProviderInstanceCardProps) {
   const gt = useGT();
   const m = useMessages();
@@ -1234,7 +1242,9 @@ export function ProviderInstanceCard({
           {titleIconNode}
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-2">
-              <span className="truncate text-sm font-medium text-foreground">{displayName}</span>
+              <span className="truncate text-sm font-medium text-foreground">
+                {listTitleOverride ?? displayName}
+              </span>
               {versionLabel ? (
                 <code className="max-w-24 shrink-0 truncate text-xs text-muted-foreground">
                   {versionLabel}
@@ -1254,6 +1264,8 @@ export function ProviderInstanceCard({
                 >
                   {updateProgress ? (
                     gt`Updating · ${{ progress: updateProgress }}`
+                  ) : listSummaryOverride !== undefined ? (
+                    listSummaryOverride
                   ) : (
                     <>
                       {summary.headline}
@@ -1314,7 +1326,7 @@ export function ProviderInstanceCard({
         className={cn("inline-flex items-center gap-1 empty:hidden", readOnly && "opacity-50")}
       >
         {titleTailNode}
-        {onDelete ? (
+        {!hideIdentitySection && onDelete ? (
           <Button
             type="button"
             size="icon-xs"
@@ -1416,37 +1428,43 @@ export function ProviderInstanceCard({
 
   return (
     <>
-      <SettingsSection title={displayName} icon={titleIconNode} headerAction={editorHeaderAction}>
+      <SettingsSection
+        title={hideIdentitySection ? (listTitleOverride ?? displayName) : displayName}
+        icon={titleIconNode}
+        headerAction={editorHeaderAction}
+      >
         <SettingsRow title={gt`Status`} status={statusContent} />
-        <SettingsRow
-          title={gt`Display name`}
-          control={
-            <div
-              inert={readOnly}
-              aria-disabled={readOnly || undefined}
-              className={cn(
-                "flex w-full min-w-0 items-center justify-end gap-2 @min-[32rem]/settings-row:w-auto",
-                readOnly && "opacity-50 select-none",
-              )}
-            >
-              <ProviderAccentColorPicker
-                layout="inline"
-                displayName={displayName}
-                value={accentColor}
-                onCommit={updateAccentColor}
-              />
-              <DraftInput
-                id={`provider-instance-${instanceId}-display-name`}
-                size="sm"
-                className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56"
-                value={instance.displayName ?? ""}
-                onCommit={updateDisplayName}
-                placeholder={driverOption?.label ?? gt`Instance label`}
-                spellCheck={false}
-              />
-            </div>
-          }
-        />
+        {!hideIdentitySection ? (
+          <SettingsRow
+            title={gt`Display name`}
+            control={
+              <div
+                inert={readOnly}
+                aria-disabled={readOnly || undefined}
+                className={cn(
+                  "flex w-full min-w-0 items-center justify-end gap-2 @min-[32rem]/settings-row:w-auto",
+                  readOnly && "opacity-50 select-none",
+                )}
+              >
+                <ProviderAccentColorPicker
+                  layout="inline"
+                  displayName={displayName}
+                  value={accentColor}
+                  onCommit={updateAccentColor}
+                />
+                <DraftInput
+                  id={`provider-instance-${instanceId}-display-name`}
+                  size="sm"
+                  className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56"
+                  value={instance.displayName ?? ""}
+                  onCommit={updateDisplayName}
+                  placeholder={driverOption?.label ?? gt`Instance label`}
+                  spellCheck={false}
+                />
+              </div>
+            }
+          />
+        ) : null}
         {readsUsage ? (
           <SettingsRow
             title={gt`Usage access`}
@@ -1462,6 +1480,8 @@ export function ProviderInstanceCard({
           />
         ) : null}
       </SettingsSection>
+
+      {accountsSection}
 
       {setup || environmentFields.length > 0 ? (
         <SettingsSection title={gt`Setup`}>

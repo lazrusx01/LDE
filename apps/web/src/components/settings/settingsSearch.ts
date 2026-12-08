@@ -595,8 +595,9 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "guest-links",
     title: msg("Guest links"),
     to: "/settings/labs",
+    cloudOnly: true,
     scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
+    searchTerms: [msg("beta share guest invite link teammate watch tunnel")],
   },
   {
     id: "linked-environments-beta",
@@ -1052,12 +1053,6 @@ const SETTINGS_SEARCH_ITEMS = [
     desktopOnly: true,
   },
   {
-    id: "mobile-app",
-    title: msg("Mobile app"),
-    to: "/settings/about",
-    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
-  },
-  {
     id: "welcome-page",
     title: msg("Welcome page"),
     to: "/settings/about",
@@ -1066,9 +1061,9 @@ const SETTINGS_SEARCH_ITEMS = [
   },
   {
     id: "privacy-policy",
-    title: msg("Privacy policy"),
+    title: msg("Privacy"),
     to: "/settings/about",
-    searchTerms: [msg("telemetry analytics usage data tracking legal opt out")],
+    searchTerms: [msg("telemetry analytics usage data tracking local legal")],
   },
   {
     id: "telemetry-export",
@@ -1095,6 +1090,7 @@ const SETTINGS_SEARCH_ITEMS = [
     id: "agent-feedback",
     title: msg("Agent feedback"),
     to: "/settings/labs",
+    cloudOnly: true,
     scope: "environment-defaults",
     agentFeedbackOnly: true,
     searchTerms: [

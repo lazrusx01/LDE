@@ -103,6 +103,7 @@ import { useManagedPolicy } from "~/state/managedPolicy";
 import { ExpandableText } from "./ExpandableText";
 import { IntervalSecondsField } from "./IntervalSecondsField";
 import { ProviderInstanceCard } from "./ProviderInstanceCard";
+import { ProviderAccountsSection, type ProviderAccountEntry } from "./ProviderAccountsSection";
 import { useSecretSources } from "./SecretSourceInput";
 import { TextGeneratorsSettings } from "./TextGeneratorsSettings";
 import { UsageProviderSettings } from "./UsageProviderSettings";
@@ -611,6 +612,9 @@ export function EnvironmentProviderSettings({
   });
   const [isRefreshingProviders, setIsRefreshingProviders] = useState(false);
   const [isAddInstanceDialogOpen, setIsAddInstanceDialogOpen] = useState(false);
+  const [addInstanceInitialDriver, setAddInstanceInitialDriver] = useState<
+    ProviderDriverKind | undefined
+  >(undefined);
   const [selectedInstanceId, setSelectedInstanceId] = useState<ProviderInstanceId | null>(
     targetInstanceId ?? null,
   );
@@ -826,6 +830,34 @@ export function EnvironmentProviderSettings({
   const selectedRow =
     rows.find((row) => row.instanceId === selectedInstanceId) ??
     (targetInstanceMissing ? null : (rows[0] ?? null));
+  const unifiedAccountDrivers = new Set([
+    "antigravity",
+    "codex",
+    "claudeAgent",
+    "cursor",
+    "opencode",
+  ]);
+  const listRows = (() => {
+    const seenDrivers = new Set<string>();
+    return rows.filter((row) => {
+      if (row.driver === "acpRegistry") return true;
+      if (seenDrivers.has(row.driver)) return false;
+      seenDrivers.add(row.driver);
+      return true;
+    });
+  })();
+  const accountsByDriver = new Map<ProviderDriverKind, Array<ProviderAccountEntry>>();
+  for (const entry of rows) {
+    if (entry.driver === "acpRegistry") continue;
+    const list = accountsByDriver.get(entry.driver) ?? [];
+    list.push({
+      instanceId: entry.instanceId,
+      instance: entry.explicitInstance ?? { driver: entry.driver },
+      isDefault: entry.isDefault,
+      liveProvider: serverProviders.find((candidate) => candidate.instanceId === entry.instanceId),
+    });
+    accountsByDriver.set(entry.driver, list);
+  }
 
   const persistInstance = async (
     instanceId: ProviderInstanceId,
@@ -916,6 +948,12 @@ export function EnvironmentProviderSettings({
         });
         return;
       }
+      if (selectedInstanceId === instanceId && instance.driver !== "acpRegistry") {
+        const remainingIds = Object.entries(settings.providerInstances ?? {})
+          .filter(([id, entry]) => id !== instanceId && entry.driver === instance.driver)
+          .map(([id]) => id as ProviderInstanceId);
+        setSelectedInstanceId(remainingIds[0] ?? defaultInstanceIdForDriver(instance.driver));
+      }
 
       if (instance.driver !== ProviderDriverKind.make("acpRegistry")) return;
       if (providerConfigString(instance.config, "source") === "local") return;
@@ -1000,6 +1038,28 @@ export function EnvironmentProviderSettings({
   const renderProviderInstance = (row: InstanceRow, mode: "list" | "editor") => {
     const showProjectOverride =
       representativeProjectId !== undefined && supportsProjectProviderOverrides;
+    const driverAccounts = accountsByDriver.get(row.driver) ?? [];
+    const isGroupedDriver =
+      row.driver !== "acpRegistry" &&
+      (unifiedAccountDrivers.has(row.driver) || driverAccounts.length > 1);
+    const connectedCount = driverAccounts.filter(
+      (account) =>
+        resolveProviderInstanceEnabled(account.instance) &&
+        account.liveProvider?.auth.status === "authenticated",
+    ).length;
+    const isSelected =
+      mode === "list" &&
+      (row.driver !== "acpRegistry"
+        ? selectedRow?.driver === row.driver
+        : selectedRow?.instanceId === row.instanceId);
+    const driverTitle =
+      providerClients.get(row.driver)?.label ??
+      PROVIDER_DISPLAY_NAMES[row.driver] ??
+      String(row.driver);
+    const groupedListSummary =
+      isGroupedDriver && driverAccounts.length > 1
+        ? gt`${{ connected: connectedCount }} / ${{ total: driverAccounts.length }} accounts connected`
+        : undefined;
     return (
       <ProviderInstanceRow
         key={row.instanceId}
@@ -1011,7 +1071,35 @@ export function EnvironmentProviderSettings({
         isDefault={row.isDefault}
         isDirty={row.isDirty === true}
         mode={mode}
-        selected={mode === "list" && selectedRow?.instanceId === row.instanceId}
+        selected={isSelected}
+        listTitleOverride={isGroupedDriver ? driverTitle : undefined}
+        listSummaryOverride={mode === "list" ? groupedListSummary : undefined}
+        hideIdentitySection={mode === "editor" && isGroupedDriver}
+        accountsSection={
+          mode === "editor" && isGroupedDriver ? (
+            <ProviderAccountsSection
+              driver={row.driver}
+              providerLabel={driverTitle}
+              environmentId={environmentId}
+              environmentLabel={environmentLabel}
+              selectedInstanceId={row.instanceId}
+              readOnly={readOnly}
+              canWriteSettings={canWriteSettings}
+              accounts={driverAccounts}
+              onSelectInstance={setSelectedInstanceId}
+              onUpdateInstance={(id, previous, next) => void updateInstance(id, previous, next)}
+              onDeleteInstance={(id, instance) => void deleteInstance(id, instance)}
+              onOpenAddConnection={
+                canAddProvider
+                  ? () => {
+                      setAddInstanceInitialDriver(row.driver);
+                      setIsAddInstanceDialogOpen(true);
+                    }
+                  : undefined
+              }
+            />
+          ) : undefined
+        }
         readOnly={readOnly}
         canWriteSettings={canWriteSettings}
         liveProvider={serverProviders.find((candidate) => candidate.instanceId === row.instanceId)}
@@ -1126,7 +1214,7 @@ export function EnvironmentProviderSettings({
               className="@min-[48rem]/providers:min-h-0 @min-[48rem]/providers:flex-1"
             >
               <div className="divide-y divide-border/50">
-                {rows.map((row) => renderProviderInstance(row, "list"))}
+                {listRows.map((row) => renderProviderInstance(row, "list"))}
                 {canAddProvider ? (
                   <button
                     type="button"
@@ -1255,7 +1343,11 @@ export function EnvironmentProviderSettings({
           open
           environmentId={environmentId}
           environmentLabel={environmentLabel}
-          onOpenChange={setIsAddInstanceDialogOpen}
+          initialDriver={addInstanceInitialDriver}
+          onOpenChange={(open) => {
+            setIsAddInstanceDialogOpen(open);
+            if (!open) setAddInstanceInitialDriver(undefined);
+          }}
           onCreated={setSelectedInstanceId}
         />
       ) : null}
@@ -1308,6 +1400,10 @@ function ProviderInstanceRow({
   isDirty,
   mode,
   selected,
+  listTitleOverride,
+  listSummaryOverride,
+  hideIdentitySection,
+  accountsSection,
   readOnly,
   canWriteSettings,
   liveProvider,
@@ -1328,6 +1424,10 @@ function ProviderInstanceRow({
   readonly isDirty: boolean;
   readonly mode: "list" | "editor";
   readonly selected: boolean;
+  readonly listTitleOverride?: string | undefined;
+  readonly listSummaryOverride?: string | undefined;
+  readonly hideIdentitySection?: boolean | undefined;
+  readonly accountsSection?: ReactNode | undefined;
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
@@ -1396,6 +1496,10 @@ function ProviderInstanceRow({
       liveProvider={liveProvider}
       mode={mode}
       selected={selected}
+      listTitleOverride={listTitleOverride}
+      listSummaryOverride={listSummaryOverride}
+      hideIdentitySection={hideIdentitySection}
+      accountsSection={accountsSection}
       onSelect={mode === "list" ? () => actions.selectInstance(instanceId) : undefined}
       readOnly={readOnly}
       runtime={
@@ -1422,8 +1526,9 @@ function ProviderInstanceRow({
             onEnable={() => actions.enableInstance(instanceId, { ...instance, enabled: true })}
             displayName={driverOption?.label ?? "Antigravity"}
             managedRuntime
+            hideAuthentication
           />
-        ) : mode === "editor" && codexSetupMode === "managed" ? (
+        ) : mode === "editor" && codexSetupMode === "managed" && !hideIdentitySection ? (
           <CodexSetupSection
             environmentId={environmentId}
             instanceId={instanceId}
@@ -1456,8 +1561,10 @@ function ProviderInstanceRow({
             readOnly={readOnly}
             onEnable={() => actions.enableInstance(instanceId, { ...instance, enabled: true })}
             displayName={driverOption?.label ?? liveProvider.displayName ?? String(driver)}
+            hideAuthentication={Boolean(hideIdentitySection)}
           />
         ) : mode === "editor" &&
+          !hideIdentitySection &&
           !readOnly &&
           liveProvider &&
           (liveProvider.setup?.canAuthenticate ||

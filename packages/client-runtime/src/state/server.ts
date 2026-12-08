@@ -1876,6 +1876,32 @@ export function createServerEnvironmentAtoms<R, E>(
       ),
     );
   });
+  const teamsLive = createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+    label: "environment-data:server:teams:live",
+    tag: WS_METHODS.teamsSubscribe,
+  });
+  const teamsLiveAcross = Atom.family((environmentIdsKey: string) => {
+    const sources = (JSON.parse(environmentIdsKey) as EnvironmentId[]).map((environmentId) => ({
+      environmentId,
+      atom: teamsLive({ environmentId, input: {} }),
+    }));
+    return Atom.make((get) =>
+      sources.map(({ environmentId, atom }) => ({ environmentId, result: get(atom) })),
+    ).pipe(Atom.withLabel(`environment-data:server:teams:live-across:${environmentIdsKey}`));
+  });
+  const teamSetupRequestsLive = createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+    label: "environment-data:server:teams:setup-live",
+    tag: WS_METHODS.teamsSetupSubscribe,
+  });
+  const teamSetupRequestsLiveAcross = Atom.family((environmentIdsKey: string) => {
+    const sources = (JSON.parse(environmentIdsKey) as EnvironmentId[]).map((environmentId) => ({
+      environmentId,
+      atom: teamSetupRequestsLive({ environmentId, input: {} }),
+    }));
+    return Atom.make((get) =>
+      sources.map(({ environmentId, atom }) => ({ environmentId, result: get(atom) })),
+    ).pipe(Atom.withLabel(`environment-data:server:teams:setup-live-across:${environmentIdsKey}`));
+  });
   const workflowsLive = createEnvironmentSubscriptionAtomFamily(runtime, {
     label: "environment-data:server:workflows:live",
     // Asks for what changed after the first list; a server older than that sends whole lists.
@@ -2159,6 +2185,21 @@ export function createServerEnvironmentAtoms<R, E>(
     }),
     workflowsLive,
     workflowsLiveAcross,
+    teamsLive,
+    teamsLiveAcross,
+    teamSetupRequestsLive,
+    teamSetupRequestsLiveAcross,
+    teamDetail: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:teams:detail",
+      tag: WS_METHODS.teamsGet,
+      refreshTrigger: ({ environmentId, input }) => {
+        const live = teamsLive({ environmentId, input: {} });
+        return Atom.make((get) => {
+          const snapshot = Option.getOrUndefined(AsyncResult.value(get(live)));
+          return snapshot?.teams.find((entry) => entry.team.id === input.teamId)?.team.updatedAt;
+        });
+      },
+    }),
     workflowRun: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:workflows:run",
       tag: WS_METHODS.workflowsGet,
@@ -2581,6 +2622,66 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:workflows:cancel",
       tag: WS_METHODS.workflowsCancel,
       concurrency: workflowRunConcurrency,
+    }),
+    createTeam: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:create",
+      tag: WS_METHODS.teamsCreate,
+    }),
+    addTeamTask: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:add-task",
+      tag: WS_METHODS.teamsAddTask,
+    }),
+    spawnTeamMember: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:spawn-member",
+      tag: WS_METHODS.teamsSpawnMember,
+    }),
+    dispatchTeamMember: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:dispatch-member",
+      tag: WS_METHODS.teamsDispatchMember,
+    }),
+    promptTeamOrchestrator: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:prompt-orchestrator",
+      tag: WS_METHODS.teamsPromptOrchestrator,
+    }),
+    stopTeamMember: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:stop-member",
+      tag: WS_METHODS.teamsStopMember,
+    }),
+    updateTeamMember: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:update-member",
+      tag: WS_METHODS.teamsUpdateMember,
+    }),
+    cancelTeamTask: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:cancel-task",
+      tag: WS_METHODS.teamsCancelTask,
+    }),
+    postTeamNote: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:post-note",
+      tag: WS_METHODS.teamsPostNote,
+    }),
+    reviewTeamTask: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:review-task",
+      tag: WS_METHODS.teamsReviewTask,
+    }),
+    completeTeam: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:complete",
+      tag: WS_METHODS.teamsComplete,
+    }),
+    cancelTeam: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:cancel",
+      tag: WS_METHODS.teamsCancel,
+    }),
+    getTeamMergePreview: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:merge-preview",
+      tag: WS_METHODS.teamsMergePreview,
+    }),
+    mergeTeamBranches: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:merge",
+      tag: WS_METHODS.teamsMerge,
+    }),
+    answerTeamSetupRequest: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:answer-setup",
+      tag: WS_METHODS.teamsAnswerSetup,
     }),
     // Saves and deletes of one file go one after another: each carries its own text.
     saveWorkflowDefinition: createEnvironmentRpcCommand(runtime, {

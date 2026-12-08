@@ -470,6 +470,31 @@ import {
   WorkflowRunsSubscribeInput,
 } from "./workflow.ts";
 import {
+  TeamAddTaskRpcInput,
+  TeamAnswerSetupRequestInput,
+  TeamCancelInput,
+  TeamCancelTaskRpcInput,
+  TeamCompleteInput,
+  TeamCreateRpcInput,
+  TeamDetail,
+  TeamDispatchMemberRpcInput,
+  TeamGetInput,
+  TeamMergePreview,
+  TeamMergePreviewInput,
+  TeamMergeResult,
+  TeamMergeRpcInput,
+  TeamPostNoteRpcInput,
+  TeamPromptOrchestratorRpcInput,
+  TeamRequestError,
+  TeamReviewTaskInput,
+  TeamSetupRequestsSnapshot,
+  TeamSpawnMemberRpcInput,
+  TeamStopMemberRpcInput,
+  TeamUpdateMemberRpcInput,
+  TeamsSnapshot,
+  TeamsSubscribeInput,
+} from "./team.ts";
+import {
   ScheduledTaskDeleteInput,
   ScheduledTaskDeleteResult,
   ScheduledTaskError,
@@ -691,6 +716,25 @@ export const WS_METHODS = {
   workflowsGetDefinition: "workflows.getDefinition",
   workflowsSaveDefinition: "workflows.saveDefinition",
   workflowsDeleteDefinition: "workflows.deleteDefinition",
+
+  teamsSubscribe: "teams.subscribe",
+  teamsGet: "teams.get",
+  teamsCreate: "teams.create",
+  teamsAddTask: "teams.addTask",
+  teamsSpawnMember: "teams.spawnMember",
+  teamsDispatchMember: "teams.dispatchMember",
+  teamsPromptOrchestrator: "teams.promptOrchestrator",
+  teamsStopMember: "teams.stopMember",
+  teamsUpdateMember: "teams.updateMember",
+  teamsCancelTask: "teams.cancelTask",
+  teamsPostNote: "teams.postNote",
+  teamsReviewTask: "teams.reviewTask",
+  teamsComplete: "teams.complete",
+  teamsCancel: "teams.cancel",
+  teamsMergePreview: "teams.mergePreview",
+  teamsMerge: "teams.merge",
+  teamsSetupSubscribe: "teams.setupSubscribe",
+  teamsAnswerSetup: "teams.answerSetup",
 
   scheduledTasksSubscribe: "scheduledTasks.subscribe",
   scheduledTasksUpsert: "scheduledTasks.upsert",
@@ -2594,6 +2638,116 @@ const WsWorkflowsDeleteDefinitionRpc = Rpc.make(WS_METHODS.workflowsDeleteDefini
   error: EnvironmentAuthorizationError,
 });
 
+const WsTeamsSubscribeRpc = Rpc.make(WS_METHODS.teamsSubscribe, {
+  payload: TeamsSubscribeInput,
+  success: TeamsSnapshot,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsTeamsGetRpc = Rpc.make(WS_METHODS.teamsGet, {
+  payload: TeamGetInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsReviewTaskRpc = Rpc.make(WS_METHODS.teamsReviewTask, {
+  payload: TeamReviewTaskInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsCompleteRpc = Rpc.make(WS_METHODS.teamsComplete, {
+  payload: TeamCompleteInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsCancelRpc = Rpc.make(WS_METHODS.teamsCancel, {
+  payload: TeamCancelInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsMergePreviewRpc = Rpc.make(WS_METHODS.teamsMergePreview, {
+  payload: TeamMergePreviewInput,
+  success: TeamMergePreview,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsMergeRpc = Rpc.make(WS_METHODS.teamsMerge, {
+  payload: TeamMergeRpcInput,
+  success: TeamMergeResult,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsCreateRpc = Rpc.make(WS_METHODS.teamsCreate, {
+  payload: TeamCreateRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsAddTaskRpc = Rpc.make(WS_METHODS.teamsAddTask, {
+  payload: TeamAddTaskRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsSpawnMemberRpc = Rpc.make(WS_METHODS.teamsSpawnMember, {
+  payload: TeamSpawnMemberRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsDispatchMemberRpc = Rpc.make(WS_METHODS.teamsDispatchMember, {
+  payload: TeamDispatchMemberRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsPromptOrchestratorRpc = Rpc.make(WS_METHODS.teamsPromptOrchestrator, {
+  payload: TeamPromptOrchestratorRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsStopMemberRpc = Rpc.make(WS_METHODS.teamsStopMember, {
+  payload: TeamStopMemberRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsCancelTaskRpc = Rpc.make(WS_METHODS.teamsCancelTask, {
+  payload: TeamCancelTaskRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsPostNoteRpc = Rpc.make(WS_METHODS.teamsPostNote, {
+  payload: TeamPostNoteRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsUpdateMemberRpc = Rpc.make(WS_METHODS.teamsUpdateMember, {
+  payload: TeamUpdateMemberRpcInput,
+  success: TeamDetail,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
+const WsTeamsSetupSubscribeRpc = Rpc.make(WS_METHODS.teamsSetupSubscribe, {
+  payload: TeamsSubscribeInput,
+  success: TeamSetupRequestsSnapshot,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsTeamsAnswerSetupRpc = Rpc.make(WS_METHODS.teamsAnswerSetup, {
+  payload: TeamAnswerSetupRequestInput,
+  success: Schema.Struct({ accepted: Schema.Boolean }),
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
 const WsScheduledTasksSubscribeRpc = Rpc.make(WS_METHODS.scheduledTasksSubscribe, {
   payload: ScheduledTaskListInput,
   success: ScheduledTaskListResult,
@@ -2786,6 +2940,24 @@ export const WsRpcGroup = RpcGroup.make(
   WsWorkflowsGetDefinitionRpc,
   WsWorkflowsSaveDefinitionRpc,
   WsWorkflowsDeleteDefinitionRpc,
+  WsTeamsSubscribeRpc,
+  WsTeamsGetRpc,
+  WsTeamsCreateRpc,
+  WsTeamsAddTaskRpc,
+  WsTeamsSpawnMemberRpc,
+  WsTeamsDispatchMemberRpc,
+  WsTeamsPromptOrchestratorRpc,
+  WsTeamsStopMemberRpc,
+  WsTeamsUpdateMemberRpc,
+  WsTeamsCancelTaskRpc,
+  WsTeamsPostNoteRpc,
+  WsTeamsReviewTaskRpc,
+  WsTeamsCompleteRpc,
+  WsTeamsCancelRpc,
+  WsTeamsMergePreviewRpc,
+  WsTeamsMergeRpc,
+  WsTeamsSetupSubscribeRpc,
+  WsTeamsAnswerSetupRpc,
   WsScheduledTasksSubscribeRpc,
   WsScheduledTasksUpsertRpc,
   WsScheduledTasksSetEnabledRpc,

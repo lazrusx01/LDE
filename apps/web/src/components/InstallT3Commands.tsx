@@ -16,19 +16,14 @@ export function InstallT3Commands({
 }) {
   return (
     <div className={cn("space-y-2", className)}>
-      <p className="text-xs text-muted-foreground">macOS, Linux</p>
-      <CommandBlock command="curl -fsSL https://t3.codes/install.sh | sh" />
-      <p className="text-xs text-muted-foreground">Windows (PowerShell)</p>
-      <CommandBlock command="irm https://t3.codes/install.ps1 | iex" />
       <p className="text-xs text-muted-foreground">
-        <T>Then</T>
+        <T>Run in your LDE server terminal</T>
       </p>
       <CommandBlock command={command} />
       <p className="text-xs text-muted-foreground">
         <T>
-          Skip the install if you already have <code className="font-mono">t3</code>. If{" "}
-          <code className="font-mono">t3</code> is not found after installing, add the folder the
-          installer names to your PATH.
+          Start the LDE server (<code className="font-mono">vp run start</code> or{" "}
+          <code className="font-mono">t3</code>) on the host machine, then run the command above.
         </T>
       </p>
     </div>
