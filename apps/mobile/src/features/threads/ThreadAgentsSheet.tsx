@@ -25,6 +25,10 @@ import { useMemo } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { teamsForThread } from "@t3tools/client-runtime/state/team-lineage";
+import { useEnvironmentQuery } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
+import { ThreadTeamGroup } from "./ThreadTeamGroup";
 import { SheetHeader } from "../../components/ui/SheetHeader";
 import { AppText as Text } from "../../components/ui/AppText";
 import { environmentThreadDetails } from "../../state/threads";
@@ -53,6 +57,16 @@ export function useThreadTurnSubagents(target: AgentsTarget | null): ThreadTurnS
   );
 }
 
+export function useThreadTeams(target: AgentsTarget | null) {
+  const teamsQuery = useEnvironmentQuery(
+    target === null
+      ? null
+      : serverEnvironment.teamsLive({ environmentId: target.environmentId, input: {} }),
+  );
+  if (target === null) return [];
+  return teamsForThread(teamsQuery.data?.teams ?? [], target.threadId);
+}
+
 export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
   const target = route.params;
   const navigation = useNavigation();
@@ -62,6 +76,7 @@ export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
   const gt = useGT();
   const messages = useMessages();
   const turn = useThreadTurnSubagents(target);
+  const teams = useThreadTeams(target);
   const subagents = turn?.subagents ?? [];
   const hasLiveAgent = (turn?.liveCount ?? 0) > 0;
   const workflowGroups = useMemo(
@@ -107,34 +122,51 @@ export function ThreadAgentsSheet({ route }: StaticScreenProps<AgentsTarget>) {
       contentContainerClassName="px-5 pb-6"
       contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 16) + 8 }}
     >
-      {subagents.length === 0 ? (
+      {subagents.length === 0 && teams.length === 0 ? (
         <Text className="pt-6 text-center text-sm text-foreground-muted">
           <T>No agents in this turn.</T>
         </Text>
       ) : (
-        orderAgentsSheetRows(subagents).map((subagent) => {
-          const group = workflowGroups.get(subagent.id);
-          return group === undefined ? (
-            <View key={subagent.id} className="border-b border-border">
-              <AgentRow
-                subagent={subagent}
-                environmentId={target.environmentId}
-                tickSeconds={hasLiveAgent}
-                onOpen={openChildThread}
-              />
+        <>
+          {teams.length > 0 ? (
+            <View className="gap-4 py-3">
+              {teams.map((summary) => (
+                <ThreadTeamGroup
+                  key={summary.team.id}
+                  environmentId={target.environmentId}
+                  currentThreadId={target.threadId}
+                  summary={summary}
+                  onOpenThread={(threadId) =>
+                    openChildThread({ environmentId: target.environmentId, threadId })
+                  }
+                />
+              ))}
             </View>
-          ) : (
-            <ThreadWorkflowGroup
-              key={subagent.id}
-              environmentId={target.environmentId}
-              subagent={subagent}
-              group={group}
-              onOpen={(threadId) =>
-                openChildThread({ environmentId: target.environmentId, threadId })
-              }
-            />
-          );
-        })
+          ) : null}
+          {orderAgentsSheetRows(subagents).map((subagent) => {
+            const group = workflowGroups.get(subagent.id);
+            return group === undefined ? (
+              <View key={subagent.id} className="border-b border-border">
+                <AgentRow
+                  subagent={subagent}
+                  environmentId={target.environmentId}
+                  tickSeconds={hasLiveAgent}
+                  onOpen={openChildThread}
+                />
+              </View>
+            ) : (
+              <ThreadWorkflowGroup
+                key={subagent.id}
+                environmentId={target.environmentId}
+                subagent={subagent}
+                group={group}
+                onOpen={(threadId) =>
+                  openChildThread({ environmentId: target.environmentId, threadId })
+                }
+              />
+            );
+          })}
+        </>
       )}
     </ScrollView>
   );

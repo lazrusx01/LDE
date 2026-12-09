@@ -560,6 +560,10 @@
       "types": "./src/state/threadSubagents.ts",
       "default": "./src/state/threadSubagents.ts"
     },
+    "./state/team-lineage": {
+      "types": "./src/state/teamLineage.ts",
+      "default": "./src/state/teamLineage.ts"
+    },
     "./state/thread-undo": {
       "types": "./src/state/threadUndo.ts",
       "default": "./src/state/threadUndo.ts"

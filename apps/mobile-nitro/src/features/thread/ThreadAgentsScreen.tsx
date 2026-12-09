@@ -13,7 +13,10 @@ import {
   promptTitle,
 } from "@t3tools/client-runtime/state/subagentRuntime";
 import {
-  resolveSubagentPillSegment,
+  resolveAgentsAndTeamsPillSegment,
+  teamsForThread,
+} from "@t3tools/client-runtime/state/team-lineage";
+import {
   resolveSubagentStopTarget,
   type SubagentThreadTarget,
   subagentThreadTarget,
@@ -39,7 +42,9 @@ import { environmentPresentations } from "../../state/environments.ts";
 import { orchestrationEnvironment } from "../../state/orchestration.ts";
 import { peerLinkEnvironment } from "../../state/peerLinks.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
+import { serverEnvironment } from "../../state/server.ts";
 import { environmentThreadDetails, threadEnvironment } from "../../state/threads.ts";
+import { ThreadTeamGroup } from "./ThreadTeamGroup.tsx";
 import { Icon } from "../../ui/Icon.tsx";
 import { NavigationBar } from "../../ui/NavigationBar.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
@@ -261,6 +266,14 @@ export interface ThreadAgentsInspectorProps {
   readonly threadId: ThreadId;
 }
 
+function useThreadTeams(threadRef: ScopedThreadRef) {
+  const result = useAtomValue(
+    serverEnvironment.teamsLive({ environmentId: threadRef.environmentId, input: {} }),
+  );
+  const snapshot = AsyncResult.getOrElse(result, () => null);
+  return teamsForThread(snapshot?.teams ?? [], threadRef.threadId);
+}
+
 export function ThreadAgentsScreen(props?: { readonly inspector?: ThreadAgentsInspectorProps }) {
   const theme = useTheme();
   const m = useMessages();
@@ -275,6 +288,7 @@ export function ThreadAgentsScreen(props?: { readonly inspector?: ThreadAgentsIn
     threadId,
   }));
   const turn = useAtomValue(environmentThreadDetails.turnSubagentsAtom(threadRef));
+  const teams = useThreadTeams(threadRef);
   const subagents = turn?.subagents ?? [];
   const workflowGroups = useMemo(
     () =>
@@ -338,7 +352,7 @@ export function ThreadAgentsScreen(props?: { readonly inspector?: ThreadAgentsIn
     <View layout={{ flex: 1 }} style={{ background: theme.screen }}>
       {inspector === undefined ? null : <NavigationBar title={{ text: m(msg("Agents")) }} />}
       <ScrollPage paddingHorizontal={20} paddingBottom={24}>
-        {subagents.length === 0 ? (
+        {subagents.length === 0 && teams.length === 0 ? (
           <Text
             key="empty"
             fontSize={14}
@@ -349,37 +363,57 @@ export function ThreadAgentsScreen(props?: { readonly inspector?: ThreadAgentsIn
             {m(msg("No agents in this turn."))}
           </Text>
         ) : (
-          orderAgentsSheetRows(subagents).map((subagent) => {
-            const group = workflowGroups.get(subagent.id);
-            return group === undefined ? (
-              <AgentRow
-                key={subagent.id}
-                environmentId={threadRef.environmentId}
-                subagent={subagent}
-                target={subagentThreadTarget(
-                  subagent,
-                  threadRef.environmentId,
-                  reach.ownConnection,
-                  reach.isLinked,
-                )}
-                nowMs={nowMs}
-                onOpen={open}
-              />
-            ) : (
-              <ThreadWorkflowGroup
-                key={subagent.id}
-                environmentId={threadRef.environmentId}
-                subagent={subagent}
-                group={group}
-                stopButton={
-                  <StopButton environmentId={threadRef.environmentId} subagent={subagent} />
-                }
-                onOpen={(childThreadId: ThreadId, title: string) =>
-                  open({ environmentId: threadRef.environmentId, threadId: childThreadId }, title)
-                }
-              />
-            );
-          })
+          <>
+            {teams.length > 0 ? (
+              <View key="teams" layout={{ gap: 16, marginBottom: subagents.length > 0 ? 16 : 0 }}>
+                {teams.map((summary) => (
+                  <ThreadTeamGroup
+                    key={summary.team.id}
+                    environmentId={threadRef.environmentId}
+                    currentThreadId={threadRef.threadId}
+                    summary={summary}
+                    onOpen={(childThreadId: ThreadId, title: string) =>
+                      open(
+                        { environmentId: threadRef.environmentId, threadId: childThreadId },
+                        title,
+                      )
+                    }
+                  />
+                ))}
+              </View>
+            ) : null}
+            {orderAgentsSheetRows(subagents).map((subagent) => {
+              const group = workflowGroups.get(subagent.id);
+              return group === undefined ? (
+                <AgentRow
+                  key={subagent.id}
+                  environmentId={threadRef.environmentId}
+                  subagent={subagent}
+                  target={subagentThreadTarget(
+                    subagent,
+                    threadRef.environmentId,
+                    reach.ownConnection,
+                    reach.isLinked,
+                  )}
+                  nowMs={nowMs}
+                  onOpen={open}
+                />
+              ) : (
+                <ThreadWorkflowGroup
+                  key={subagent.id}
+                  environmentId={threadRef.environmentId}
+                  subagent={subagent}
+                  group={group}
+                  stopButton={
+                    <StopButton environmentId={threadRef.environmentId} subagent={subagent} />
+                  }
+                  onOpen={(childThreadId: ThreadId, title: string) =>
+                    open({ environmentId: threadRef.environmentId, threadId: childThreadId }, title)
+                  }
+                />
+              );
+            })}
+          </>
         )}
       </ScrollPage>
     </View>
@@ -454,7 +488,8 @@ export function ThreadStatusPills(props: {
   const m = useMessages();
   const navigation = useNavigation<StackNavigationProp<DetailRoutes>>();
   const turn = useAtomValue(environmentThreadDetails.turnSubagentsAtom(props.threadRef));
-  const agents = resolveSubagentPillSegment(turn, m);
+  const teams = useThreadTeams(props.threadRef);
+  const agents = resolveAgentsAndTeamsPillSegment(turn, teams, m);
   if (agents === null) return <QueuedPill target={props.threadRef} count={props.queuedCount} />;
   return (
     <View layout={{ flexDirection: "row", justifyContent: "center", gap: 8 }}>
@@ -475,11 +510,7 @@ export function ThreadStatusPills(props: {
         }}
         style={{ background: theme.glassFallback, cornerRadius: 22, borderColor: theme.border }}
       >
-        <Icon
-          name="person.2"
-          size={13}
-          color={(turn?.liveCount ?? 0) > 0 ? theme.working : theme.foreground}
-        />
+        <Icon name="person.2" size={13} color={agents.working ? theme.working : theme.foreground} />
         <Text fontSize={12} fontWeight="medium" color={theme.foreground}>
           {agents.label}
         </Text>

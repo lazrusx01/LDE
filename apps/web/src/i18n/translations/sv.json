@@ -3525,6 +3525,58 @@
       }
     ]
   ],
+  "8e3eb68ba197b824": "Implementation",
+  "bc9a48df59b16f57": "Research",
+  "235f56b547964a22": "Review",
+  "e0e82a6fab2d3a5b": "Design",
+  "6511959d409a1ff1": "Test",
+  "ca0484c77537d0b2": "General",
+  "404cb4c47e99bac4": "Idle",
+  "420ece9bb9575288": "Working",
+  "f43ddc2bc50e88bf": "Stopped",
+  "d523c2d6b287a5d8": "Active",
+  "f01f18736a6f1040": "Done",
+  "8f84e3239b1c576a": "Cancelled",
+  "15281448a40f22c2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " agent working"],
+        "other": [["count"], " agents working"]
+      }
+    ]
+  ],
+  "22ea605d06666677": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " team worker working"],
+        "other": [["count"], " team workers working"]
+      }
+    ]
+  ],
+  "0889087562ceb5e8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " team"],
+        "other": [["count"], " teams"]
+      }
+    ]
+  ],
+  "f3f000df6ad994a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " team linked"],
+        "other": [["count"], " teams linked"]
+      }
+    ]
+  ],
   "f5655e9e3559a718": "Arbetar",
   "8f87dd57633cf866": "Behöver godkännande",
   "775c4a4f12684201": "Behöver din input",
@@ -10740,19 +10792,7 @@
   "5c22704c8f35eb62": "Fortsätt på en annan dator",
   "f174b5d3c91658f9": "Tråden flyttas med sin konversation och sin kod, inklusive commits som du inte har pushat och ändringar som inte är committade. Den här kopian blir skrivskyddad.",
   "619892264737e0aa": "Frågar länkade datorer…",
-  "d523c2d6b287a5d8": "Active",
-  "f01f18736a6f1040": "Done",
-  "8f84e3239b1c576a": "Cancelled",
-  "420ece9bb9575288": "Working",
-  "404cb4c47e99bac4": "Idle",
-  "f43ddc2bc50e88bf": "Stopped",
   "9474d704e6026ec7": "Removed",
-  "8e3eb68ba197b824": "Implementation",
-  "bc9a48df59b16f57": "Research",
-  "235f56b547964a22": "Review",
-  "e0e82a6fab2d3a5b": "Design",
-  "6511959d409a1ff1": "Test",
-  "ca0484c77537d0b2": "General",
   "fe930781552f0a71": [["name"], " · ", ["role"], " · ", ["status"]],
   "fa8b82a342f63f95": "Current",
   "81fec7b925d63794": "Worktree isolation",
