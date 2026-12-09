@@ -450,9 +450,27 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
       readonly conflictFiles: ReadonlyArray<string>;
       readonly conflictingBranch: string | null;
       readonly conflictingMember: string | null;
+      readonly commitDirtyWorkers: boolean;
+      readonly cleanupBranches: boolean;
+      readonly createPullRequest: boolean;
     }) {
       if (input.detail.team.orchestratorThreadId === null) {
         return false;
+      }
+      const orchestratorShell = yield* deps.threads
+        .getThreadShell(input.detail.team.orchestratorThreadId)
+        .pipe(Effect.orElseSucceed(() => null));
+      if (orchestratorShell === null) {
+        return false;
+      }
+      if (orchestratorShell.archivedAt != null) {
+        yield* deps.threads
+          .dispatch({
+            type: "thread.unarchive",
+            commandId: CommandId.make(`team:unarchive-conflict:${yield* deps.random.uuidV4()}`),
+            threadId: input.detail.team.orchestratorThreadId,
+          })
+          .pipe(Effect.ignore);
       }
       const handoffs = input.detail.tasks
         .filter((task) => task.handoffSummary !== null)
@@ -478,9 +496,10 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
         "",
         "Please resolve the conflicts cleanly in the target checkout while preserving both tasks' intent:",
         `1. Inspect the conflict markers in ${input.targetCwd} and resolve each file carefully.`,
-        "2. Run the relevant build/lint/tests to confirm everything works together.",
-        "3. Stage the resolved files (`git add`) and complete the merge commit (`git commit --no-edit`).",
-        "4. Report back cleanly once committed so the remaining branches can finish merging.",
+        "2. If the conflict involves an ambiguous product, UX, or behavior choice where both sides cannot obviously be preserved together, ask the user (using `request_user_input` if available, or by asking a concise question and waiting) before committing.",
+        "3. Run the relevant build/lint/tests to confirm everything works together.",
+        "4. Stage the resolved files (`git add`) and complete the merge commit (`git commit --no-edit`).",
+        `5. Once committed, call \`lde_team\` ({ action: "merge_branches", teamId: "${input.detail.team.id}", commitDirtyWorkers: ${input.commitDirtyWorkers}, cleanupBranches: ${input.cleanupBranches}, createPullRequest: ${input.createPullRequest} }) to finish merging any remaining worker branches and clean up merged branches/worktrees (if another branch conflicts, resolve that too and call \`merge_branches\` again).`,
       ].join("\n");
 
       const sent = yield* deps.threads
@@ -599,6 +618,10 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
       };
     }
 
+    const shouldCommitDirty = input.commitDirtyWorkers !== false;
+    const shouldCleanup = input.cleanupBranches !== false;
+    const shouldCreatePullRequest = input.createPullRequest === true;
+
     if (ctx.mergeInProgress) {
       if (ctx.activeConflictFiles.length > 0) {
         const woken = input.askOrchestratorToResolve
@@ -609,6 +632,9 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
               conflictFiles: ctx.activeConflictFiles,
               conflictingBranch: null,
               conflictingMember: null,
+              commitDirtyWorkers: shouldCommitDirty,
+              cleanupBranches: shouldCleanup,
+              createPullRequest: shouldCreatePullRequest,
             })
           : false;
         return {
@@ -642,8 +668,6 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
     }
 
     const orderedMembers = orderWorktreeMembersByTasks(initialDetail.members, initialDetail.tasks);
-    const shouldCommitDirty = input.commitDirtyWorkers !== false;
-    const shouldCleanup = input.cleanupBranches !== false;
 
     const results: Array<TeamMergeWorkerResult> = [];
     const seenBranches = new Set<string>();
@@ -830,6 +854,9 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
             conflictFiles: activeConflict.conflictFiles,
             conflictingBranch: activeConflict.branch,
             conflictingMember: activeConflict.member,
+            commitDirtyWorkers: shouldCommitDirty,
+            cleanupBranches: shouldCleanup,
+            createPullRequest: shouldCreatePullRequest,
           })
         : false;
       yield* deps.insertBoardNote({

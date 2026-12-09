@@ -46,6 +46,7 @@ function makeTestLayer(
     readonly sentTurns?: Array<{ readonly threadId: ThreadId; readonly text: string }>;
     readonly launchedThreads?: Array<ThreadLaunchService.ThreadLaunchInput>;
     readonly stoppedThreads?: Array<ThreadId>;
+    readonly archivedThreads?: Array<ThreadId>;
     readonly modelUpdates?: Array<{ readonly threadId: ThreadId; readonly model: string }>;
     readonly judgeLayer?: Layer.Layer<AcceptanceJudge.AcceptanceJudge>;
     readonly skipMigration?: boolean;
@@ -82,6 +83,8 @@ function makeTestLayer(
       Effect.sync(() => {
         if (command.type === "thread.stop") {
           options?.stoppedThreads?.push(command.threadId);
+        } else if (command.type === "thread.archive") {
+          options?.archivedThreads?.push(command.threadId);
         } else if (command.type === "thread.model-selection.set") {
           options?.modelUpdates?.push({
             threadId: command.threadId,
@@ -370,7 +373,7 @@ it.effect("spawns worktree workers, persists across restarts, and cancels active
           baseRef: "HEAD",
           startFromOrigin: false,
         });
-        expect(launchedThreads[1]?.initialMessage?.text).toContain("t3_team");
+        expect(launchedThreads[1]?.initialMessage?.text).toContain("lde_team");
 
         const updated = yield* teams.updateMember({
           teamId: created.team.id,
@@ -549,6 +552,7 @@ function makeGitMergeTestLayer(input: {
             interactionMode: "default",
             branch: worker.branch,
             worktreePath: worker.worktreePath,
+            archivedAt: null,
             deletedAt: null,
           } as never;
         }
@@ -561,6 +565,7 @@ function makeGitMergeTestLayer(input: {
           interactionMode: "default",
           branch: "main",
           worktreePath: null,
+          archivedAt: null,
           deletedAt: null,
         } as never;
       }),
@@ -835,6 +840,8 @@ it.effect(
         expect(conflicted.status).toBe("conflicted");
         expect(conflicted.conflictFiles).toContain("shared.txt");
         expect(conflicted.orchestratorWoken).toBe(true);
+        expect(sentTurns[0]?.text).toContain("ask the user");
+        expect(sentTurns[0]?.text).toContain('action: "merge_branches"');
         expect(conflicted.workers[0]?.cleanedUp).toBe(false);
         // Conflicting worktree and branch MUST be preserved.
         expect(yield* fs.exists(wtConflict)).toBe(true);
@@ -850,4 +857,56 @@ it.effect(
         Effect.provide(makeGitMergeTestLayer({ dbPath, repoRoot, workerBranches, sentTurns })),
       );
     }).pipe(Effect.provide(NodeServices.layer), Effect.scoped),
+);
+
+it.effect(
+  "never adds orchestrator to team_members or archives the orchestrator thread on complete",
+  () =>
+    withTeamDb((dbPath) => {
+      const archivedThreads: Array<ThreadId> = [];
+      return Effect.gen(function* () {
+        const teams = yield* TeamService.TeamService;
+        const created = yield* teams.createTeam({
+          title: "Protect orchestrator thread",
+          goal: "Keep orchestrator visible in sidebar",
+          projectId: PROJECT_ID,
+          orchestratorThreadId: ORCH_THREAD,
+          tasks: [{ id: TeamTaskId.make("T1"), title: "Integration check" }],
+        });
+        const workerSpawned = yield* teams.spawnMember({
+          teamId: created.team.id,
+          name: "worker",
+          role: "implementation",
+          isolation: "shared",
+        });
+        const workerThreadId = workerSpawned.members.find((m) => m.name === "worker")!.threadId!;
+
+        const claimed = yield* teams.claimTask({
+          teamId: created.team.id,
+          taskId: TeamTaskId.make("T1"),
+          member: "orchestrator",
+          threadId: ORCH_THREAD,
+        });
+        expect(claimed.members.map((m) => m.name)).toEqual(["worker"]);
+
+        yield* teams.handoffTask({
+          teamId: created.team.id,
+          taskId: TeamTaskId.make("T1"),
+          member: "orchestrator",
+          summary: "Verified",
+          callerThreadId: ORCH_THREAD,
+        });
+        yield* teams.reviewTask({
+          teamId: created.team.id,
+          taskId: TeamTaskId.make("T1"),
+          decision: "accepted",
+          reason: "Done",
+          decidedBy: "orchestrator",
+        });
+
+        const completed = yield* teams.completeTeam(created.team.id);
+        expect(completed.team.status).toBe("completed");
+        expect(archivedThreads).toEqual([workerThreadId]);
+      }).pipe(Effect.provide(makeTestLayer(dbPath, { archivedThreads })));
+    }),
 );

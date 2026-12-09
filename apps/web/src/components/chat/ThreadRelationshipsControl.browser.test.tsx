@@ -2,9 +2,14 @@ import "~/index.css";
 import {
   EnvironmentId,
   NodeId,
+  ProjectId,
+  TeamId,
+  TeamTaskId,
   ThreadId,
   type OrchestrationV2ThreadFamily,
   type ServerProvider,
+  type TeamDetail,
+  type TeamSummary,
 } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { AsyncResult } from "effect/reactivity";
@@ -21,6 +26,10 @@ const state = vi.hoisted(() => ({
   connectedEnvironment: null as EnvironmentId | null,
   family: null as OrchestrationV2ThreadFamily | null,
   familyQuery: {},
+  teams: [] as ReadonlyArray<TeamSummary>,
+  teamsLiveQuery: {},
+  teamDetails: new Map<unknown, TeamDetail>(),
+  teamDetailAtoms: new Map<string, unknown>(),
   providers: new Map<EnvironmentId, ReadonlyArray<ServerProvider>>(),
   threadTitles: {} as Record<string, string>,
   archivedThreads: [] as unknown[],
@@ -32,11 +41,37 @@ vi.mock(import("../../state/query"), async (original) => ({
     atom === null
       ? { data: null, isSuccess: false, isPending: false }
       : {
-          data: atom === state.familyQuery ? state.family : state.threadTitles,
+          data:
+            atom === state.familyQuery
+              ? state.family
+              : atom === state.teamsLiveQuery
+                ? { teams: state.teams }
+                : state.teamDetails.has(atom)
+                  ? state.teamDetails.get(atom)
+                  : state.threadTitles,
           isSuccess: true,
           isPending: false,
         }) as never,
 }));
+
+vi.mock(import("../../state/server"), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    serverEnvironment: {
+      ...actual.serverEnvironment,
+      teamsLive: () => state.teamsLiveQuery as never,
+      teamDetail: ({ input }: { readonly input: { readonly teamId: string } }) => {
+        let token = state.teamDetailAtoms.get(input.teamId);
+        if (token === undefined) {
+          token = { teamId: input.teamId };
+          state.teamDetailAtoms.set(input.teamId, token);
+        }
+        return token as never;
+      },
+    },
+  };
+});
 
 vi.mock(import("../../state/orchestration"), async (original) => {
   const actual = await original();
@@ -113,6 +148,8 @@ function setup() {
   state.remoteShells.clear();
   state.connectedEnvironment = null;
   state.family = null;
+  state.teams = [];
+  state.teamDetails.clear();
   state.providers = new Map();
   state.threadTitles = { source: "Source" };
   state.archivedThreads = [];
@@ -236,4 +273,132 @@ it("opens an idle child beside the thread, and in its place with the modifier", 
     expect(screen.router?.state.location.pathname).toBe("/local/omitted-child"),
   );
   expect(panel().surfaces).toHaveLength(1);
+});
+
+it("shows linked teams and workers in Lineage and opens workers or the team board", async () => {
+  setup();
+  const projection = makeThreadProjectionFixture();
+  const environmentId = EnvironmentId.make("local");
+  const teamId = TeamId.make("team-1");
+  const uiThreadId = ThreadId.make("worker-ui");
+  const backendThreadId = ThreadId.make("worker-backend");
+  const now = "2026-12-09T00:00:00.000Z";
+  const teamRun = {
+    id: teamId,
+    title: "OTP Settlement",
+    goal: "Build UI and API in parallel",
+    projectId: ProjectId.make("project-1"),
+    orchestratorThreadId: projection.thread.id,
+    status: "active" as const,
+    createdAt: now,
+    updatedAt: now,
+    endedAt: null,
+  };
+  const summary: TeamSummary = {
+    team: teamRun,
+    counts: {
+      total: 2,
+      pending: 0,
+      inProgress: 1,
+      handoff: 1,
+      accepted: 0,
+      rejected: 0,
+      cancelled: 0,
+      ready: 0,
+    },
+    memberCount: 2,
+    activeMemberCount: 1,
+    workerThreadIds: [uiThreadId, backendThreadId],
+  };
+  let token = state.teamDetailAtoms.get(teamId);
+  if (token === undefined) {
+    token = { teamId };
+    state.teamDetailAtoms.set(teamId, token);
+  }
+  state.teams = [summary];
+  state.teamDetails.set(token, {
+    team: teamRun,
+    members: [
+      {
+        teamId,
+        name: "ui",
+        role: "design",
+        threadId: uiThreadId,
+        modelSelection: null,
+        isolation: "worktree",
+        status: "working",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        teamId,
+        name: "backend",
+        role: "implementation",
+        threadId: backendThreadId,
+        modelSelection: null,
+        isolation: "worktree",
+        status: "idle",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
+    tasks: [
+      {
+        teamId,
+        id: TeamTaskId.make("task-1"),
+        title: "Build filter modal",
+        description: "",
+        acceptanceCriteria: null,
+        status: "in_progress",
+        dependsOn: [],
+        blockedBy: [],
+        ready: true,
+        assignee: "ui",
+        claimedByThreadId: uiThreadId,
+        handoffSummary: null,
+        handoffArtifacts: [],
+        acceptanceVerdict: null,
+        revision: 1,
+        createdAt: now,
+        updatedAt: now,
+        handoffAt: null,
+        decidedAt: null,
+      },
+    ],
+    messages: [],
+  });
+
+  await using screen = await render(
+    <ThreadRelationshipsPanel
+      environmentId={environmentId}
+      threadId={projection.thread.id}
+      showLineage
+      showSideChats
+    />,
+  );
+
+  await expect.element(screen.getByText("Lineage · 1 running")).toBeVisible();
+  await expect.element(screen.getByRole("button", { name: /OTP Settlement/ })).toBeVisible();
+  const uiWorker = screen.getByRole("button", { name: /ui · Design · Working/ });
+  const backendWorker = screen.getByRole("button", { name: /backend · Implementation · Idle/ });
+  await expect.element(uiWorker).toBeVisible();
+  await expect.element(backendWorker).toBeVisible();
+
+  await uiWorker.click();
+  expect(
+    selectThreadRightPanelState(
+      useRightPanelStore.getState().byThreadKey,
+      scopeThreadRef(environmentId, projection.thread.id),
+    ),
+  ).toMatchObject({
+    isOpen: true,
+    activeSurfaceId: "thread:worker-ui",
+    surfaces: [{ kind: "thread", threadId: uiThreadId }],
+  });
+
+  await screen.getByRole("button", { name: /Open team OTP Settlement/ }).click();
+  await vi.waitFor(() => {
+    expect(screen.router?.state.location.pathname).toBe("/teams");
+    expect(screen.router?.state.location.search).toMatchObject({ env: "local", team: "team-1" });
+  });
 });

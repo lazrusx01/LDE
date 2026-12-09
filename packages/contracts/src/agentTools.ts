@@ -24,11 +24,13 @@ import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
  */
 const MCP_SERVER_NAME_PATTERN = /^[a-z][a-z0-9_-]*$/;
 const MCP_SERVER_NAME_MAX_CHARS = 48;
-/** T3's own server, which every session already gets. */
-const T3_MCP_SERVER_NAME = "t3-code";
-/** Reserved for T3's own servers: Codex also gets a direct-only `t3-code-direct`. */
+/** LDE's own server, which every session already gets. */
+const T3_MCP_SERVER_NAME = "lde";
+/** Reserved for LDE's own servers: Codex also gets a direct-only `lde-direct`. */
 const RESERVED_MCP_SERVER_NAMES: ReadonlySet<string> = new Set([
   T3_MCP_SERVER_NAME,
+  "lde-direct",
+  "t3-code",
   "t3-code-direct",
 ]);
 
@@ -36,7 +38,7 @@ export const McpServerName = TrimmedNonEmptyString.check(
   Schema.isMaxLength(MCP_SERVER_NAME_MAX_CHARS),
   Schema.isPattern(MCP_SERVER_NAME_PATTERN),
   Schema.makeFilter((name: string) =>
-    RESERVED_MCP_SERVER_NAMES.has(name) ? `"${name}" is reserved for T3 Code.` : true,
+    RESERVED_MCP_SERVER_NAMES.has(name) ? `"${name}" is reserved for LDE.` : true,
   ),
 );
 export type McpServerName = typeof McpServerName.Type;

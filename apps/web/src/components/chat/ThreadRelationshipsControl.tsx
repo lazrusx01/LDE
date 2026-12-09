@@ -40,6 +40,8 @@ import {
   type OrchestrationV2ThreadShell,
   type ScopedThreadRef,
   type ServerProvider,
+  type TeamId,
+  type TeamSummary,
   type ThreadId,
 } from "@t3tools/contracts";
 import { deriveSubagentElapsedMs } from "@t3tools/shared/orchestrationTiming";
@@ -88,6 +90,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useEnvironmentQuery } from "../../state/query";
 import { AgentElapsed } from "./AgentElapsed";
 import { ThreadRelationshipIcon, threadRelationshipStatusLabel } from "./ThreadRelationshipIcon";
+import { ThreadLineageTeamRow } from "./ThreadLineageTeamGroup";
 import { ThreadLineageWorkflowRow } from "./ThreadLineageWorkflowRow";
 import { useSideThreadTrigger } from "../../hooks/useSideThreadTrigger";
 import { openSideThread, resolveThreadOpenRoute } from "../../lib/sideChatPane";
@@ -119,6 +122,7 @@ function resolveThreadLineageWindow<Row>(
 }
 
 function ThreadLineageRowList(props: {
+  readonly label?: string;
   readonly hiddenCount: number;
   readonly onShowMore: () => void;
   readonly children: ReactNode;
@@ -137,7 +141,7 @@ function ThreadLineageRowList(props: {
       <ul
         ref={listRef}
         tabIndex={-1}
-        aria-label={gt`Related threads`}
+        aria-label={props.label ?? gt`Related threads`}
         className="m-0 max-h-[13.5rem] list-none overflow-y-auto p-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 has-data-workflow-expanded:max-h-[min(28rem,55dvh)]"
       >
         {props.children}
@@ -573,6 +577,11 @@ export function ThreadRelationshipsPanel(props: {
       ? scopeThreadRef(props.environmentId, parentShell.id)
       : null;
   const parentProjection = useQuietThreadProjection(parentRef)?.projection;
+  const teamsLiveQuery = useEnvironmentQuery(
+    props.showLineage
+      ? serverEnvironment.teamsLive({ environmentId: props.environmentId, input: {} })
+      : null,
+  );
   const navigate = useNavigate();
   const trigger = useSideThreadTrigger();
   const mergeBack = useAtomCommand(threadEnvironment.mergeBack);
@@ -752,12 +761,32 @@ export function ThreadRelationshipsPanel(props: {
       expanded: previousExpanded,
     },
   ];
+  const rawTeams = (
+    teamsLiveQuery.data as { readonly teams?: ReadonlyArray<TeamSummary> } | undefined
+  )?.teams;
+  const threadTeams = (rawTeams ?? [])
+    .filter(
+      (entry) =>
+        entry.team.orchestratorThreadId === props.threadId ||
+        entry.workerThreadIds.includes(props.threadId),
+    )
+    .toSorted((left, right) => {
+      const leftActive = left.team.status === "active" ? 0 : 1;
+      const rightActive = right.team.status === "active" ? 0 : 1;
+      if (leftActive !== rightActive) return leftActive - rightActive;
+      return right.team.updatedAt.localeCompare(left.team.updatedAt);
+    });
+  const activeTeamWorkersCount = threadTeams.reduce(
+    (sum, entry) => sum + (entry.team.status === "active" ? entry.activeMemberCount : 0),
+    0,
+  );
   const runningCount =
     (projection?.subagents.filter(
       (agent) => agent.childThreadId === null && agent.status === "running",
     ).length ?? 0) +
     active.filter(({ edge }) => edge.status === "running").length +
-    reopened.size;
+    reopened.size +
+    activeTeamWorkersCount;
 
   // A linked environment's agent may have delegated this thread from there.
   const delegatedFrom = currentThread?.delegatedFrom;
@@ -770,6 +799,7 @@ export function ThreadRelationshipsPanel(props: {
       runningCount > 0 ||
       remoteActive.length > 0 ||
       remotePrevious.length > 0 ||
+      threadTeams.length > 0 ||
       delegatedFrom !== undefined ||
       // Disconnect lives in this heading, so a thread with only side chats still shows it.
       (canDetach && sideChats.length > 0));
@@ -806,6 +836,12 @@ export function ThreadRelationshipsPanel(props: {
         }),
     });
   };
+
+  const openTeamBoard = (teamId: TeamId) =>
+    void navigate({
+      to: "/teams",
+      search: { env: props.environmentId, team: teamId },
+    });
 
   const merge = async () => {
     if (!latestMergeBackRun || mergeTargetThreadId === null || busyAction !== null) return;
@@ -1165,6 +1201,7 @@ export function ThreadRelationshipsPanel(props: {
             related.length > 0 ||
             active.length > 0 ||
             remoteActive.length > 0 ||
+            threadTeams.length > 0 ||
             delegatedFrom !== undefined
           }
           data-thread-relationships-panel
@@ -1203,6 +1240,23 @@ export function ThreadRelationshipsPanel(props: {
               />
             </ThreadLineageRowList>
           )}
+          {threadTeams.length > 0 ? (
+            <ThreadLineageRowList label={gt`Teams`} hiddenCount={0} onShowMore={() => {}}>
+              {threadTeams.map((summary) => (
+                <ThreadLineageTeamRow
+                  key={`${props.environmentId}:${summary.team.id}`}
+                  environmentId={props.environmentId}
+                  summary={summary}
+                  currentThreadId={props.threadId}
+                  providers={providers}
+                  providerEntries={providerEntries}
+                  defaultExpanded={summary.team.status === "active" || threadTeams.length === 1}
+                  onOpenThread={openSideThreadRow}
+                  onOpenTeamBoard={openTeamBoard}
+                />
+              ))}
+            </ThreadLineageRowList>
+          ) : null}
           {groups.map((group) => (
             <ThreadLineageGroup
               key={`${threadScopeKey}:${group.id}`}

@@ -1284,27 +1284,6 @@ function TeamDetailView({
             </div>
           ) : null}
 
-          {!active && canOperate && hasWorktreeMembers && detail.team.status === "completed" ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-card px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-xs font-medium text-foreground">
-                  <GitBranchPlusIcon className="size-3.5 text-primary" />
-                  <T>Merge worker branches &amp; clean up</T>
-                </div>
-                <p className="mt-0.5 text-2xs text-muted-foreground">
-                  <T>
-                    Safely merge finished coworker branches into your parent branch, resolve any
-                    conflicts, and delete old worker branches once verified.
-                  </T>
-                </p>
-              </div>
-              <Button size="xs" disabled={busy} onClick={() => void handleOpenMergeModal()}>
-                <GitBranchPlusIcon />
-                <T>Review &amp; merge</T>
-              </Button>
-            </div>
-          ) : null}
-
           {active && canOperate ? (
             <TeamPromptBar
               environmentId={environmentId}

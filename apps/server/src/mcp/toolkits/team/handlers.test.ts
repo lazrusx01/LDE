@@ -107,14 +107,14 @@ const callTeam = (
 ) =>
   Effect.gen(function* () {
     const toolkit = yield* TeamToolkit;
-    return yield* toolkit.handle("t3_team", input as never).pipe(
+    return yield* toolkit.handle("lde_team", input as never).pipe(
       Stream.unwrap,
       Stream.runCollect,
       Effect.map((parts) => parts.at(-1)?.result as Record<string, unknown>),
     );
   }).pipe(Effect.provideService(McpInvocationContext.McpInvocationContext, scope));
 
-it.effect("orchestrator and worker enforce permissions and coordinate tasks through t3_team", () =>
+it.effect("orchestrator and worker enforce permissions and coordinate tasks through lde_team", () =>
   Effect.gen(function* () {
     const teams = yield* TeamService.TeamService;
 
@@ -142,12 +142,15 @@ it.effect("orchestrator and worker enforce permissions and coordinate tasks thro
       },
     };
 
-    // Worker cannot accept/reject tasks or cancel the team.
+    // Worker cannot accept/reject tasks, merge branches, or cancel the team.
     const deniedAccept = yield* callTeam(
       { action: "accept", teamId, taskId: "T1", reason: "self-approve" },
       workerScope,
     );
     expect(deniedAccept).toMatchObject({ code: "capability_denied" });
+
+    const deniedMerge = yield* callTeam({ action: "merge_branches", teamId }, workerScope);
+    expect(deniedMerge).toMatchObject({ code: "capability_denied" });
 
     // Worker cannot claim under someone else's name.
     const deniedImpersonation = yield* callTeam(

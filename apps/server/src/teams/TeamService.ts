@@ -490,15 +490,15 @@ function formatWorkerInitialPrompt(input: {
     lines.push(input.extraPrompt.trim(), "");
   }
   lines.push(
-    "Use the `t3_team` MCP tool (call `tool_search` for `t3_team` if not already loaded) to coordinate:",
-    `- Read the board: t3_team({ action: "read", teamId: "${input.team.id}" })`,
+    "Use the `lde_team` MCP tool (call `tool_search` for `lde_team` if not already loaded) to coordinate:",
+    `- Read the board: lde_team({ action: "read", teamId: "${input.team.id}" })`,
     ...(input.task === undefined
       ? [
-          `- Claim a task before starting: t3_team({ action: "claim", teamId: "${input.team.id}", taskId: "<taskId>", member: "${input.memberName}" })`,
+          `- Claim a task before starting: lde_team({ action: "claim", teamId: "${input.team.id}", taskId: "<taskId>", member: "${input.memberName}" })`,
         ]
       : []),
-    `- Hand off when ready for review: t3_team({ action: "handoff", teamId: "${input.team.id}", taskId: "${input.task?.id ?? "<taskId>"}", member: "${input.memberName}", summary: "...", artifacts: [...] })`,
-    `- Post a progress note if blocked: t3_team({ action: "note", teamId: "${input.team.id}", member: "${input.memberName}", body: "..." })`,
+    `- Hand off when ready for review: lde_team({ action: "handoff", teamId: "${input.team.id}", taskId: "${input.task?.id ?? "<taskId>"}", member: "${input.memberName}", summary: "...", artifacts: [...] })`,
+    `- Post a progress note if blocked: lde_team({ action: "note", teamId: "${input.team.id}", member: "${input.memberName}", body: "..." })`,
   );
   return lines.join("\n");
 }
@@ -526,13 +526,13 @@ function formatOrchestratorInitialPrompt(input: {
     lines.push(input.extraPrompt.trim(), "");
   }
   lines.push(
-    "Coordinate using the `t3_team` MCP tool (call `tool_search` for `t3_team` if not already loaded):",
-    `- Inspect board state: t3_team({ action: "read", teamId: "${input.teamId}" })`,
-    `- Add tasks with optional dependencies: t3_team({ action: "add_task", teamId: "${input.teamId}", title: "...", dependsOn: [...] })`,
-    `- Propose coworkers for the user to pick providers/models and confirm setup before spawning: t3_team({ action: "propose_roster", teamId: "${input.teamId}", members: [{ name: "worker-name", role: "implementation", isolation: "worktree", taskId: "...", prompt: "..." }] })`,
-    `- Spawn or relaunch a single worker (prefer isolation: "worktree" for writers): t3_team({ action: "spawn_member", teamId: "${input.teamId}", member: "worker-name", isolation: "worktree", taskId: "..." })`,
-    `- Review handoffs: t3_team({ action: "accept" | "reject", teamId: "${input.teamId}", taskId: "...", reason: "..." })`,
-    `- Finish when all tasks pass: t3_team({ action: "complete", teamId: "${input.teamId}" })`,
+    "Coordinate using the `lde_team` MCP tool (call `tool_search` for `lde_team` if not already loaded):",
+    `- Inspect board state: lde_team({ action: "read", teamId: "${input.teamId}" })`,
+    `- Add tasks with optional dependencies: lde_team({ action: "add_task", teamId: "${input.teamId}", title: "...", dependsOn: [...] })`,
+    `- Propose coworkers for the user to pick providers/models and confirm setup before spawning: lde_team({ action: "propose_roster", teamId: "${input.teamId}", members: [{ name: "worker-name", role: "implementation", isolation: "worktree", taskId: "...", prompt: "..." }] })`,
+    `- Spawn or relaunch a single worker (prefer isolation: "worktree" for writers): lde_team({ action: "spawn_member", teamId: "${input.teamId}", member: "worker-name", isolation: "worktree", taskId: "..." })`,
+    `- Review handoffs: lde_team({ action: "accept" | "reject", teamId: "${input.teamId}", taskId: "...", reason: "..." })`,
+    `- Finish when all tasks pass: lde_team({ action: "complete", teamId: "${input.teamId}" })`,
   );
   return lines.join("\n");
 }
@@ -636,7 +636,9 @@ const make = Effect.gen(function* () {
     SELECT DISTINCT m.thread_id
     FROM team_members m
     JOIN teams t ON t.team_id = m.team_id
-    WHERE m.thread_id IS NOT NULL AND t.status IN ('completed', 'cancelled')
+    WHERE m.thread_id IS NOT NULL
+      AND t.status IN ('completed', 'cancelled')
+      AND (t.orchestrator_thread_id IS NULL OR m.thread_id != t.orchestrator_thread_id)
   `.pipe(
     Effect.flatMap((rows) =>
       Effect.forEach(rows, (row) => {
@@ -1812,39 +1814,48 @@ const make = Effect.gen(function* () {
               `Task ${input.taskId} is already assigned to "${task.assignee}".`,
             );
           }
-          const memberRows = yield* sql<TeamMemberRow>`
-            SELECT team_id, name, role, thread_id, model_selection_json, isolation, status, created_at, updated_at
-            FROM team_members
-            WHERE team_id = ${input.teamId} AND name = ${input.member}
-          `;
+          const isOrchestratorActor =
+            input.member === "orchestrator" ||
+            (input.threadId !== undefined &&
+              teamRow.orchestrator_thread_id !== null &&
+              input.threadId === teamRow.orchestrator_thread_id);
+          const memberRows = isOrchestratorActor
+            ? []
+            : yield* sql<TeamMemberRow>`
+                SELECT team_id, name, role, thread_id, model_selection_json, isolation, status, created_at, updated_at
+                FROM team_members
+                WHERE team_id = ${input.teamId} AND name = ${input.member}
+              `;
           const existingMember = memberRows[0];
           const claimedThreadId =
             input.threadId ??
             (existingMember?.thread_id === null ? null : (existingMember?.thread_id ?? null));
-          if (existingMember === undefined) {
-            yield* sql`
-              INSERT INTO team_members (
-                team_id, name, role, thread_id, model_selection_json, isolation, status, created_at, updated_at
-              ) VALUES (
-                ${input.teamId},
-                ${input.member},
-                ${"general"},
-                ${claimedThreadId},
-                ${null},
-                ${"shared"},
-                ${"working"},
-                ${now},
-                ${now}
-              )
-            `;
-          } else {
-            yield* sql`
-              UPDATE team_members
-              SET status = ${"working"},
-                  thread_id = ${existingMember.thread_id ?? claimedThreadId},
-                  updated_at = ${now}
-              WHERE team_id = ${input.teamId} AND name = ${input.member}
-            `;
+          if (!isOrchestratorActor) {
+            if (existingMember === undefined) {
+              yield* sql`
+                INSERT INTO team_members (
+                  team_id, name, role, thread_id, model_selection_json, isolation, status, created_at, updated_at
+                ) VALUES (
+                  ${input.teamId},
+                  ${input.member},
+                  ${"general"},
+                  ${claimedThreadId},
+                  ${null},
+                  ${"shared"},
+                  ${"working"},
+                  ${now},
+                  ${now}
+                )
+              `;
+            } else {
+              yield* sql`
+                UPDATE team_members
+                SET status = ${"working"},
+                    thread_id = ${existingMember.thread_id ?? claimedThreadId},
+                    updated_at = ${now}
+                WHERE team_id = ${input.teamId} AND name = ${input.member}
+              `;
+            }
           }
           yield* sql`
             UPDATE team_tasks
@@ -1908,7 +1919,7 @@ const make = Effect.gen(function* () {
     yield* wakeThreadIfIdle({
       projectId: team.projectId,
       threadId: team.orchestratorThreadId,
-      text: `Team "${team.title}" (${team.id}): member "${member}" handed off ${taskId} (${taskTitle}). Review with \`t3_team\` ({ action: "read", teamId: "${team.id}" }) and accept or reject.`,
+      text: `Team "${team.title}" (${team.id}): member "${member}" handed off ${taskId} (${taskTitle}). Review with \`lde_team\` ({ action: "read", teamId: "${team.id}" }) and accept or reject.`,
     });
   });
 
@@ -1932,7 +1943,7 @@ const make = Effect.gen(function* () {
     yield* wakeThreadIfIdle({
       projectId: input.team.projectId,
       threadId: input.workerThreadId,
-      text: `Task ${input.task.id} (${input.task.title}) in team "${input.team.title}" (${input.team.id}) was rejected by ${input.verdict.decidedBy}: ${input.verdict.reason}${criteria}\nPlease address the feedback and call \`t3_team\` ({ action: "handoff", teamId: "${input.team.id}", taskId: "${input.task.id}", summary: "...", artifacts: [...] }) when ready.`,
+      text: `Task ${input.task.id} (${input.task.title}) in team "${input.team.title}" (${input.team.id}) was rejected by ${input.verdict.decidedBy}: ${input.verdict.reason}${criteria}\nPlease address the feedback and call \`lde_team\` ({ action: "handoff", teamId: "${input.team.id}", taskId: "${input.task.id}", summary: "...", artifacts: [...] }) when ready.`,
     });
   });
 
@@ -1946,8 +1957,8 @@ const make = Effect.gen(function* () {
       if (input.team.orchestratorThreadId === null) return;
       if (!input.allTasksAccepted && input.newlyReadyTaskIds.length === 0) return;
       const summary = input.allTasksAccepted
-        ? `User accepted ${input.taskId}; all team tasks are now accepted. Wrap up and call \`t3_team\` ({ action: "complete", teamId: "${input.team.id}" }).`
-        : `User accepted ${input.taskId}; newly ready tasks unlocked: ${input.newlyReadyTaskIds.join(", ")}. Continue orchestrating via \`t3_team\`.`;
+        ? `User accepted ${input.taskId}; all team tasks are now accepted. Wrap up and call \`lde_team\` ({ action: "complete", teamId: "${input.team.id}" }).`
+        : `User accepted ${input.taskId}; newly ready tasks unlocked: ${input.newlyReadyTaskIds.join(", ")}. Continue orchestrating via \`lde_team\`.`;
       yield* wakeThreadIfIdle({
         projectId: input.team.projectId,
         threadId: input.team.orchestratorThreadId,
@@ -2256,9 +2267,12 @@ const make = Effect.gen(function* () {
 
   const archiveWorkerThreads = Effect.fn("TeamService.archiveWorkerThreads")(function* (
     members: ReadonlyArray<TeamMember>,
+    orchestratorThreadId: ThreadId | null,
   ) {
     for (const member of members) {
       if (member.threadId === null) continue;
+      // Never archive the orchestrator thread (often the user's own active chat thread).
+      if (orchestratorThreadId !== null && member.threadId === orchestratorThreadId) continue;
       yield* threads
         .dispatch({
           type: "thread.archive",
@@ -2304,7 +2318,7 @@ const make = Effect.gen(function* () {
       )
       .pipe(catchPersistence("completeTeam"));
     const detail = yield* loadDetailInSql(teamId);
-    yield* archiveWorkerThreads(detail.members);
+    yield* archiveWorkerThreads(detail.members, detail.team.orchestratorThreadId);
     yield* notifySubscribers;
     return detail;
   });
@@ -2317,6 +2331,12 @@ const make = Effect.gen(function* () {
     const now = yield* isoNow;
     for (const member of detail.members) {
       if (member.threadId === null || member.status === "removed" || member.status === "stopped") {
+        continue;
+      }
+      if (
+        detail.team.orchestratorThreadId !== null &&
+        member.threadId === detail.team.orchestratorThreadId
+      ) {
         continue;
       }
       yield* threads
@@ -2361,7 +2381,7 @@ const make = Effect.gen(function* () {
         }),
       )
       .pipe(Effect.mapError(mapPersistence("cancelTeam")));
-    yield* archiveWorkerThreads(detail.members);
+    yield* archiveWorkerThreads(detail.members, detail.team.orchestratorThreadId);
     yield* notifySubscribers;
     return yield* loadDetailInSql(input.teamId);
   });

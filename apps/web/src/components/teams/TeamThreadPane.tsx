@@ -5,7 +5,12 @@ import { ExternalLinkIcon, XIcon } from "lucide-react";
 
 import { ComposerHandleContext } from "../../composerHandleContext";
 import type { SideChatParentPanel } from "../../lib/sideChatPane";
-import { useQuietThreadShell } from "../../state/entities";
+import {
+  useQuietThreadProjection,
+  useQuietThreadShell,
+  useThreadError,
+  useThreadStatus,
+} from "../../state/entities";
 import { useEnvironmentShellHasSnapshot } from "../../state/shell";
 import { buildThreadRouteParams } from "../../threadRoutes";
 import ChatView from "../ChatView";
@@ -28,7 +33,18 @@ export function TeamThreadPane({
   const gt = useGT();
   const navigate = useNavigate();
   const shell = useQuietThreadShell(threadRef);
+  const projection = useQuietThreadProjection(threadRef);
+  const threadStatus = useThreadStatus(threadRef);
+  const threadError = useThreadError(threadRef);
   const snapshotLoaded = useEnvironmentShellHasSnapshot(threadRef.environmentId);
+  const threadAvailable = shell !== null || projection !== null;
+  const threadLoading =
+    !threadAvailable &&
+    threadError === null &&
+    (!snapshotLoaded ||
+      threadStatus === "empty" ||
+      threadStatus === "cached" ||
+      threadStatus === "synchronizing");
 
   const openFullThread = () =>
     void navigate({
@@ -61,9 +77,9 @@ export function TeamThreadPane({
         </div>
       </div>
 
-      {shell === null ? (
+      {!threadAvailable ? (
         <div className="flex flex-1 items-center justify-center p-4 text-xs text-muted-foreground">
-          {snapshotLoaded ? gt`Thread is no longer available.` : gt`Loading thread…`}
+          {threadLoading ? gt`Loading thread…` : gt`Thread is no longer available.`}
         </div>
       ) : (
         <div data-side-chat-pane className="flex min-h-0 flex-1 flex-col">

@@ -7,6 +7,7 @@ import {
   TeamMember,
   TeamMemberIsolation,
   TeamMemberRole,
+  TeamMergeResult,
   TeamMessage,
   TeamProposedMember,
   TeamRun,
@@ -41,9 +42,9 @@ const TeamSpawnTarget = Schema.Struct({
   options: Schema.optional(OrchestratorMcpTargetOptions),
 });
 
-const TeamTool = Tool.make("t3_team", {
+const TeamTool = Tool.make("lde_team", {
   description:
-    "Coordinate multi-agent teams with a shared dependency task graph, member roster, worktree workers, and acceptance gating. create: start a team (`title`, `goal`, optional `tasks`). list/read: inspect teams or one team's tasks (`ready`, `blockedBy`), members, and messages. add_task: add a task with optional `dependsOn` and `acceptanceCriteria`. propose_roster: ask the user to configure provider/model/isolation for planned coworkers (`members`) and launch them. add_member / spawn_member / update_member: add, launch, or reconfigure a worker (`member`, `role`, `isolation`: 'shared'|'worktree', optional `taskId`, `target`). dispatch_member: send a turn (`member`, `prompt`). claim / handoff: worker claims a ready task and hands off with `summary` and `artifacts`. accept / reject: orchestrator gates a handoff with `reason`. cancel_task / note / complete / cancel.",
+    "Coordinate multi-agent teams with a shared dependency task graph, member roster, worktree workers, and acceptance gating. Default choice when splitting work into parallel workers or specialized roles (e.g. UI + backend, multi-file streams). create: start a team (`title`, `goal`, optional `tasks`). list/read: inspect teams or one team's tasks (`ready`, `blockedBy`), members, and messages. add_task: add a task with optional `dependsOn` and `acceptanceCriteria`. propose_roster: ask the user to configure provider/model/isolation for planned coworkers (`members`) and launch them. add_member / spawn_member / update_member: add, launch, or reconfigure a worker (`member`, `role`, `isolation`: 'shared'|'worktree', optional `taskId`, `target`). dispatch_member: send a turn (`member`, `prompt`). claim / handoff: worker claims a ready task and hands off with `summary` and `artifacts`. accept / reject: orchestrator gates a handoff with `reason`. cancel_task / note / complete / cancel / merge_branches.",
   parameters: Schema.Struct({
     action: Schema.Literals([
       ...TEAM_READ_ACTIONS,
@@ -62,6 +63,7 @@ const TeamTool = Tool.make("t3_team", {
       "note",
       "complete",
       "cancel",
+      "merge_branches",
     ]),
     teamId: Schema.optional(TeamId),
     projectId: Schema.optional(ProjectId),
@@ -83,6 +85,9 @@ const TeamTool = Tool.make("t3_team", {
     reason: Schema.optional(Schema.String),
     body: Schema.optional(Schema.String),
     status: Schema.optional(TeamStatus),
+    commitDirtyWorkers: Schema.optional(Schema.Boolean),
+    cleanupBranches: Schema.optional(Schema.Boolean),
+    createPullRequest: Schema.optional(Schema.Boolean),
   }),
   success: Schema.Struct({
     team: Schema.optional(TeamRun),
@@ -92,6 +97,7 @@ const TeamTool = Tool.make("t3_team", {
     teams: Schema.optional(Schema.Array(TeamSummary)),
     newlyReadyTaskIds: Schema.optional(Schema.Array(TeamTaskId)),
     allTasksAccepted: Schema.optional(Schema.Boolean),
+    mergeResult: Schema.optional(TeamMergeResult),
   }),
   failure: OrchestratorMcpFailure,
   failureMode: "return" as const,

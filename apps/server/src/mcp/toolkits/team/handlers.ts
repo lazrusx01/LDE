@@ -42,10 +42,11 @@ const ORCHESTRATOR_ONLY_ACTIONS = new Set([
   "cancel_task",
   "complete",
   "cancel",
+  "merge_branches",
 ]);
 
 export const layer = McpToolAccess.toLayer(TeamToolkit, {
-  t3_team: McpToolAccess.either(
+  lde_team: McpToolAccess.either(
     (input) => isRead(input.action),
     McpToolAccess.reads((input) =>
       Effect.gen(function* () {
@@ -361,6 +362,21 @@ export const layer = McpToolAccess.toLayer(TeamToolkit, {
                 ...(input.reason === undefined ? {} : { reason: input.reason }),
               })
               .pipe(Effect.mapError(mapTeamError));
+          }
+          case "merge_branches": {
+            const mergeResult = yield* teams
+              .mergeTeamBranches({
+                teamId: detail.team.id,
+                commitDirtyWorkers: input.commitDirtyWorkers ?? true,
+                cleanupBranches: input.cleanupBranches ?? true,
+                createPullRequest: input.createPullRequest ?? false,
+                askOrchestratorToResolve: false,
+              })
+              .pipe(Effect.mapError(mapTeamError));
+            return {
+              ...mergeResult.detail,
+              mergeResult,
+            };
           }
         }
         return yield* invalid(`Unsupported action "${input.action}".`);

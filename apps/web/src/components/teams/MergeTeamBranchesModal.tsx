@@ -20,7 +20,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -193,6 +193,7 @@ export function MergeTeamBranchesModal({
 
   const [commitDirtyWorkers, setCommitDirtyWorkers] = useState(true);
   const [cleanupBranches, setCleanupBranches] = useState(true);
+  const [autoResolveConflicts, setAutoResolveConflicts] = useState(true);
   const [createPullRequest, setCreatePullRequest] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -201,17 +202,37 @@ export function MergeTeamBranchesModal({
   const canCreatePr = Boolean(
     preview && preview.targetHasRemote && !preview.targetIsDefaultBranch && preview.targetBranch,
   );
-  const activeConflicts =
-    mergeResult?.status === "conflicted"
+  const conflictClearedExternally =
+    mergeResult?.status === "conflicted" && preview !== null && !preview.mergeInProgress;
+  const activeConflicts = conflictClearedExternally
+    ? []
+    : mergeResult?.status === "conflicted"
       ? mergeResult.conflictFiles
       : (preview?.activeConflictFiles ?? []);
   const hasConflictState =
-    mergeResult?.status === "conflicted" || Boolean(preview?.mergeInProgress);
+    (mergeResult?.status === "conflicted" && !conflictClearedExternally) ||
+    Boolean(preview?.mergeInProgress);
   const uncleanedWorkers = preview?.workers.filter((worker) => worker.status !== "cleaned") ?? [];
   const hasDirtyWorkers = uncleanedWorkers.some((worker) => worker.dirtyFileCount > 0);
+  const resolvedExternally =
+    conflictClearedExternally &&
+    uncleanedWorkers.every((w) => w.status === "already_merged" || w.status === "no_changes");
   const mergeFinishedCleanly =
-    mergeResult !== null &&
-    (mergeResult.status === "merged" || mergeResult.status === "no_changes");
+    resolvedExternally ||
+    (mergeResult !== null &&
+      (mergeResult.status === "merged" || mergeResult.status === "no_changes"));
+  const lastTeamUpdatedAtRef = useRef(detail.team.updatedAt);
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- sync modal git preview after background orchestrator merge updates the team board
+  useEffect(() => {
+    if (!open || !hasConflictState) {
+      lastTeamUpdatedAtRef.current = detail.team.updatedAt;
+      return;
+    }
+    if (lastTeamUpdatedAtRef.current === detail.team.updatedAt) return;
+    lastTeamUpdatedAtRef.current = detail.team.updatedAt;
+    void onRefreshPreview();
+  }, [detail.team.updatedAt, hasConflictState, onRefreshPreview, open]);
 
   const runMerge = async (options: {
     readonly abortInProgressMerge?: boolean;
@@ -221,6 +242,9 @@ export function MergeTeamBranchesModal({
     if (busy) return;
     setBusy(true);
     setErrorMessage(null);
+    const shouldAskOrchestrator =
+      options.askOrchestratorToResolve ??
+      (!hasConflictState && autoResolveConflicts && detail.team.orchestratorThreadId !== null);
     const result = await mergeBranches({
       environmentId,
       input: {
@@ -229,7 +253,7 @@ export function MergeTeamBranchesModal({
         cleanupBranches,
         createPullRequest: options.createPullRequestOverride ?? createPullRequest,
         ...(options.abortInProgressMerge ? { abortInProgressMerge: true } : {}),
-        ...(options.askOrchestratorToResolve ? { askOrchestratorToResolve: true } : {}),
+        ...(shouldAskOrchestrator ? { askOrchestratorToResolve: true } : {}),
       },
     });
     setBusy(false);
@@ -239,7 +263,7 @@ export function MergeTeamBranchesModal({
     }
     setMergeResult(result.value);
     if (
-      options.askOrchestratorToResolve &&
+      shouldAskOrchestrator &&
       result.value.orchestratorWoken &&
       detail.team.orchestratorThreadId !== null
     ) {
@@ -325,8 +349,8 @@ export function MergeTeamBranchesModal({
                 {mergeResult?.orchestratorWoken ? (
                   <p className="text-2xs text-primary">
                     <T>
-                      Orchestrator was notified to inspect the conflict markers, run checks, and
-                      commit the merge. Click Retry merge once it finishes.
+                      Orchestrator was notified to resolve conflict markers (asking you if needed),
+                      run checks, commit, and finish merging remaining branches.
                     </T>
                   </p>
                 ) : null}
@@ -338,17 +362,19 @@ export function MergeTeamBranchesModal({
                 <div className="flex items-center gap-2 font-medium text-foreground">
                   <CheckCircle2Icon className="size-4 shrink-0 text-success" />
                   <span>
-                    {mergeResult.status === "merged" ? (
+                    {mergeResult?.status === "merged" || resolvedExternally ? (
                       <T>
                         Worker branches merged into{" "}
-                        <Var>{mergeResult.targetBranch ?? gt`target branch`}</Var>
+                        <Var>
+                          {mergeResult?.targetBranch ?? preview?.targetBranch ?? gt`target branch`}
+                        </Var>
                       </T>
                     ) : (
                       <T>All worker branches are already up to date</T>
                     )}
                   </span>
                 </div>
-                {mergeResult.workers.some((w) => w.cleanedUp) ? (
+                {mergeResult?.workers.some((w) => w.cleanedUp) ? (
                   <p className="text-muted-foreground">
                     <T>
                       Deleted <Var>{mergeResult.workers.filter((w) => w.cleanedUp).length}</Var>{" "}
@@ -356,7 +382,7 @@ export function MergeTeamBranchesModal({
                     </T>
                   </p>
                 ) : null}
-                {mergeResult.pullRequestUrl ? (
+                {mergeResult?.pullRequestUrl ? (
                   <a
                     href={mergeResult.pullRequestUrl}
                     target="_blank"
@@ -370,7 +396,7 @@ export function MergeTeamBranchesModal({
                     <ExternalLinkIcon className="size-3" />
                   </a>
                 ) : null}
-                {mergeResult.pullRequestError ? (
+                {mergeResult?.pullRequestError ? (
                   <p className="text-2xs text-destructive">
                     <T>
                       PR creation issue: <Var>{mergeResult.pullRequestError}</Var>
@@ -460,6 +486,28 @@ export function MergeTeamBranchesModal({
                   />
                 </label>
 
+                {detail.team.orchestratorThreadId !== null ? (
+                  <label className="flex cursor-pointer items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                        <BotIcon className="size-3.5 text-muted-foreground" />
+                        <T>Auto-resolve conflicts with orchestrator</T>
+                      </div>
+                      <div className="text-2xs text-muted-foreground">
+                        <T>
+                          If a branch conflicts, wakes the orchestrator to resolve markers, ask you
+                          if needed, and finish merging.
+                        </T>
+                      </div>
+                    </div>
+                    <Switch
+                      checked={autoResolveConflicts}
+                      onCheckedChange={setAutoResolveConflicts}
+                      size="sm"
+                    />
+                  </label>
+                ) : null}
+
                 {canCreatePr ? (
                   <label className="flex cursor-pointer items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -516,7 +564,7 @@ export function MergeTeamBranchesModal({
             </>
           ) : mergeFinishedCleanly ? (
             <>
-              {canCreatePr && !mergeResult.pullRequestUrl ? (
+              {canCreatePr && !mergeResult?.pullRequestUrl ? (
                 <Button
                   size="sm"
                   variant="outline"
