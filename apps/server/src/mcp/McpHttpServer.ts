@@ -155,7 +155,7 @@ const unauthorized = (input: {
   return HttpServerResponse.jsonUnsafe(
     {
       error: "invalid_mcp_credential",
-      message: "A valid T3 Code MCP credential is required.",
+      message: "A valid LDE MCP credential is required.",
     },
     {
       status: 401,
@@ -1740,8 +1740,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
   yield* server.addTool({
     tool: new McpSchema.Tool({
       name: McpToolExposure.TOOL_CALL,
-      description:
-        "Invoke any T3 Code MCP tool by exact name (find schemas with tool_search first).",
+      description: "Invoke any LDE MCP tool by exact name (find schemas with tool_search first).",
       inputSchema: {
         type: "object",
         properties: {
@@ -1765,7 +1764,7 @@ const registerToolCall = Effect.fn("McpHttpServer.registerToolCall")(function* (
         if (invocation?.thread === undefined) {
           return Effect.fail(
             new McpSchema.InvalidParams({
-              message: "tool_call requires an active T3 thread session.",
+              message: "tool_call requires an active LDE thread session.",
             }),
           );
         }

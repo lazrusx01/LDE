@@ -109,8 +109,7 @@ export interface McpClientSession {
 /** What Connections calls a client session: its label, or its browser and system. */
 export const clientSessionLabel = (client: AuthClientMetadata | undefined): string =>
   client?.label ??
-  ([client?.browser, client?.os].filter((part) => part !== undefined).join(" on ") ||
-    "T3 Code client");
+  ([client?.browser, client?.os].filter((part) => part !== undefined).join(" on ") || "LDE client");
 
 export interface AuthenticatedSession {
   readonly sessionId: AuthSessionId;

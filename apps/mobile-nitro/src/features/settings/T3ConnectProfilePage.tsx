@@ -171,9 +171,7 @@ function HostRequestRows() {
               </Text>
               {muted(
                 "reported",
-                m(
-                  msg`Reported: ${{ platform }} ${{ arch }}, ${{ product: "T3 Code" }} ${{ version }}`,
-                ),
+                m(msg`Reported: ${{ platform }} ${{ arch }}, ${{ product: "LDE" }} ${{ version }}`),
               )}
               {observed ? muted("observed", m(msg`Seen from ${{ observed }}`)) : null}
               {muted("age", m(msg`Requested ${{ time: relativeTime(request.createdAt, now, m) }}`))}
