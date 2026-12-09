@@ -1,51 +1,52 @@
 <svg width="128" height="128" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bgGrad" x1="120" y1="80" x2="900" y2="940" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#131926"/>
-      <stop offset="55%" stop-color="#0A0E16"/>
-      <stop offset="100%" stop-color="#05070C"/>
+      <stop offset="0%" stop-color="#171A13"/>
+      <stop offset="55%" stop-color="#0C0E0A"/>
+      <stop offset="100%" stop-color="#060705"/>
     </linearGradient>
-    <radialGradient id="blueGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(610 420) rotate(130) scale(480 380)">
-      <stop offset="0%" stop-color="#1F6BFF" stop-opacity="0.34"/>
-      <stop offset="50%" stop-color="#1F6BFF" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#0A0E16" stop-opacity="0"/>
+    <radialGradient id="accentGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(610 420) rotate(130) scale(480 380)">
+      <stop offset="0%" stop-color="#D4FB4A" stop-opacity="0.26"/>
+      <stop offset="50%" stop-color="#D4FB4A" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0C0E0A" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="rimGrad" x1="120" y1="80" x2="904" y2="944" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#47597E" stop-opacity="0.9"/>
-      <stop offset="50%" stop-color="#1E273B" stop-opacity="0.55"/>
-      <stop offset="100%" stop-color="#2266FF" stop-opacity="0.55"/>
+      <stop offset="0%" stop-color="#5B664A" stop-opacity="0.9"/>
+      <stop offset="50%" stop-color="#252A1F" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#D4FB4A" stop-opacity="0.55"/>
     </linearGradient>
     <linearGradient id="whiteMark" x1="280" y1="260" x2="720" y2="740" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#FFFFFF"/>
-      <stop offset="100%" stop-color="#E2E9F5"/>
+      <stop offset="100%" stop-color="#EDF2E4"/>
     </linearGradient>
-    <linearGradient id="blueSlash" x1="275" y1="710" x2="795" y2="235" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#0044FF"/>
-      <stop offset="55%" stop-color="#1B6EFF"/>
-      <stop offset="100%" stop-color="#4CA3FF"/>
+    <linearGradient id="accentSlash" x1="275" y1="710" x2="795" y2="235" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B8E324"/>
+      <stop offset="55%" stop-color="#D4FB4A"/>
+      <stop offset="100%" stop-color="#E8FF8C"/>
     </linearGradient>
     <linearGradient id="leftChevron" x1="210" y1="410" x2="335" y2="570" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#9CB4D8" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#607699" stop-opacity="0.45"/>
+      <stop offset="0%" stop-color="#AEB8A0" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#697060" stop-opacity="0.45"/>
     </linearGradient>
     <linearGradient id="rightChevron" x1="690" y1="410" x2="800" y2="575" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4CA3FF"/>
-      <stop offset="100%" stop-color="#0044FF"/>
+      <stop offset="0%" stop-color="#E5FF80"/>
+      <stop offset="55%" stop-color="#D4FB4A"/>
+      <stop offset="100%" stop-color="#B8E324"/>
     </linearGradient>
-    <filter id="drop" x="50" y="62" width="924" height="924" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+    <filter id="drop" x="0" y="0" width="1024" height="1024" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
       <feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#000000" flood-opacity="0.55"/>
     </filter>
   </defs>
   <g>
     <rect x="40" y="40" width="944" height="944" rx="212" fill="url(#bgGrad)"/>
-    <rect x="40" y="40" width="944" height="944" rx="212" fill="url(#blueGlow)"/>
+    <rect x="40" y="40" width="944" height="944" rx="212" fill="url(#accentGlow)"/>
     <rect x="42" y="42" width="940" height="940" rx="210" stroke="url(#rimGrad)" stroke-width="4"/>
   </g>
   <g transform="translate(506 516) scale(1.2) translate(-512 -472)">
     <path d="M 326 420 L 248 492 L 288 556 H 244 L 204 492 L 282 420 Z" fill="url(#leftChevron)"/>
     <path d="M 363 303 H 650 L 553 430 L 460 472 L 541 363 H 329 Z" fill="url(#whiteMark)"/>
-    <path d="M 460 472 L 553 430 L 348 706 H 279 Z" fill="url(#blueSlash)"/>
-    <path d="M 729 238 H 786 L 541 502 Z" fill="url(#blueSlash)"/>
+    <path d="M 460 472 L 553 430 L 348 706 H 279 Z" fill="url(#accentSlash)"/>
+    <path d="M 729 238 H 786 L 541 502 Z" fill="url(#accentSlash)"/>
     <path d="M 448 617 H 713 L 677 677 H 403 Z" fill="url(#whiteMark)"/>
     <path d="M 730 420 L 792 492 L 732 560 H 688 L 748 492 L 686 420 Z" fill="url(#rightChevron)"/>
   </g>

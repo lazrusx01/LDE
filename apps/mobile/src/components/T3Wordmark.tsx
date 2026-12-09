@@ -30,15 +30,19 @@ export function T3Wordmark(props: {
         colorClassName={props.colorClassName}
         fill="currentColor"
       />
-      <Path d="M 460 472 L 553 430 L 348 706 H 279 Z" fill="#1B6EFF" />
-      <Path d="M 729 238 H 786 L 541 502 Z" fill="#1B6EFF" />
+      <Path d="M 460 472 L 553 430 L 348 706 H 279 Z" fill="#D4FB4A" />
+      <Path d="M 729 238 H 786 L 541 502 Z" fill="#D4FB4A" />
       <ThemedPath
         d="M 448 617 H 713 L 677 677 H 403 Z"
         color={props.color}
         colorClassName={props.colorClassName}
         fill="currentColor"
       />
-      <Path d="M 730 420 L 792 492 L 732 560 H 688 L 748 492 L 686 420 Z" fill="#3B93FF" />
+      <Path
+        d="M 730 420 L 792 492 L 732 560 H 688 L 748 492 L 686 420 Z"
+        fill="#D4FB4A"
+        opacity={0.85}
+      />
     </Svg>
   );
 }
