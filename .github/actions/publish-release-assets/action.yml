@@ -39,9 +39,26 @@ runs:
         fi
 
         if ! gh release view "$TAG" >/dev/null 2>&1; then
+          if [[ "$(git rev-parse --is-shallow-repository 2>/dev/null || echo false)" == "true" ]]; then
+            git fetch --tags --prune --unshallow >/dev/null 2>&1 || git fetch --tags --depth=250 >/dev/null 2>&1 || true
+          else
+            git fetch --tags --prune >/dev/null 2>&1 || true
+          fi
+
+          notes_file="$(mktemp)"
+          trap 'rm -f "$notes_file"' EXIT
+          notes_args=(--tag "$TAG" --out "$notes_file")
+          if [[ -n "${GITHUB_REPOSITORY:-}" ]]; then
+            notes_args+=(--repository "$GITHUB_REPOSITORY")
+          fi
+          if [[ "${GITHUB_REF_TYPE:-}" != "tag" && -n "${GITHUB_SHA:-}" ]]; then
+            notes_args+=(--target "$GITHUB_SHA")
+          fi
+          node .github/scripts/release-notes.mjs "${notes_args[@]}"
+
           create_args=(
             --title "LDE $VERSION"
-            --notes "Unsigned desktop installers for Windows (x64), Linux (x64 AppImage), and macOS (arm64 DMG)."
+            --notes-file "$notes_file"
           )
           if [[ "${GITHUB_REF_TYPE:-}" != "tag" ]]; then
             create_args+=(--target "$GITHUB_SHA")
