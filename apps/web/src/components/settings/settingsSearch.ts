@@ -526,6 +526,12 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("usage quota rate limit reset wake recover continue")],
   },
   {
+    id: "auto-handoff-limited-threads",
+    title: msg("Continue on fallback when limited"),
+    to: "/settings/threads",
+    searchTerms: [msg("usage quota rate limit fallback handoff switch account provider")],
+  },
+  {
     id: "auto-resume-limited-threads",
     title: msg("Resume after usage limits"),
     to: "/settings/threads",

@@ -468,6 +468,25 @@ export function deriveResumableRunId(
   return run.id;
 }
 
+/**
+ * The latest usage-limited run when it can be continued onto another account or provider via
+ * context handoff (even if the exhausted provider lacks native resume).
+ */
+export function deriveUsageLimitHandoffRunId(
+  projection: Pick<ThreadStructure, "runs" | "turnItems">,
+  runtime: Pick<ThreadStructureRuntime, "lastErrorClass"> | null,
+): RunId | null {
+  const run = latestExecutedRun(projection.runs);
+  if (
+    run?.status === "failed" &&
+    runtime?.lastErrorClass === "usage_limit" &&
+    latestRootProviderFailure(run, projection.turnItems)?.class === "usage_limit"
+  ) {
+    return run.id;
+  }
+  return null;
+}
+
 function runProviderSession(
   projection: Pick<ThreadStructure, "providerThreads" | "providerSessions">,
   run: ThreadStructure["runs"][number],

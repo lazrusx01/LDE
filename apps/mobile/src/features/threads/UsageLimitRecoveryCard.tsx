@@ -3,12 +3,17 @@ import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { AsyncResult } from "effect/reactivity";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { limitRecoveryOwnsSnooze } from "@t3tools/client-runtime/state/thread-execution";
-import type { EnvironmentId } from "@t3tools/contracts";
+import {
+  PROVIDER_DISPLAY_NAMES,
+  type EnvironmentId,
+  type ModelSelection,
+} from "@t3tools/contracts";
 import {
   CHATGPT_USAGE_LIMIT_CODE,
   CHATGPT_USAGE_URL,
   CHATGPT_WORKSPACE_ADMIN_REQUEST,
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
+  type UsageLimitAlternative,
 } from "@t3tools/shared/usageLimits";
 import * as Clipboard from "expo-clipboard";
 import { T, useGT } from "gt-react-native";
@@ -26,13 +31,21 @@ import { useAtomCommand } from "../../state/use-atom-command";
 export function UsageLimitRecoveryCard({
   thread,
   environmentId,
+  alternatives = [],
+  handoffDisabled = false,
+  onHandoff,
 }: {
   thread: EnvironmentThreadShell;
   environmentId: EnvironmentId;
+  alternatives?: ReadonlyArray<UsageLimitAlternative>;
+  handoffDisabled?: boolean;
+  onHandoff?: (selection: ModelSelection) => Promise<void>;
 }) {
   const gt = useGT();
   const updateMetadata = useAtomCommand(threadEnvironment.updateMetadata);
   const [pending, setPending] = useState(false);
+  const [handoffPending, setHandoffPending] = useState(false);
+  const [showAllAlternatives, setShowAllAlternatives] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const resetAt = thread.runtime?.usageLimitResetAt ?? null;
   const canSchedule =
@@ -148,6 +161,24 @@ export function UsageLimitRecoveryCard({
             .finally(() => setActionPending(false));
         },
       };
+  const primaryAlternative = alternatives[0];
+  const hasHandoff = primaryAlternative !== undefined && onHandoff !== undefined;
+  async function handleHandoff(selection: ModelSelection) {
+    if (!onHandoff || handoffDisabled || handoffPending) return;
+    setHandoffPending(true);
+    setError(null);
+    try {
+      await onHandoff(selection);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : gt`Could not switch account. Try again.`);
+    }
+    setHandoffPending(false);
+  }
+  const alternativeLabel = (alternative: UsageLimitAlternative) =>
+    alternative.provider.displayName ??
+    PROVIDER_DISPLAY_NAMES[alternative.provider.driver] ??
+    String(alternative.provider.driver);
+
   return (
     <View
       accessibilityRole={chatGptLimit ? "alert" : undefined}
@@ -183,14 +214,34 @@ export function UsageLimitRecoveryCard({
                     : gt`Usage limit reached. Resets ${{ date: resetDate }}.`
                 : gt`Usage limit reached. The provider did not report a reset time. Retry manually when your limit is available.`}
         </Text>
-        {chatGptLimit || canSchedule ? (
+        {chatGptLimit || canSchedule || hasHandoff ? (
           // The margins cancel the 44pt touch height so the links sit 8pt under the text.
           <View className="-mb-3 -mt-2 flex-row flex-wrap gap-x-4">
+            {hasHandoff ? (
+              <>
+                <RecoveryAction
+                  label={
+                    handoffPending
+                      ? gt`Switching...`
+                      : gt`Continue on ${{ provider: alternativeLabel(primaryAlternative) }}`
+                  }
+                  disabled={handoffDisabled || handoffPending || pending}
+                  onPress={() => void handleHandoff(primaryAlternative.selection)}
+                />
+                {alternatives.length > 1 ? (
+                  <RecoveryAction
+                    label={showAllAlternatives ? gt`Hide accounts` : gt`Other accounts`}
+                    disabled={handoffDisabled || handoffPending || pending}
+                    onPress={() => setShowAllAlternatives((current) => !current)}
+                  />
+                ) : null}
+              </>
+            ) : null}
             {chatGptLimit ? (
               <RecoveryAction
                 label={action.label}
                 role={action.role}
-                disabled={actionPending}
+                disabled={actionPending || handoffPending}
                 onPress={action.run}
               />
             ) : null}
@@ -204,16 +255,35 @@ export function UsageLimitRecoveryCard({
                         ? gt`Resume now`
                         : gt`Resume at reset`
                   }
-                  disabled={pending}
+                  disabled={pending || handoffPending}
                   onPress={() => void toggle("resume")}
                 />
                 <RecoveryAction
                   label={snoozed ? gt`Wake now` : gt`Snooze until reset`}
-                  disabled={pending || (!snoozed && resetPassed)}
+                  disabled={pending || handoffPending || (!snoozed && resetPassed)}
                   onPress={() => void toggle("snooze")}
                 />
               </>
             ) : null}
+          </View>
+        ) : null}
+        {hasHandoff && showAllAlternatives && alternatives.length > 1 ? (
+          <View className="mt-1 flex-row flex-wrap gap-x-4">
+            {alternatives.slice(1).map((alternative) => {
+              const name = alternativeLabel(alternative);
+              const label =
+                alternative.remainingPercent !== null
+                  ? gt`${{ provider: name }} (${{ percent: String(alternative.remainingPercent) }}%)`
+                  : name;
+              return (
+                <RecoveryAction
+                  key={`${alternative.selection.instanceId}:${alternative.selection.model}`}
+                  label={label}
+                  disabled={handoffDisabled || handoffPending || pending}
+                  onPress={() => void handleHandoff(alternative.selection)}
+                />
+              );
+            })}
           </View>
         ) : null}
         {error ? (

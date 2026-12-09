@@ -7907,7 +7907,18 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
       const failure = latestRootProviderFailure(run, projection.turnItems);
       const recovery = projection.thread.limitRecovery;
       const now = yield* DateTime.now;
-      if (
+      const isHandoff = command.usageLimitHandoff === true;
+      const staleHandoff =
+        run?.id !== command.usageLimitContinuationOfRunId ||
+        failure?.class !== "usage_limit" ||
+        threadShellFromProjection(projection).lastErrorClass !== "usage_limit" ||
+        command.modelSelection === undefined ||
+        command.modelSelection.instanceId === run.providerInstanceId ||
+        projection.thread.archivedAt !== null ||
+        projection.thread.deletedAt !== null ||
+        projection.thread.settledOverride === "settled" ||
+        projection.runtimeRequests.some((request) => request.status === "pending");
+      const staleResetResume =
         run?.id !== command.usageLimitContinuationOfRunId ||
         failure?.class !== "usage_limit" ||
         threadShellFromProjection(projection).lastErrorClass !== "usage_limit" ||
@@ -7922,8 +7933,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         projection.thread.providerInstanceId !== run.providerInstanceId ||
         projection.runtimeRequests.some((request) => request.status === "pending") ||
         (projection.thread.snoozedUntil != null &&
-          DateTime.toEpochMillis(projection.thread.snoozedUntil) > DateTime.toEpochMillis(now))
-      ) {
+          DateTime.toEpochMillis(projection.thread.snoozedUntil) > DateTime.toEpochMillis(now));
+      if (isHandoff ? staleHandoff : staleResetResume) {
         yield* emit(
           events,
           command,
@@ -7933,7 +7944,8 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           occurredAt: now,
           payload: {
             ...projection.thread,
-            ...(recovery?.autoResume &&
+            ...(!isHandoff &&
+            recovery?.autoResume &&
             recovery.requestId === command.usageLimitRecoveryRequestId &&
             recovery.runId === command.usageLimitContinuationOfRunId &&
             projection.thread.snoozedUntil != null &&

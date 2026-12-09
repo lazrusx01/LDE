@@ -2,12 +2,17 @@ import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { limitRecoveryOwnsSnooze } from "@t3tools/client-runtime/state/thread-execution";
-import type { EnvironmentId } from "@t3tools/contracts";
+import {
+  PROVIDER_DISPLAY_NAMES,
+  type EnvironmentId,
+  type ModelSelection,
+} from "@t3tools/contracts";
 import {
   CHATGPT_USAGE_LIMIT_CODE,
   CHATGPT_USAGE_URL,
   CHATGPT_WORKSPACE_ADMIN_REQUEST,
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
+  type UsageLimitAlternative,
 } from "@t3tools/shared/usageLimits";
 import { msg } from "gt-i18n";
 import { useState } from "react";
@@ -37,11 +42,16 @@ const formatResetDate = (iso: string) =>
 export function UsageLimitRecoveryCard(props: {
   readonly thread: EnvironmentThreadShell;
   readonly environmentId: EnvironmentId;
+  readonly alternatives?: ReadonlyArray<UsageLimitAlternative>;
+  readonly handoffDisabled?: boolean;
+  readonly onHandoff?: (selection: ModelSelection) => Promise<void>;
 }) {
   const theme = useTheme();
   const m = useMessages();
-  const { thread, environmentId } = props;
+  const { thread, environmentId, alternatives = [], handoffDisabled = false, onHandoff } = props;
   const [pending, setPending] = useState(false);
+  const [handoffPending, setHandoffPending] = useState(false);
+  const [showAllAlternatives, setShowAllAlternatives] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [actionPending, setActionPending] = useState(false);
@@ -165,6 +175,26 @@ export function UsageLimitRecoveryCard(props: {
             ),
           );
 
+  const primaryAlternative = alternatives[0];
+  const hasHandoff = primaryAlternative !== undefined && onHandoff !== undefined;
+  async function handleHandoff(selection: ModelSelection) {
+    if (!onHandoff || handoffDisabled || handoffPending) return;
+    setHandoffPending(true);
+    setError(null);
+    try {
+      await onHandoff(selection);
+    } catch (cause) {
+      setError(
+        cause instanceof Error ? cause.message : mNow(msg("Could not switch account. Try again.")),
+      );
+    }
+    setHandoffPending(false);
+  }
+  const alternativeLabel = (alternative: UsageLimitAlternative) =>
+    alternative.provider.displayName ??
+    PROVIDER_DISPLAY_NAMES[alternative.provider.driver] ??
+    String(alternative.provider.driver);
+
   return (
     <View
       layout={{ flexDirection: "row", gap: 8, padding: 12, borderWidth: 1 }}
@@ -188,7 +218,7 @@ export function UsageLimitRecoveryCard(props: {
         <Text fontSize={14} color={chatGptLimit ? theme.muted : theme.warningForeground}>
           {message}
         </Text>
-        {chatGptLimit || canSchedule ? (
+        {chatGptLimit || canSchedule || hasHandoff ? (
           // The margins cancel the 44 pt touch height so the links sit 8 pt under the text.
           <View
             layout={{
@@ -199,8 +229,32 @@ export function UsageLimitRecoveryCard(props: {
               marginBottom: -12,
             }}
           >
+            {hasHandoff ? (
+              <>
+                <RecoveryAction
+                  label={
+                    handoffPending
+                      ? m(msg("Switching..."))
+                      : m(msg`Continue on ${{ provider: alternativeLabel(primaryAlternative) }}`)
+                  }
+                  disabled={handoffDisabled || handoffPending || pending}
+                  onPress={() => void handleHandoff(primaryAlternative.selection)}
+                />
+                {alternatives.length > 1 ? (
+                  <RecoveryAction
+                    label={showAllAlternatives ? m(msg("Hide accounts")) : m(msg("Other accounts"))}
+                    disabled={handoffDisabled || handoffPending || pending}
+                    onPress={() => setShowAllAlternatives((current) => !current)}
+                  />
+                ) : null}
+              </>
+            ) : null}
             {chatGptLimit ? (
-              <RecoveryAction label={action.label} disabled={actionPending} onPress={action.run} />
+              <RecoveryAction
+                label={action.label}
+                disabled={actionPending || handoffPending}
+                onPress={action.run}
+              />
             ) : null}
             {canSchedule ? (
               <>
@@ -212,16 +266,45 @@ export function UsageLimitRecoveryCard(props: {
                         ? m(msg("Resume now"))
                         : m(msg("Resume at reset"))
                   }
-                  disabled={pending}
+                  disabled={pending || handoffPending}
                   onPress={() => void toggle("resume")}
                 />
                 <RecoveryAction
                   label={snoozed ? m(msg("Wake now")) : m(msg("Snooze until reset"))}
-                  disabled={pending || (!snoozed && resetPassed)}
+                  disabled={pending || handoffPending || (!snoozed && resetPassed)}
                   onPress={() => void toggle("snooze")}
                 />
               </>
             ) : null}
+          </View>
+        ) : null}
+        {hasHandoff && showAllAlternatives && alternatives.length > 1 ? (
+          <View
+            layout={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              columnGap: 16,
+              marginTop: 4,
+              marginBottom: -12,
+            }}
+          >
+            {alternatives.slice(1).map((alternative) => {
+              const name = alternativeLabel(alternative);
+              const label =
+                alternative.remainingPercent !== null
+                  ? m(
+                      msg`${{ provider: name }} (${{ percent: String(alternative.remainingPercent) }}%)`,
+                    )
+                  : name;
+              return (
+                <RecoveryAction
+                  key={`${alternative.selection.instanceId}:${alternative.selection.model}`}
+                  label={label}
+                  disabled={handoffDisabled || handoffPending || pending}
+                  onPress={() => void handleHandoff(alternative.selection)}
+                />
+              );
+            })}
           </View>
         ) : null}
         {error ? (

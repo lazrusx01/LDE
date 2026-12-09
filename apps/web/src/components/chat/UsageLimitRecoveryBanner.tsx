@@ -2,6 +2,8 @@ import { T, msg, useGT } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m, type MessageResolver } from "~/i18n/messages";
 import {
+  PROVIDER_DISPLAY_NAMES,
+  type ModelSelection,
   type OrchestrationV2LimitRecovery,
   type OrchestrationV2LimitRecoveryUpdate,
   type RunId,
@@ -12,13 +14,15 @@ import { limitRecoveryOwnsSnooze } from "@t3tools/client-runtime/state/thread-ex
 import {
   CHATGPT_USAGE_LIMIT_CODE,
   CHATGPT_WORKSPACE_USAGE_LIMIT_CODE,
+  type UsageLimitAlternative,
 } from "@t3tools/shared/usageLimits";
-import { GaugeIcon } from "lucide-react";
+import { ArrowRightLeftIcon, ChevronDownIcon, GaugeIcon } from "lucide-react";
 import { useState } from "react";
 import { useDeadlinePassed } from "../../hooks/useDeadline";
 import { OpenAI } from "../Icons";
 import { ChatGptUsageButton } from "../settings/ChatGptUsageButton";
 import { Button, InlineButton } from "../ui/button";
+import { Menu, MenuItem, MenuPopup, MenuTrigger } from "../ui/menu";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
 import { toastManager } from "../ui/toast";
 import type { ComposerBannerStackItem } from "./ComposerBannerStack";
@@ -36,8 +40,19 @@ type RecoveryProps = {
   timestampFormat: TimestampFormat;
   resetPassed?: boolean;
   displayPassed?: boolean;
+  alternatives?: ReadonlyArray<UsageLimitAlternative>;
+  handoffDisabled?: boolean;
+  onHandoff?: (selection: ModelSelection) => Promise<void>;
   onChange: (recovery: OrchestrationV2LimitRecoveryUpdate) => Promise<void>;
 };
+
+function alternativeAccountLabel(alternative: UsageLimitAlternative): string {
+  return (
+    alternative.provider.displayName ??
+    PROVIDER_DISPLAY_NAMES[alternative.provider.driver] ??
+    String(alternative.provider.driver)
+  );
+}
 
 function parseEpochMs(isoDate: string | null): number | null {
   if (isoDate === null) return null;
@@ -95,9 +110,9 @@ function usageLimitRecoveryBannerItem(
   const displayPassed = props.displayPassed ?? (displayAtMs !== null && displayAtMs <= Date.now());
   const workspaceLimit = errorCode === CHATGPT_WORKSPACE_USAGE_LIMIT_CODE;
   const chatGptLimit = workspaceLimit || errorCode === CHATGPT_USAGE_LIMIT_CODE;
-  const recoveryActions = canSchedule ? (
-    <RecoveryActions key={`${runId}:${resetAt}`} {...props} />
-  ) : null;
+  const hasHandoff = (props.alternatives?.length ?? 0) > 0 && props.onHandoff !== undefined;
+  const recoveryActions =
+    canSchedule || hasHandoff ? <RecoveryActions key={`${runId}:${resetAt}`} {...props} /> : null;
   const resumesUpcoming = resumes && !displayPassed;
   const shownAt = resumesUpcoming ? displayAt : resetAt;
   const formattedTime = shownAt
@@ -149,10 +164,25 @@ function usageLimitRecoveryBannerItem(
   };
 }
 
-function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: RecoveryProps) {
+function RecoveryActions({
+  runId,
+  resetAt,
+  recovery,
+  snoozedUntil,
+  settled,
+  requestPending,
+  stoppedAt,
+  alternatives = [],
+  handoffDisabled = false,
+  onHandoff,
+  onChange,
+}: RecoveryProps) {
   const gt = useGT();
   const [pending, setPending] = useState(false);
+  const [handoffPending, setHandoffPending] = useState(false);
 
+  const canSchedule =
+    !settled && !requestPending && resetAt !== null && Date.parse(resetAt) > Date.parse(stoppedAt);
   const scheduled =
     recovery?.runId === runId && recovery.resetAt === resetAt && recovery.autoResume;
   // The server leaves snoozedUntil in place after the timer wakes the thread,
@@ -160,6 +190,21 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
   const resetPassed = useDeadlinePassed(resetAt === null ? null : Date.parse(resetAt));
   const snoozed =
     limitRecoveryOwnsSnooze({ runId, resetAt, recovery, snoozedUntil }) && !resetPassed;
+  const primaryAlternative = alternatives[0];
+  async function handleHandoff(selection: ModelSelection) {
+    if (!onHandoff || handoffDisabled || handoffPending) return;
+    setHandoffPending(true);
+    try {
+      await onHandoff(selection);
+    } catch (cause) {
+      toastManager.add({
+        type: "error",
+        title: m(msg("Could not switch account")),
+        description: thrownErrorMessage(cause, m) ?? m(msg("An error occurred.")),
+      });
+    }
+    setHandoffPending(false);
+  }
   async function toggle(action: "resume" | "snooze") {
     if (resetAt === null) return;
     if (action === "snooze" && !snoozed && Date.parse(resetAt) <= Date.now()) {
@@ -194,22 +239,79 @@ function RecoveryActions({ runId, resetAt, recovery, snoozedUntil, onChange }: R
   // Inline errors would widen the actions column and crush the title.
   return (
     <span className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1">
-      <InlineButton touchTarget="padded" disabled={pending} onClick={() => void toggle("resume")}>
-        {pending
-          ? gt`Saving...`
-          : scheduled
-            ? gt`Cancel auto-resume`
-            : resetPassed
-              ? gt`Resume now`
-              : gt`Resume at reset`}
-      </InlineButton>
-      <InlineButton
-        touchTarget="padded"
-        disabled={pending || (!snoozed && resetPassed)}
-        onClick={() => void toggle("snooze")}
-      >
-        {pending ? gt`Saving...` : snoozed ? gt`Wake now` : gt`Snooze until reset`}
-      </InlineButton>
+      {primaryAlternative && onHandoff ? (
+        <span className="inline-flex items-center gap-1">
+          <InlineButton
+            touchTarget="padded"
+            disabled={handoffDisabled || handoffPending || pending}
+            onClick={() => void handleHandoff(primaryAlternative.selection)}
+          >
+            <ArrowRightLeftIcon aria-hidden="true" className="size-3" />
+            {handoffPending
+              ? gt`Switching...`
+              : gt`Continue on ${{ provider: alternativeAccountLabel(primaryAlternative) }}`}
+          </InlineButton>
+          {alternatives.length > 1 ? (
+            <Menu>
+              <MenuTrigger
+                aria-label={gt`Choose another account or provider`}
+                render={
+                  <InlineButton
+                    touchTarget="padded"
+                    disabled={handoffDisabled || handoffPending || pending}
+                  />
+                }
+              >
+                <ChevronDownIcon aria-hidden="true" className="size-3" />
+              </MenuTrigger>
+              <MenuPopup align="end" side="top">
+                {alternatives.map((alternative) => {
+                  const accountLabel = alternativeAccountLabel(alternative);
+                  const detail =
+                    alternative.remainingPercent !== null
+                      ? gt`${{ model: alternative.modelName }} · ${{ percent: String(alternative.remainingPercent) }}% left`
+                      : alternative.modelName;
+                  return (
+                    <MenuItem
+                      key={`${alternative.selection.instanceId}:${alternative.selection.model}`}
+                      onClick={() => void handleHandoff(alternative.selection)}
+                    >
+                      <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                        <span className="truncate font-medium">{accountLabel}</span>
+                        <span className="shrink-0 text-xs text-muted-foreground">{detail}</span>
+                      </span>
+                    </MenuItem>
+                  );
+                })}
+              </MenuPopup>
+            </Menu>
+          ) : null}
+        </span>
+      ) : null}
+      {canSchedule ? (
+        <>
+          <InlineButton
+            touchTarget="padded"
+            disabled={pending || handoffPending}
+            onClick={() => void toggle("resume")}
+          >
+            {pending
+              ? gt`Saving...`
+              : scheduled
+                ? gt`Cancel auto-resume`
+                : resetPassed
+                  ? gt`Resume now`
+                  : gt`Resume at reset`}
+          </InlineButton>
+          <InlineButton
+            touchTarget="padded"
+            disabled={pending || handoffPending || (!snoozed && resetPassed)}
+            onClick={() => void toggle("snooze")}
+          >
+            {pending ? gt`Saving...` : snoozed ? gt`Wake now` : gt`Snooze until reset`}
+          </InlineButton>
+        </>
+      ) : null}
     </span>
   );
 }

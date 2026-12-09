@@ -60,12 +60,14 @@ import {
 import type {
   EnvironmentId,
   MessageId,
+  ModelSelection,
   RuntimeRequestId,
   ScopedThreadRef,
   ServerConfig as T3ServerConfig,
   UsageLimitsReport,
   RunId,
 } from "@t3tools/contracts";
+import { resolveUsageLimitAlternatives } from "@t3tools/shared/usageLimits";
 import {
   appendCodexArtifactTemplateUsePrompt,
   type CodexArtifactTemplate,
@@ -76,7 +78,7 @@ import {
   type ApprovalResponder,
   type ThreadUserInputQuestion,
 } from "@t3tools/client-runtime/state/thread-requests";
-import { useDeadlinePassed } from "../../lib/clock";
+import { useDeadlinePassed, useNowMinuteMs } from "../../lib/clock";
 import {
   BACKGROUND_WORK_STOP_RETRY_AFTER_MS,
   type BackgroundWorkStopRequest,
@@ -330,6 +332,7 @@ export interface ThreadDetailScreenProps {
   readonly onStopThread: () => void;
   /** Present while the thread's queue is held. */
   readonly onResumeQueue: (() => Promise<void>) | null;
+  readonly onHandoffLimitedThread?: ((selection: ModelSelection) => Promise<void>) | null;
   readonly missingWorkspace?: ReturnType<typeof useMissingWorkspace>;
   readonly offersSideChat: boolean;
   readonly onSendMessage: (
@@ -1345,6 +1348,7 @@ function ThreadDetailBody(
       setUserInputToggle({ requestId: activeUserInputRequestId, collapsed: true });
     }
   };
+  const nowMinuteMs = useNowMinuteMs();
   const showContent = props.showContent ?? true;
   // Showing the thread counts as viewing it, before its live shell arrives too.
   useAtomMount(
@@ -1911,6 +1915,26 @@ function ThreadDetailBody(
                       key={props.selectedThread.latestRun?.runId}
                       thread={props.selectedThread}
                       environmentId={props.environmentId}
+                      alternatives={
+                        props.canSwitchThreadProvider &&
+                        props.selectedThread.runtime?.status === "failed" &&
+                        props.selectedThread.runtime.lastErrorClass === "usage_limit" &&
+                        props.serverConfig
+                          ? resolveUsageLimitAlternatives({
+                              currentSelection: props.selectedThread.modelSelection,
+                              providers: props.serverConfig.providers,
+                              now: nowMinuteMs,
+                              fallbackSelection:
+                                props.serverConfig.settings.fallbackModelSelection ?? null,
+                              settings: props.serverConfig.settings,
+                              projectId: props.selectedThread.projectId,
+                            })
+                          : []
+                      }
+                      handoffDisabled={
+                        !props.canOperateThread || props.onHandoffLimitedThread == null
+                      }
+                      onHandoff={props.onHandoffLimitedThread ?? undefined}
                     />
                     <ChildThreadApprovals
                       threadRef={props.selectedThreadDetailRef}

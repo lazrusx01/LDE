@@ -1,5 +1,13 @@
 import { assert, describe, it } from "@effect/vitest";
-import { RunId, ThreadId, type OrchestrationV2DomainEvent } from "@t3tools/contracts";
+import {
+  DEFAULT_SERVER_SETTINGS,
+  ProviderDriverKind,
+  ProviderInstanceId,
+  RunId,
+  ThreadId,
+  type OrchestrationV2DomainEvent,
+  type OrchestrationV2ServerCommand,
+} from "@t3tools/contracts";
 import * as Clock from "effect/Clock";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -8,6 +16,7 @@ import * as Queue from "effect/Queue";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import * as Orchestrator from "./Orchestrator.ts";
@@ -48,6 +57,9 @@ it.effect("idle sweeps skip SQL until the next wake time or a relevant event", (
               snoozeLimitedThreads: false,
             } as never),
             streamChanges: Stream.never,
+          }),
+          Layer.mock(ProviderRegistry.ProviderRegistry)({
+            getProviders: Effect.succeed([]),
           }),
         ),
       ),
@@ -104,4 +116,128 @@ describe("limitRecoveryCommand arming", () => {
     const arm = limitRecoveryCommand(thread, true, nowMs);
     assert.equal(arm?.type, "thread.metadata.update");
   });
+
+  it.effect("auto-hands off immediately to the best non-exhausted alternative when enabled", () =>
+    Effect.gen(function* () {
+      yield* TestClock.setTime(nowMs);
+      const dispatches = yield* Queue.unbounded<OrchestrationV2ServerCommand>();
+      const primary = ProviderInstanceId.make("claude-primary");
+      const backup = ProviderInstanceId.make("claude-backup");
+      const candidate: ProjectionStore.ProjectionLimitRecoveryCandidate = {
+        ...failedThread(60_000, -HOUR_MS),
+        usageLimitResetAt: null,
+        modelSelection: { instanceId: primary, model: "claude-opus-4-6" },
+        recentUsageLimitInstanceIds: [primary],
+      };
+      const layer = UsageLimitRecoveryWorker.layer.pipe(
+        Layer.provide(
+          Layer.mergeAll(
+            Scheduler.layer,
+            Layer.mock(ProjectionStore.ProjectionStoreV2)({
+              getLimitRecoveryCandidates: () => Effect.succeed([candidate]),
+              getLimitRecoveryWakeAt: () => Effect.succeed(null),
+            }),
+            Layer.mock(ThreadManagement.ThreadManagementService)({
+              dispatch: (command) =>
+                Queue.offer(dispatches, command).pipe(
+                  Effect.as({ sequence: 0, eventIds: [] } as never),
+                ),
+            }),
+            Layer.mock(Orchestrator.OrchestratorV2)({
+              streamDomainEvents: Stream.never,
+            }),
+            Layer.mock(ServerSettings.ServerSettingsService)({
+              getSettings: Effect.succeed({
+                ...DEFAULT_SERVER_SETTINGS,
+                autoHandoffLimitedThreads: true,
+                providerInstances: {
+                  [primary]: { driver: ProviderDriverKind.make("claudeAgent"), enabled: true },
+                  [backup]: { driver: ProviderDriverKind.make("claudeAgent"), enabled: true },
+                },
+              }),
+              streamChanges: Stream.never,
+            }),
+            Layer.mock(ProviderRegistry.ProviderRegistry)({
+              getProviders: Effect.succeed([
+                {
+                  instanceId: primary,
+                  driver: ProviderDriverKind.make("claudeAgent"),
+                  enabled: true,
+                  installed: true,
+                  version: null,
+                  status: "ready",
+                  auth: { status: "authenticated" },
+                  checkedAt: "2026-10-19T11:00:00.000Z",
+                  models: [
+                    {
+                      slug: "claude-opus-4-6",
+                      name: "Opus 4.6",
+                      isCustom: false,
+                      capabilities: null,
+                    },
+                  ],
+                  slashCommands: [],
+                  skills: [],
+                  usageLimits: {
+                    checkedAt: "2026-10-19T11:00:00.000Z",
+                    windows: [
+                      {
+                        id: "five_hour",
+                        kind: "session",
+                        label: "Session",
+                        usedPercent: 100,
+                      },
+                    ],
+                  },
+                },
+                {
+                  instanceId: backup,
+                  driver: ProviderDriverKind.make("claudeAgent"),
+                  enabled: true,
+                  installed: true,
+                  version: null,
+                  status: "ready",
+                  auth: { status: "authenticated" },
+                  checkedAt: "2026-10-19T11:00:00.000Z",
+                  models: [
+                    {
+                      slug: "claude-opus-4-6",
+                      name: "Opus 4.6",
+                      isCustom: false,
+                      capabilities: null,
+                    },
+                  ],
+                  slashCommands: [],
+                  skills: [],
+                  usageLimits: {
+                    checkedAt: "2026-10-19T11:00:00.000Z",
+                    windows: [
+                      {
+                        id: "five_hour",
+                        kind: "session",
+                        label: "Session",
+                        usedPercent: 10,
+                      },
+                    ],
+                  },
+                },
+              ]),
+            }),
+          ),
+        ),
+      );
+      yield* Effect.gen(function* () {
+        const command = yield* Queue.take(dispatches);
+        assert.equal(command.type, "message.dispatch");
+        if (command.type === "message.dispatch") {
+          assert.equal(command.usageLimitContinuationOfRunId, candidate.latestRunId);
+          assert.equal(command.usageLimitHandoff, true);
+          assert.deepEqual(command.modelSelection, {
+            instanceId: backup,
+            model: "claude-opus-4-6",
+          });
+        }
+      }).pipe(Effect.provide(layer));
+    }),
+  );
 });

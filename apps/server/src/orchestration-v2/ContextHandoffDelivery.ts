@@ -29,6 +29,14 @@ export const isSlashCommandMessage = (message: {
 export const withInlineContext = (context: string, userText: string): string =>
   context === "" ? userText : `${context}\n\nUser message:\n${userText}`;
 
+export interface ContextHandoffDeliveryResult<PersistError = never> {
+  readonly context: string;
+  readonly injected: boolean;
+  readonly delivered: Effect.Effect<void, PersistError>;
+  readonly unsent: Effect.Effect<void, PersistError>;
+  readonly inlineHandoffs: ReadonlyArray<OrchestrationV2ContextHandoff>;
+}
+
 /** Persist around injection; ambiguous delivery requires a fresh native thread. Call unsent if refused before prompt consumption. */
 export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextHandoffs")(
   function* <InjectError = never, PersistError = never, BudgetError = never>(input: {
@@ -42,7 +50,21 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
       history: ProviderAdapter.ProviderAdapterV2HistoricalContext,
     ) => Effect.Effect<boolean, InjectError>;
     readonly persist: (handoff: OrchestrationV2ContextHandoff) => Effect.Effect<void, PersistError>;
-  }) {
+  }): Effect.fn.Return<
+    ContextHandoffDeliveryResult<PersistError>,
+    | InjectError
+    | PersistError
+    | BudgetError
+    | ContextHandoffBudgetError
+    | ContextHandoffDeliveryUncertainError
+  > {
+    const empty = (injected: boolean): ContextHandoffDeliveryResult<PersistError> => ({
+      context: "",
+      injected,
+      delivered: Effect.void,
+      unsent: Effect.void,
+      inlineHandoffs: [],
+    });
     const nativeThreadId = input.providerThread.nativeThreadRef?.nativeId ?? undefined;
     const pending = input.handoffs.filter(
       (handoff) =>
@@ -50,8 +72,9 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
         handoff.delivery?.nativeThreadId !== nativeThreadId ||
         handoff.delivery.status === "pending",
     );
-    if (pending.length === 0 || (input.deferInline && input.inject === undefined))
-      return { context: "", delivered: Effect.void, unsent: Effect.void, inlineHandoffs: [] };
+    if (pending.length === 0 || (input.deferInline && input.inject === undefined)) {
+      return empty(false);
+    }
     const budget = typeof input.budget === "number" ? input.budget : yield* input.budget;
     let coverage = pending
       .map(
@@ -93,8 +116,7 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
       budget,
     });
     if (historyCost(selected.messages, selected.context) > budget) {
-      if (input.deferInline)
-        return { context: "", delivered: Effect.void, unsent: Effect.void, inlineHandoffs: [] };
+      if (input.deferInline) return empty(false);
       return yield* new ContextHandoffBudgetError();
     }
     const omittedItemIds = new Set(selected.omittedItemIds);
@@ -146,7 +168,7 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
       });
       if (injected) {
         yield* persist("injected");
-        return { context: "", delivered: Effect.void, unsent: Effect.void, inlineHandoffs: [] };
+        return empty(true);
       }
     } else {
       yield* persist("pending");
@@ -154,10 +176,11 @@ export const deliverContextHandoffs = Effect.fn("orchestrationV2.deliverContextH
     if (input.deferInline) {
       // Compaction cannot carry inline transcripts; retain for the next turn if native injection is unsupported.
       yield* Effect.forEach(pending, input.persist, { discard: true });
-      return { context: "", delivered: Effect.void, unsent: Effect.void, inlineHandoffs: [] };
+      return empty(false);
     }
     return {
       context: renderHistory(selected.messages, selected.context),
+      injected: false,
       delivered: persist("inline"),
       unsent: Effect.forEach(pending, input.persist, { discard: true }),
       inlineHandoffs: pending,

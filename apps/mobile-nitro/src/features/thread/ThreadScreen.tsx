@@ -17,14 +17,18 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import {
+  canResumeThread,
   deriveProviderSubagentStatus,
   deriveRunlessWorkStartedAt,
   deriveThreadActivityRun,
   deriveThreadRuntime,
   deriveThreadStructureRuntime,
+  deriveUsageLimitHandoffRunId,
   formatModelSelectionEffort,
   threadRuntimeHasInterruptibleRun,
 } from "@t3tools/client-runtime/state/thread-execution";
+import { threadSupportsProviderHandoff } from "@t3tools/client-runtime/state/thread-workflows";
+import { resolveUsageLimitAlternatives } from "@t3tools/shared/usageLimits";
 import { threadErrorText } from "@t3tools/client-runtime/state/threads";
 import { workspacePreparationRetryRunIds } from "@t3tools/client-runtime/state/turn-item-presentation";
 import {
@@ -46,9 +50,10 @@ import {
   type ThreadGuestMessage,
 } from "@t3tools/contracts";
 import { formatModelSlugName } from "@t3tools/shared/model";
+import { minuteTick } from "@t3tools/client-runtime/clock";
 import * as DateTime from "effect/DateTime";
 import { msg, part, plural } from "gt-i18n";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Platform } from "nitro-ui-core";
 import { type StackNavigationProp, useNavigation, useRoute } from "nitro-ui-navigation";
 import {
@@ -334,6 +339,7 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
   const thread = useAtomValue(environmentThreadDetails.quietThreadAtom(threadRef));
   const shell = useAtomValue(environmentThreadShells.threadShellAtom(threadRef));
   const providers = useAtomValue(serverEnvironment.providersValueAtom(environmentId)) ?? [];
+  const serverSettings = useAtomValue(serverEnvironment.settingsValueAtom(environmentId));
   const windowsHost =
     useAtomValue(serverEnvironment.configValueAtom(environmentId))?.environment.platform.os ===
     "windows";
@@ -409,6 +415,11 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
     void stopThread(threadRef, runId);
   };
   const missingWorkspace = useMissingWorkspace(shell);
+  const nowMinute = useSyncExternalStore(
+    minuteTick.subscribe,
+    minuteTick.getSnapshot,
+    minuteTick.getSnapshot,
+  );
   const resume = async () => {
     if (missingWorkspace !== null) return;
     await resumeThreadRun(
@@ -419,6 +430,30 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
 
   const toolCallVisibility = useAtomValue(preferencesAtom, (p) => p.toolCallVisibility);
   const projectId = shell?.projectId ?? thread?.projection.thread.projectId ?? null;
+  const usageLimitHandoffRunId =
+    thread === null
+      ? null
+      : deriveUsageLimitHandoffRunId(thread.projection, shell?.runtime ?? null);
+  const canSwitchProvider = threadSupportsProviderHandoff(thread?.projection ?? null);
+  const usageLimitAlternatives =
+    shell?.runtime?.status === "failed" &&
+    shell.runtime.lastErrorClass === "usage_limit" &&
+    canSwitchProvider
+      ? resolveUsageLimitAlternatives({
+          currentSelection: shell.modelSelection,
+          providers,
+          now: Date.parse(`${nowMinute}:00Z`),
+          fallbackSelection: serverSettings?.fallbackModelSelection ?? null,
+          ...(serverSettings ? { settings: serverSettings } : {}),
+          projectId,
+        })
+      : [];
+  const canHandoffLimitedThread =
+    canOperate &&
+    missingWorkspace === null &&
+    thread !== null &&
+    usageLimitHandoffRunId !== null &&
+    canResumeThread(thread.projection, usageLimitHandoffRunId, false);
   const project = useAtomValue(projectAtomOrNone(environmentId, projectId));
   const projectGroupingMode = useAtomValue(preferencesAtom, (p) => p.projectGroupingMode);
   // A stable selector runs once per change to the project list, not once per render.
@@ -1514,6 +1549,26 @@ export function ThreadScreen(props?: { readonly inspectorPreview?: ThreadInspect
                       key={shell.latestRun?.runId}
                       thread={shell}
                       environmentId={environmentId}
+                      alternatives={usageLimitAlternatives}
+                      handoffDisabled={!canHandoffLimitedThread}
+                      onHandoff={async (selection) => {
+                        if (!canHandoffLimitedThread || usageLimitHandoffRunId === null) return;
+                        const result = await resumeThreadRun(
+                          threadRef,
+                          selection,
+                          usageLimitHandoffRunId,
+                        );
+                        if (
+                          result &&
+                          result._tag === "Failure" &&
+                          !isAtomCommandInterrupted(result)
+                        ) {
+                          throw new Error(
+                            errorDisplayMessage(squashAtomCommandFailure(result), mNow) ??
+                              mNow(msg("Could not switch account.")),
+                          );
+                        }
+                      }}
                     />
                   ) : null}
                   <ChildThreadApprovals threadRef={threadRef} />

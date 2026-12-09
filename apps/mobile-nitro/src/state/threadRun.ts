@@ -85,7 +85,11 @@ export function stopThread(ref: ThreadRef, runId: RunId) {
 }
 
 /** apps/mobile's Resume: continues a stopped or usage-limited run, else releases the held queue. */
-export function resumeThreadRun(ref: ThreadRef, modelSelection: ModelSelection | null) {
+export function resumeThreadRun(
+  ref: ThreadRef,
+  modelSelection: ModelSelection | null,
+  resumableRunIdOverride?: RunId | null,
+) {
   const thread = appAtomRegistry.get(environmentThreadDetails.threadAtom(ref));
   if (thread === null) return Promise.resolve(null);
   const { projection } = thread;
@@ -102,7 +106,7 @@ export function resumeThreadRun(ref: ThreadRef, modelSelection: ModelSelection |
       runtimeMode: projection.thread.runtimeMode,
       interactionMode: projection.thread.interactionMode,
     },
-    resumableRunId: deriveResumableRunId(projection, runtime),
+    resumableRunId: resumableRunIdOverride ?? deriveResumableRunId(projection, runtime),
     queueHeld: workflow?.isHeld === true,
     runtimeMode: projection.thread.runtimeMode,
     interactionMode: projection.thread.interactionMode,

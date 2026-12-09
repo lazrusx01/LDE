@@ -34,6 +34,7 @@ import {
   EnvironmentId,
   isProviderNativeSubagentThread,
   MessageId,
+  type ModelSelection,
   type RunId,
   ThreadId,
   type ProjectScript,
@@ -1044,15 +1045,18 @@ function ThreadRouteContent(
     });
   });
 
-  const handleResumeQueue = async () => {
+  const handleResumeQueue = async (overrides?: {
+    readonly modelSelection?: ModelSelection;
+    readonly resumableRunId?: RunId | null;
+  }) => {
     if (!selectedThread || missingWorkspace) return;
     const result = await resumeThread({
       thread: selectedThread,
-      resumableRunId: composer.resumableRunId,
+      resumableRunId: overrides?.resumableRunId ?? composer.resumableRunId,
       queueHeld: composer.queueHeld,
       runtimeMode: composer.runtimeMode ?? selectedThread.runtimeMode,
       interactionMode: composer.interactionMode ?? selectedThread.interactionMode,
-      modelSelection: composer.modelSelection,
+      modelSelection: overrides?.modelSelection ?? composer.modelSelection,
       messageId: MessageId.make(uuidv4()),
       createdAt: new Date().toISOString(),
       setRuntimeMode: setThreadRuntimeMode,
@@ -1528,7 +1532,20 @@ function ThreadRouteContent(
         serverConfig={serverConfig}
         onStopThread={handleRequestStopThread}
         missingWorkspace={missingWorkspace}
-        onResumeQueue={composer.canResume && missingWorkspace === null ? handleResumeQueue : null}
+        onResumeQueue={
+          composer.canResume && missingWorkspace === null ? () => handleResumeQueue() : null
+        }
+        onHandoffLimitedThread={
+          composer.canHandoffLimitedThread &&
+          composer.usageLimitHandoffRunId !== null &&
+          missingWorkspace === null
+            ? (selection) =>
+                handleResumeQueue({
+                  modelSelection: selection,
+                  resumableRunId: composer.usageLimitHandoffRunId,
+                })
+            : null
+        }
         onSendMessage={composer.onSendMessage}
         offersSideChat={composer.sideChatUnavailableReason === null}
         onSendCommand={composer.onSendCommand}

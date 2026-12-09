@@ -18,9 +18,11 @@ import {
   collectLimitPools,
   elapsedShare,
   exhaustedUsageWindow,
+  minRemainingUsagePercent,
   paceOf,
   paceRemainingPercent,
   resolveNewThreadModelSelection,
+  resolveUsageLimitAlternatives,
   unshownFailedHubAccounts,
 } from "./usageLimits.ts";
 
@@ -178,6 +180,111 @@ describe("new thread model fallback", () => {
       ).toEqual(usesFallback ? fallback : defaultSelection);
     },
   );
+});
+
+describe("resolveUsageLimitAlternatives", () => {
+  const claudeDriver = ProviderDriverKind.make("claudeAgent");
+  const codexDriver = ProviderDriverKind.make("codex");
+  const claudePersonal = provider({
+    instanceId: ProviderInstanceId.make("claude-personal"),
+    driver: claudeDriver,
+    displayName: "Claude Personal",
+    models: [{ slug: "claude-opus-4-6", name: "Opus 4.6", isCustom: false, capabilities: null }],
+    usageLimits: {
+      checkedAt: "2026-09-03T11:00:00.000Z",
+      windows: [{ ...window, usedPercent: 100 }],
+    },
+  });
+  const claudeWorkLow = provider({
+    instanceId: ProviderInstanceId.make("claude-work-low"),
+    driver: claudeDriver,
+    displayName: "Claude Work Low",
+    models: [{ slug: "claude-opus-4-6", name: "Opus 4.6", isCustom: false, capabilities: null }],
+    usageLimits: {
+      checkedAt: "2026-09-03T11:00:00.000Z",
+      windows: [{ ...window, usedPercent: 80 }],
+    },
+  });
+  const claudeWorkHigh = provider({
+    instanceId: ProviderInstanceId.make("claude-work-high"),
+    driver: claudeDriver,
+    displayName: "Claude Work High",
+    models: [{ slug: "claude-opus-4-6", name: "Opus 4.6", isCustom: false, capabilities: null }],
+    usageLimits: {
+      checkedAt: "2026-09-03T11:00:00.000Z",
+      windows: [{ ...window, usedPercent: 15 }],
+    },
+  });
+  const codexReady = provider({
+    instanceId: ProviderInstanceId.make("codex"),
+    driver: codexDriver,
+    displayName: "Codex",
+    models: [{ slug: "gpt-6-astra", name: "GPT-6 Astra", isCustom: false, capabilities: null }],
+    usageLimits: {
+      checkedAt: "2026-09-03T11:00:00.000Z",
+      windows: [{ ...window, id: "primary", usedPercent: 25 }],
+    },
+  });
+  const codexExhausted = provider({
+    instanceId: ProviderInstanceId.make("codex-limited"),
+    driver: codexDriver,
+    displayName: "Codex Limited",
+    models: [{ slug: "gpt-6-astra", name: "GPT-6 Astra", isCustom: false, capabilities: null }],
+    usageLimits: {
+      checkedAt: "2026-09-03T11:00:00.000Z",
+      windows: [{ ...window, id: "primary", usedPercent: 100 }],
+    },
+  });
+
+  it("ranks configured fallback first, then same-driver accounts by remaining quota, then other providers", () => {
+    const alternatives = resolveUsageLimitAlternatives({
+      currentSelection: { instanceId: claudePersonal.instanceId, model: "claude-opus-4-6" },
+      providers: [claudePersonal, claudeWorkLow, claudeWorkHigh, codexReady, codexExhausted],
+      now,
+      fallbackSelection: { instanceId: codexReady.instanceId, model: "gpt-6-astra" },
+    });
+    expect(
+      alternatives.map((entry) => ({
+        instanceId: entry.selection.instanceId,
+        model: entry.selection.model,
+        remainingPercent: entry.remainingPercent,
+        reason: entry.reason,
+      })),
+    ).toEqual([
+      {
+        instanceId: codexReady.instanceId,
+        model: "gpt-6-astra",
+        remainingPercent: 75,
+        reason: "fallback",
+      },
+      {
+        instanceId: claudeWorkHigh.instanceId,
+        model: "claude-opus-4-6",
+        remainingPercent: 85,
+        reason: "same-provider-account",
+      },
+      {
+        instanceId: claudeWorkLow.instanceId,
+        model: "claude-opus-4-6",
+        remainingPercent: 20,
+        reason: "same-provider-account",
+      },
+    ]);
+  });
+
+  it("excludes prior failed instances and unavailable providers", () => {
+    const alternatives = resolveUsageLimitAlternatives({
+      currentSelection: { instanceId: claudePersonal.instanceId, model: "claude-opus-4-6" },
+      providers: [claudePersonal, claudeWorkLow, claudeWorkHigh, codexReady],
+      now,
+      excludeInstanceIds: new Set([claudeWorkHigh.instanceId]),
+    });
+    expect(alternatives.map((entry) => entry.selection.instanceId)).toEqual([
+      claudeWorkLow.instanceId,
+      codexReady.instanceId,
+    ]);
+    expect(minRemainingUsagePercent(claudeWorkLow, now, "claude-opus-4-6")).toBe(20);
+  });
 });
 
 describe("pace", () => {

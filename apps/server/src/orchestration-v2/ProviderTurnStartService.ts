@@ -2674,12 +2674,20 @@ export const layer: Layer.Layer<
                 );
           // Like pending history, pending images need a prompt; native resume carries none.
           const prompted = context !== "" || missedAttachments.length > 0;
+          // Injected history on a fresh native thread also needs a continuation prompt so the new account actively continues.
+          const needsInjectedResumePrompt =
+            delivery.injected &&
+            !turnInput.nativeThreadHasTurns &&
+            turnInput.resume &&
+            userText === "";
           // A resume that must be prompted still needs a request, or the agent has nothing to do.
           const requestText =
-            turnInput.resume && prompted && userText === "" ? RESUME_PROMPT : userText;
+            (turnInput.resume && prompted && userText === "") || needsInjectedResumePrompt
+              ? RESUME_PROMPT
+              : userText;
           const text = slashCommand ? userText : withInlineContext(context, requestText);
           const operation =
-            turnInput.resume && !prompted
+            turnInput.resume && !prompted && !needsInjectedResumePrompt
               ? (session.resumeTurn?.({ ...resumeInput, messageId: resumeMessage.messageId }) ??
                 Effect.fail(
                   new ProviderAdapter.ProviderResumeUnsupportedError({
@@ -2688,7 +2696,7 @@ export const layer: Layer.Layer<
                   }),
                 ))
               : start({
-                  ...(prompted ? contextInput : startInput),
+                  ...(prompted || needsInjectedResumePrompt ? contextInput : startInput),
                   message: {
                     ...turnInput.message,
                     text,

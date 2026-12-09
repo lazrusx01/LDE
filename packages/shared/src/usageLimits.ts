@@ -1,4 +1,5 @@
 import {
+  DEFAULT_MODEL_BY_PROVIDER,
   type EnvironmentId,
   type ModelSelection,
   type ServerSettings,
@@ -21,18 +22,18 @@ import {
 import * as DateTime from "effect/DateTime";
 
 import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
+import { resolveSelectableModel } from "./model.ts";
 
 const MINUTE = 60_000;
 
-export function exhaustedUsageWindow(
+function activeUsageWindows(
   provider: ServerProvider | undefined,
   now: number,
   model?: string,
-) {
+): readonly ServerProviderUsageWindow[] {
   const windows = provider?.usageLimits?.windows ?? [];
-  const exhausted = windows.filter(
+  return windows.filter(
     (window) =>
-      (window.usedPercent ?? 0) >= 100 &&
       (model === undefined || window.modelIds === undefined || window.modelIds.includes(model)) &&
       (model === undefined ||
         window.providerIds === undefined ||
@@ -41,19 +42,26 @@ export function exhaustedUsageWindow(
         !Number.isFinite(Date.parse(window.resetsAt)) ||
         Date.parse(window.resetsAt) > now),
   );
-  if (model === undefined) return exhausted[0];
+}
+
+function applicableUsageWindows(
+  provider: ServerProvider | undefined,
+  now: number,
+  model?: string,
+): readonly ServerProviderUsageWindow[] {
+  const active = activeUsageWindows(provider, now, model);
+  if (model === undefined) return active;
   switch (provider?.driver) {
-    case "cursor": {
-      const api = exhausted.find((window) => window.id === "apiPercentUsed");
-      const auto = exhausted.find((window) => window.id === "autoPercentUsed");
-      return /^(auto|default|grok|composer)/.test(model) ? auto && api : api;
-    }
+    case "cursor":
+      return /^(auto|default|grok|composer)/.test(model)
+        ? active.filter(
+            (window) => window.id === "autoPercentUsed" || window.id === "apiPercentUsed",
+          )
+        : active.filter((window) => window.id === "apiPercentUsed");
     case "antigravity": {
-      // `agy usage` meters Gemini and Claude/GPT ("3p-") models in separate buckets.
-      // A saved default is an alias of the model the instance advertises as its default.
       const slug = provider.models.find((entry) => entry.aliases?.includes(model))?.slug ?? model;
       const family = slug.match(/^(gemini|claude|gpt)-/)?.[1];
-      return exhausted.find((window) => {
+      return active.filter((window) => {
         const pool = window.id.match(/^(gemini|3p)-/)?.[1];
         return (
           pool === undefined ||
@@ -63,19 +71,195 @@ export function exhaustedUsageWindow(
       });
     }
     case "codex": {
-      // Seat-based plans spend credits only past their plan windows, so the credit cap blocks only plans without them.
-      const hasPlanWindows = windows.some(
+      const allWindows = provider.usageLimits?.windows ?? [];
+      const hasPlanWindows = allWindows.some(
         (window) => window.id === "primary" || window.id === "secondary",
       );
-      return exhausted.find((window) => window.id !== "individual" || !hasPlanWindows);
+      return active.filter((window) => window.id !== "individual" || !hasPlanWindows);
     }
     case "opencode":
-      return exhausted.find(
+      return active.filter(
         (window) => !window.id.startsWith("go_") || model.startsWith("opencode-go/"),
       );
     default:
-      return exhausted[0];
+      return active;
   }
+}
+
+export function exhaustedUsageWindow(
+  provider: ServerProvider | undefined,
+  now: number,
+  model?: string,
+) {
+  const applicable = applicableUsageWindows(provider, now, model);
+  const exhausted = applicable.filter((window) => (window.usedPercent ?? 0) >= 100);
+  if (
+    model !== undefined &&
+    provider?.driver === "cursor" &&
+    /^(auto|default|grok|composer)/.test(model)
+  ) {
+    const api = exhausted.find((window) => window.id === "apiPercentUsed");
+    const auto = exhausted.find((window) => window.id === "autoPercentUsed");
+    return auto && api ? api : undefined;
+  }
+  return exhausted[0];
+}
+
+/** Lowest remaining percentage (`0..100`) among active usage windows governing `(provider, model)`. */
+export function minRemainingUsagePercent(
+  provider: ServerProvider | undefined,
+  now: number,
+  model?: string,
+): number | null {
+  const applicable = applicableUsageWindows(provider, now, model).filter(
+    (window) => typeof window.usedPercent === "number" && Number.isFinite(window.usedPercent),
+  );
+  if (applicable.length === 0) return null;
+  if (
+    model !== undefined &&
+    provider?.driver === "cursor" &&
+    /^(auto|default|grok|composer)/.test(model)
+  ) {
+    const auto = applicable.find((window) => window.id === "autoPercentUsed");
+    const api = applicable.find((window) => window.id === "apiPercentUsed");
+    if (auto && api) {
+      return Math.max(remainingPercent(auto), remainingPercent(api));
+    }
+  }
+  return Math.min(...applicable.map((window) => remainingPercent(window)));
+}
+
+export interface UsageLimitAlternative {
+  readonly selection: ModelSelection;
+  readonly provider: ServerProvider;
+  readonly modelName: string;
+  readonly remainingPercent: number | null;
+  readonly reason: "fallback" | "same-provider-account" | "other-provider";
+}
+
+function pickAlternativeModelForProvider(
+  provider: ServerProvider,
+  preferredModel: string | undefined,
+  now: number,
+): { readonly slug: string; readonly name: string } | null {
+  const candidates: string[] = [];
+  const pushResolved = (raw: string | undefined) => {
+    if (!raw) return;
+    const resolved =
+      resolveSelectableModel(provider.driver, raw, provider.models) ??
+      (provider.models.length === 0 ? raw.trim() : null);
+    if (resolved && !candidates.includes(resolved)) candidates.push(resolved);
+  };
+  pushResolved(preferredModel);
+  pushResolved(DEFAULT_MODEL_BY_PROVIDER[provider.driver]);
+  for (const entry of provider.models) {
+    if (!candidates.includes(entry.slug)) candidates.push(entry.slug);
+  }
+  for (const slug of candidates) {
+    if (!exhaustedUsageWindow(provider, now, slug)) {
+      const entry = provider.models.find((model) => model.slug === slug);
+      return { slug, name: entry?.name ?? slug };
+    }
+  }
+  return null;
+}
+
+/**
+ * Ranked non-exhausted alternate accounts/providers for continuing a rate-limited thread.
+ * Order: configured fallback -> same-driver alternate accounts -> other providers,
+ * ordered within each tier by highest remaining quota percentage.
+ */
+export function resolveUsageLimitAlternatives(input: {
+  readonly currentSelection: ModelSelection | null | undefined;
+  readonly providers: readonly ServerProvider[];
+  readonly now: number;
+  readonly fallbackSelection?: ModelSelection | null;
+  readonly settings?: ServerSettings;
+  readonly projectId?: ProjectId | null;
+  readonly excludeInstanceIds?: ReadonlySet<ProviderInstanceId>;
+}): readonly UsageLimitAlternative[] {
+  const currentInstanceId = input.currentSelection?.instanceId;
+  const currentDriver = currentInstanceId
+    ? input.providers.find((provider) => provider.instanceId === currentInstanceId)?.driver
+    : undefined;
+  const isUsableProvider = (provider: ServerProvider): boolean =>
+    provider.instanceId !== currentInstanceId &&
+    !input.excludeInstanceIds?.has(provider.instanceId) &&
+    provider.enabled &&
+    provider.installed &&
+    provider.auth.status !== "unauthenticated" &&
+    isProviderAvailable(provider) &&
+    (!input.settings ||
+      resolveProjectProviderInstanceEnabled(
+        input.settings,
+        input.projectId ?? null,
+        provider.instanceId,
+      ));
+
+  const results: UsageLimitAlternative[] = [];
+  const includedInstances = new Set<ProviderInstanceId>();
+
+  if (input.fallbackSelection) {
+    const fallbackProvider = input.providers.find(
+      (provider) => provider.instanceId === input.fallbackSelection?.instanceId,
+    );
+    if (fallbackProvider && isUsableProvider(fallbackProvider)) {
+      const resolvedFallbackModel =
+        resolveSelectableModel(
+          fallbackProvider.driver,
+          input.fallbackSelection.model,
+          fallbackProvider.models,
+        ) ?? input.fallbackSelection.model;
+      if (!exhaustedUsageWindow(fallbackProvider, input.now, resolvedFallbackModel)) {
+        const modelEntry = fallbackProvider.models.find(
+          (entry) => entry.slug === resolvedFallbackModel,
+        );
+        results.push({
+          selection:
+            resolvedFallbackModel === input.fallbackSelection.model
+              ? input.fallbackSelection
+              : { ...input.fallbackSelection, model: resolvedFallbackModel },
+          provider: fallbackProvider,
+          modelName: modelEntry?.name ?? resolvedFallbackModel,
+          remainingPercent: minRemainingUsagePercent(
+            fallbackProvider,
+            input.now,
+            resolvedFallbackModel,
+          ),
+          reason: "fallback",
+        });
+        includedInstances.add(fallbackProvider.instanceId);
+      }
+    }
+  }
+
+  const sameDriver: UsageLimitAlternative[] = [];
+  const otherDrivers: UsageLimitAlternative[] = [];
+  for (const provider of input.providers) {
+    if (includedInstances.has(provider.instanceId) || !isUsableProvider(provider)) continue;
+    const isSameDriver = currentDriver !== undefined && provider.driver === currentDriver;
+    const picked = pickAlternativeModelForProvider(
+      provider,
+      isSameDriver ? input.currentSelection?.model : undefined,
+      input.now,
+    );
+    if (!picked) continue;
+    const option: UsageLimitAlternative = {
+      selection: { instanceId: provider.instanceId, model: picked.slug },
+      provider,
+      modelName: picked.name,
+      remainingPercent: minRemainingUsagePercent(provider, input.now, picked.slug),
+      reason: isSameDriver ? "same-provider-account" : "other-provider",
+    };
+    if (isSameDriver) sameDriver.push(option);
+    else otherDrivers.push(option);
+  }
+
+  const byRemainingDesc = (left: UsageLimitAlternative, right: UsageLimitAlternative) =>
+    (right.remainingPercent ?? 100) - (left.remainingPercent ?? 100);
+  sameDriver.sort(byRemainingDesc);
+  otherDrivers.sort(byRemainingDesc);
+  return [...results, ...sameDriver, ...otherDrivers];
 }
 
 export function resolveNewThreadModelSelection(input: {

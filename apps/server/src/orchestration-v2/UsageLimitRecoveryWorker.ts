@@ -4,10 +4,12 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import type { OrchestrationV2DomainEvent } from "@t3tools/contracts";
+import { resolveUsageLimitAlternatives } from "@t3tools/shared/usageLimits";
 import * as DueHint from "../scheduling/DueHint.ts";
 import * as Scheduler from "../scheduling/Scheduler.ts";
 import { forkParked } from "../serverActivation.ts";
 import * as ServerSettings from "../serverSettings.ts";
+import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ProjectionStore from "./ProjectionStore.ts";
 import * as Orchestrator from "./Orchestrator.ts";
 import * as ThreadManagement from "./ThreadManagementService.ts";
@@ -93,6 +95,8 @@ const makeSweep = Effect.gen(function* () {
   const threads = yield* ThreadManagement.ThreadManagementService;
   const orchestrator = yield* Orchestrator.OrchestratorV2;
   const settings = yield* ServerSettings.ServerSettingsService;
+  const providerRegistry = yield* ProviderRegistry.ProviderRegistry;
+  const attemptedAutoHandoffRuns = new Set<string>();
   const due = DueHint.make();
   yield* forkParked(
     Stream.runForEach(orchestrator.streamDomainEvents, (event) =>
@@ -106,13 +110,67 @@ const makeSweep = Effect.gen(function* () {
     if (yield* due.isIdle(nowMs)) return;
     const readVersion = yield* due.version;
     const preferences = yield* settings.getSettings;
+    const autoHandoff = preferences.autoHandoffLimitedThreads === true;
     const candidates = yield* projections.getLimitRecoveryCandidates({
       now,
       autoResume: preferences.autoResumeLimitedThreads,
       snooze: preferences.snoozeLimitedThreads,
+      ...(autoHandoff ? { autoHandoff: true } : {}),
     });
+    const providers = autoHandoff ? yield* providerRegistry.getProviders : null;
     let acted = false;
     for (const thread of candidates) {
+      if (
+        autoHandoff &&
+        providers !== null &&
+        thread.latestRunId !== null &&
+        thread.modelSelection !== undefined &&
+        (thread.snoozedUntil == null || DateTime.toEpochMillis(thread.snoozedUntil) <= nowMs)
+      ) {
+        const handoffKey = `${thread.id}:${thread.latestRunId}`;
+        if (!attemptedAutoHandoffRuns.has(handoffKey)) {
+          const [alternative] = resolveUsageLimitAlternatives({
+            currentSelection: thread.modelSelection,
+            providers,
+            now: nowMs,
+            fallbackSelection: preferences.fallbackModelSelection ?? null,
+            settings: preferences,
+            projectId: thread.projectId ?? null,
+            ...(thread.recentUsageLimitInstanceIds === undefined
+              ? {}
+              : { excludeInstanceIds: new Set(thread.recentUsageLimitInstanceIds) }),
+          });
+          if (alternative !== undefined) {
+            attemptedAutoHandoffRuns.add(handoffKey);
+            acted = true;
+            const identity = `${thread.id}:${thread.latestRunId}:${alternative.selection.instanceId}`;
+            yield* threads
+              .dispatch({
+                type: "message.dispatch",
+                commandId: CommandId.make(`limit-handoff:${identity}`),
+                messageId: MessageId.make(`limit-handoff:${identity}`),
+                threadId: thread.id,
+                usageLimitContinuationOfRunId: thread.latestRunId,
+                usageLimitHandoff: true,
+                modelSelection: alternative.selection,
+                text: "Continue where you left off.",
+                attachments: [],
+                dispatchMode: { type: "start_immediately" },
+                createdBy: "agent",
+                creationSource: "server",
+              })
+              .pipe(
+                Effect.catchCause((cause) =>
+                  Effect.logWarning("orchestration-v2.limit-recovery.handoff-failed", {
+                    threadId: thread.id,
+                    cause,
+                  }),
+                ),
+              );
+            continue;
+          }
+        }
+      }
       const command = limitRecoveryCommand(
         thread,
         preferences.autoResumeLimitedThreads,
