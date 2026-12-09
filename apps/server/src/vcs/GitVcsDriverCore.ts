@@ -129,7 +129,46 @@ const REVIEW_UNTRACKED_MAX_FILES = 5_000;
 const REVIEW_TRACKED_PREVIEW_CAPACITY = 16;
 const REVIEW_TRACKED_PREVIEW_TTL_MS = 30_000;
 // git diff reads every untracked byte (~5 ms/MB), so larger untracked input stays out of the review index.
-const REVIEW_UNTRACKED_MAX_BYTES = 256 * 1024 * 1024;
+const REVIEW_UNTRACKED_MAX_BYTES = 16 * 1024 * 1024;
+const REVIEW_UNTRACKED_MAX_FILE_BYTES = 512 * 1024;
+const EPHEMERAL_UNTRACKED_DIR_SEGMENTS = new Set([
+  ".t3",
+  ".lde",
+  ".turbo",
+  ".next",
+  ".nuxt",
+  ".svelte-kit",
+  ".cache",
+  ".vite",
+  ".parcel-cache",
+  ".pytest_cache",
+  ".mypy_cache",
+  ".ruff_cache",
+  ".venv",
+  "__pycache__",
+  "coverage",
+  "dist",
+  "dist-electron",
+  "node_modules",
+]);
+const EPHEMERAL_UNTRACKED_FILE_SUFFIXES = [
+  ".tsbuildinfo",
+  ".min.js",
+  ".min.mjs",
+  ".min.css",
+  ".js.map",
+  ".css.map",
+] as const;
+
+function isEphemeralUntrackedPath(relativePath: string): boolean {
+  const normalized = relativePath.replace(/\\/g, "/");
+  const segments = normalized.split("/");
+  for (let index = 0; index < segments.length - 1; index++) {
+    if (EPHEMERAL_UNTRACKED_DIR_SEGMENTS.has(segments[index]!)) return true;
+  }
+  const lower = normalized.toLowerCase();
+  return EPHEMERAL_UNTRACKED_FILE_SUFFIXES.some((suffix) => lower.endsWith(suffix));
+}
 // The listing walks the whole untracked tree before the cap applies, so a folder whose listing
 // failed (too many files, output limit, timeout) is not listed again on every status poll.
 const UNTRACKED_TOTALS_RETRY_MIN_MS = 60_000;
@@ -5715,6 +5754,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     knownIndexPath: string | undefined,
     isolated: boolean,
     gitConfigArgs: ReadonlyArray<string>,
+    onlyPath?: string,
   ) {
     const [stagedDeletionsStdout, indexValue] = yield* Effect.all(
       [
@@ -5774,9 +5814,16 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       { concurrency: 16 },
     );
     // Smallest first, so which files fit does not depend on how their names sort.
+    // Skip oversized untracked files in aggregate previews so temporary artifacts never spike totals.
+    const eligible =
+      onlyPath === undefined
+        ? sizes.filter(({ size }) => size <= REVIEW_UNTRACKED_MAX_FILE_BYTES)
+        : sizes;
     const pathsToAdd: string[] = [];
     let bytes = 0;
-    for (const { relativePath, size } of sizes.toSorted((left, right) => left.size - right.size)) {
+    for (const { relativePath, size } of eligible.toSorted(
+      (left, right) => left.size - right.size,
+    )) {
       bytes += size;
       if (bytes > REVIEW_UNTRACKED_MAX_BYTES) break;
       pathsToAdd.push(relativePath);
@@ -5904,9 +5951,10 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
     );
     if ("unavailable" in untracked) return untracked;
     // ls-files lists a nested repository with a trailing slash; its diff path has none.
-    const paths = splitNullSeparatedGitStdoutPaths(untracked).filter(
-      (candidate) =>
-        onlyPath === undefined || candidate === onlyPath || candidate === `${onlyPath}/`,
+    const paths = splitNullSeparatedGitStdoutPaths(untracked).filter((candidate) =>
+      onlyPath !== undefined
+        ? candidate === onlyPath || candidate === `${onlyPath}/`
+        : !isEphemeralUntrackedPath(candidate),
     );
     if (paths.length === 0) return { env: undefined, omitted: false };
     if (paths.length > REVIEW_UNTRACKED_MAX_FILES)
@@ -5918,6 +5966,7 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
       knownIndexPath,
       isolated,
       gitConfigArgs,
+      onlyPath,
     ).pipe(
       Effect.catchTags({
         PlatformError: (cause) =>

@@ -693,31 +693,34 @@ export type ChangesLineTotals = {
 // hidden whitespace reads the same in the row as in the panel.
 export function resolveChangesTotals(
   status: VcsStatusResult | null | undefined,
-  branchPreview?: ReviewDiffPreviewSource | null,
+  diffPreview?: ReviewDiffPreviewSource | null,
+  scope: "unstaged" | "branch" = "unstaged",
 ): ChangesLineTotals | null {
-  if (branchPreview?.files) {
+  if (diffPreview?.files) {
     let insertions = 0;
     let deletions = 0;
-    for (const file of branchPreview.files) {
+    for (const file of diffPreview.files) {
       insertions += file.additions;
       deletions += file.deletions;
     }
     return {
       insertions,
       deletions,
-      baseRef: branchPreview.baseRef,
-      breakdown: summarizeChangedFiles(branchPreview.files),
+      baseRef: scope === "unstaged" ? null : diffPreview.baseRef,
+      breakdown: summarizeChangedFiles(diffPreview.files),
     };
   }
   if (!status) return null;
   const branch = status.branchChanges;
   const tree = { ...status.workingTree, baseRef: null };
   const selected =
-    branch && (branch.insertions > 0 || branch.deletions > 0)
-      ? branch
-      : tree.insertions > 0 || tree.deletions > 0
-        ? tree
-        : (branch ?? tree);
+    scope === "unstaged"
+      ? tree
+      : branch && (branch.insertions > 0 || branch.deletions > 0)
+        ? branch
+        : tree.insertions > 0 || tree.deletions > 0
+          ? tree
+          : (branch ?? tree);
   return {
     insertions: selected.insertions,
     deletions: selected.deletions,

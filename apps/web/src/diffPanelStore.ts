@@ -35,7 +35,7 @@ export type DiffPanelSelection =
       repository?: string;
     };
 
-const DEFAULT_SELECTION: DiffPanelSelection = { kind: "branch", baseRef: null };
+const DEFAULT_SELECTION: DiffPanelSelection = { kind: "unstaged" };
 
 interface DiffPanelStoreState {
   byThreadKey: Record<string, DiffPanelSelection>;
@@ -291,6 +291,14 @@ export function selectThreadDiffPanelSelection(
 ): DiffPanelSelection {
   if (!ref) return DEFAULT_SELECTION;
   return byThreadKey[scopedThreadKey(ref)] ?? DEFAULT_SELECTION;
+}
+
+export function selectThreadGitScope(
+  byThreadKey: Record<string, DiffPanelSelection>,
+  ref: ScopedThreadRef | null | undefined,
+): "branch" | "unstaged" {
+  const selection = selectThreadDiffPanelSelection(byThreadKey, ref);
+  return selection.kind === "branch" || selection.kind === "commit" ? "branch" : "unstaged";
 }
 
 export function selectThreadBranchBaseRef(

@@ -1,4 +1,5 @@
 import { type VcsStatusResult } from "@t3tools/contracts";
+import { summarizeChangedFiles } from "@t3tools/shared/changedFileKind";
 import { resolveAutoFeatureBranchName } from "@t3tools/shared/git";
 import { assert, describe, it } from "vite-plus/test";
 import {
@@ -223,5 +224,34 @@ describe("resolveChangesTotals", () => {
       ),
       { insertions: 7, deletions: 2, baseRef: null, breakdown: null },
     );
+  });
+
+  it("uses workingTree totals in unstaged mode even when branchChanges include unpushed commits", () => {
+    const sample = status({
+      refName: "main",
+      isDefaultRef: true,
+      workingTree: {
+        files: [{ path: "src/app.ts", insertions: 12, deletions: 3 }],
+        insertions: 12,
+        deletions: 3,
+      },
+      branchChanges: {
+        baseRef: "origin/main",
+        insertions: 200,
+        deletions: 40,
+      },
+    });
+    assert.deepEqual(resolveChangesTotals(sample, undefined, "unstaged"), {
+      insertions: 12,
+      deletions: 3,
+      baseRef: null,
+      breakdown: summarizeChangedFiles([{ path: "src/app.ts", additions: 12, deletions: 3 }]),
+    });
+    assert.deepEqual(resolveChangesTotals(sample, undefined, "branch"), {
+      insertions: 200,
+      deletions: 40,
+      baseRef: "origin/main",
+      breakdown: null,
+    });
   });
 });

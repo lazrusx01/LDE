@@ -9533,4 +9533,37 @@ it.layer(layerTest)("branch change totals after a failed read", (it) => {
       assert.deepStrictEqual(status.branchChanges, { baseRef: null, insertions: 2, deletions: 0 });
     }),
   );
+
+  it.effect(
+    "excludes ephemeral untracked dirs and oversized untracked files from line totals",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const cwd = yield* makeTmpDir("git-untracked-ephemeral-");
+        yield* initRepoWithCommit(cwd);
+        yield* fs.makeDirectory(path.join(cwd, "dist"), { recursive: true });
+        yield* writeTextFile(cwd, "dist/bundle.js", "line\n".repeat(10_000));
+        yield* writeTextFile(cwd, "notes.txt", "one\ntwo\n");
+
+        const driver = yield* makeGitVcsDriverCore().pipe(Effect.provide(layerServerConfig));
+        const withEphemeral = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
+        assert.deepStrictEqual(withEphemeral.branchChanges, {
+          baseRef: null,
+          insertions: 2,
+          deletions: 0,
+        });
+
+        yield* writeTextFile(cwd, "big-dump.json", "row\n".repeat(200_000));
+        const withOversized = yield* driver.statusDetailsLocal(cwd, { includeBranchChanges: true });
+        assert.isUndefined(withOversized.branchChanges);
+        assert.deepStrictEqual(
+          {
+            insertions: withOversized.workingTree.insertions,
+            deletions: withOversized.workingTree.deletions,
+          },
+          { insertions: 0, deletions: 0 },
+        );
+      }),
+  );
 });

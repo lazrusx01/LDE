@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import {
   resolveToolCallDiffTarget,
+  selectThreadDiffPanelSelection,
   selectThreadGitRepositoryPath,
+  selectThreadGitScope,
   useDiffPanelSessionStore,
   useDiffPanelStore,
 } from "./diffPanelStore";
@@ -21,6 +23,17 @@ describe("diffPanelStore", () => {
       collapsedFileKeysByScopeKey: {},
       knownFileKeysByScopeKey: {},
     });
+  });
+
+  it("defaults diff panel and git scope to Uncommitted until branch scope is selected", () => {
+    const ref = { environmentId: EnvironmentId.make("env"), threadId: ThreadId.make("thread") };
+    expect(selectThreadDiffPanelSelection(useDiffPanelStore.getState().byThreadKey, ref)).toEqual({
+      kind: "unstaged",
+    });
+    expect(selectThreadGitScope(useDiffPanelStore.getState().byThreadKey, ref)).toBe("unstaged");
+
+    useDiffPanelStore.getState().selectGitScope(ref, "branch");
+    expect(selectThreadGitScope(useDiffPanelStore.getState().byThreadKey, ref)).toBe("branch");
   });
 
   it("keeps a tool call selection independent of checkpoints and allows returning to Git changes", () => {

@@ -108,9 +108,11 @@ import { reviewEnvironment } from "~/state/review";
 import {
   branchChangesStatusRevision,
   revisionedQuery,
+  workingTreeStatusRevision,
 } from "@t3tools/client-runtime/state/revisionedQuery";
 import {
   selectThreadBranchBaseRef,
+  selectThreadGitScope,
   useDiffPanelSessionStore,
   useDiffPanelStore,
 } from "~/diffPanelStore";
@@ -176,6 +178,8 @@ interface GitActionsControlProps extends GitActionsViewProps {
   quietUntilWork?: boolean;
   /** The ref the Changes row compares against, when the viewer picked one. */
   changesBaseRef?: string | null;
+  /** Whether Changes compares against HEAD (`unstaged`) or the base ref (`branch`). */
+  changesScope?: "unstaged" | "branch";
 }
 
 interface ThreadGitActionsControlProps extends GitActionsViewProps {
@@ -1007,6 +1011,7 @@ function CheckoutGitActionsControl({
   branchFollower,
   quietUntilWork = false,
   changesBaseRef = null,
+  changesScope = "unstaged",
   compact = false,
   showActions = true,
   showChanges = true,
@@ -1069,9 +1074,13 @@ function CheckoutGitActionsControl({
   const ignoreWhitespace =
     useDiffPanelSessionStore((state) => state.ignoreWhitespace) ?? ignoreWhitespaceSetting;
   const { canReadFiles } = useFilesystemReadAccess(activeEnvironmentId, messages);
-  // Same input and workspace revision as the Diff panel's branch query, so both read one
-  // cached result, under the same status detail.
-  const changesStatusRevision = branchChangesStatusRevision(gitStatusForActions) ?? null;
+  // Same input and workspace revision as the Diff panel's active Git scope, so both read one
+  // cached result under the same status detail.
+  const changesSourceKind = changesScope === "branch" ? "branch-range" : "working-tree";
+  const changesStatusRevision =
+    (changesScope === "branch"
+      ? branchChangesStatusRevision(gitStatusForActions)
+      : workingTreeStatusRevision(gitStatusForActions)) ?? null;
   const changesPreview = useEnvironmentQuery(
     showChanges &&
       isRepo &&
@@ -1084,10 +1093,10 @@ function CheckoutGitActionsControl({
             environmentId: activeEnvironmentId,
             input: {
               cwd: gitCwd,
-              ...(changesBaseRef ? { baseRef: changesBaseRef } : {}),
+              ...(changesScope === "branch" && changesBaseRef ? { baseRef: changesBaseRef } : {}),
               ignoreWhitespace,
               metadataOnly: true,
-              sourceKind: "branch-range",
+              sourceKind: changesSourceKind,
             },
           }),
           workspaceMutationId,
@@ -1097,7 +1106,8 @@ function CheckoutGitActionsControl({
   );
   const resolvedChangesTotals = resolveChangesTotals(
     gitStatusForActions,
-    changesPreview.data?.sources.find((source) => source.kind === "branch-range"),
+    changesPreview.data?.sources.find((source) => source.kind === changesSourceKind),
+    changesScope,
   );
   const changesTotals = resolvedChangesTotals ?? { insertions: 0, deletions: 0 };
   const changesBreakdown = resolvedChangesTotals?.breakdown ?? null;
@@ -2141,6 +2151,9 @@ export default function ThreadGitActionsControl({
   const changesBaseRef = useDiffPanelStore((state) =>
     selectThreadBranchBaseRef(state, activeThreadRef),
   );
+  const changesScope = useDiffPanelStore((state) =>
+    selectThreadGitScope(state.byThreadKey, activeThreadRef),
+  );
   const sourceControlScope = { environmentId: activeEnvironmentId, cwd: gitCwd };
   // The same subscription the control below holds, so this adds no read of its own.
   const { data: gitStatus } = useEnvironmentQuery(
@@ -2249,6 +2262,7 @@ export default function ThreadGitActionsControl({
       }}
       quietUntilWork={draftId !== undefined || activeServerThreadShell?.latestRun === null}
       changesBaseRef={changesBaseRef}
+      changesScope={changesScope}
     />
   );
 }

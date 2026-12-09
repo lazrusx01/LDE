@@ -23,9 +23,11 @@ function makeSection(id: string): ReviewSectionItem {
 
 describe("resolveReviewSelectedSectionId", () => {
   const turn = makeSection("turn:2");
+  const uncommitted = makeSection("git:working-tree");
   const changes = makeSection("git:branch-range");
 
-  it("shows the default while the picked section loads and returns to the pick once it does", () => {
+  it("defaults to Uncommitted when present and falls back cleanly while loading", () => {
+    expect(resolveReviewSelectedSectionId([uncommitted, changes], null)).toBe("git:working-tree");
     expect(resolveReviewSelectedSectionId([changes], "turn:2")).toBe("git:branch-range");
     expect(resolveReviewSelectedSectionId([turn, changes], "turn:2")).toBe("turn:2");
   });
