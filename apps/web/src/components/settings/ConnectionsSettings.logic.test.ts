@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  buildPairingEndpointOptions,
   isServerNetworkAccessible,
   resolveCurrentOriginPairingUrl,
+  resolveVisibleRemoteAccessEndpoints,
   selectQrEndpointOption,
   togglePairingScopeSelection,
 } from "./ConnectionsSettings.logic";
@@ -83,5 +85,24 @@ describe("isServerNetworkAccessible", () => {
     { authPolicy: "loopback-browser", directEndpoints: served, expected: true },
   ] as const)("$authPolicy with $directEndpoints.length endpoints", (row) => {
     expect(isServerNetworkAccessible(row)).toBe(row.expected);
+  });
+});
+
+describe("resolveVisibleRemoteAccessEndpoints", () => {
+  it("maps server directEndpoints for web hosts and builds pairing URLs", () => {
+    const resolved = resolveVisibleRemoteAccessEndpoints({
+      isDesktop: false,
+      isNetworkAccessible: true,
+      desktopAdvertisedEndpoints: [],
+      directEndpoints: [
+        { kind: "lan", httpBaseUrl: "http://192.168.1.40:3773/" },
+        { kind: "tailnet", httpBaseUrl: "https://laptop.tail123.ts.net/" },
+      ],
+    });
+    expect(resolved.tailscaleHttpsEndpoint?.httpBaseUrl).toBe("https://laptop.tail123.ts.net/");
+    const options = buildPairingEndpointOptions(resolved.visibleEndpoints, "secret-token");
+    expect(options).toHaveLength(2);
+    expect(options[0]?.url).toContain("http://192.168.1.40:3773/pair");
+    expect(options[1]?.qrShareable).toBe(true);
   });
 });

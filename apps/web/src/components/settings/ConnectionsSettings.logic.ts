@@ -30,6 +30,7 @@ import {
   type ServerAuthPolicy,
   type ServerDirectEndpoint,
 } from "@t3tools/contracts";
+import { isTailnetHost } from "@t3tools/shared/hostClassification";
 import {
   getDesktopUpdateDownloadedVersion,
   resolveDesktopUpdateButtonAction,
@@ -63,7 +64,7 @@ export function canRevokeOtherClients(
 type WslEnableBridge = Pick<DesktopBridge, "setWslBackendEnabled" | "setWslDistro" | "setWslOnly">;
 
 /** Never offer loopback URLs as QR targets; scanning devices would connect to themselves. */
-export function isQrShareableEndpoint(endpoint: AdvertisedEndpoint): boolean {
+function isQrShareableEndpoint(endpoint: AdvertisedEndpoint): boolean {
   return endpoint.status !== "unavailable" && endpoint.reachability !== "loopback";
 }
 
@@ -474,7 +475,7 @@ export function isHostedAppPairingUrl(value: string): boolean {
   }
 }
 
-export function endpointShareHint(
+function endpointShareHint(
   endpoint: AdvertisedEndpoint,
   url: string,
   resolve: MessageResolver = m,
@@ -494,6 +495,123 @@ export function endpointShareHint(
   }
 }
 
+export interface PairingEndpointCopyOption extends QrEndpointOption {
+  readonly label: string;
+  readonly url: string;
+  readonly detail: string;
+}
+
+export function buildPairingEndpointOptions(
+  endpoints: ReadonlyArray<AdvertisedEndpoint>,
+  credential: string | undefined,
+  resolve: MessageResolver = m,
+): ReadonlyArray<PairingEndpointCopyOption> {
+  if (!credential) return [];
+  const options: Array<PairingEndpointCopyOption> = [];
+  for (const endpoint of endpoints) {
+    if (endpoint.status === "unavailable") {
+      continue;
+    }
+    const url = resolveAdvertisedEndpointPairingUrl(endpoint, credential);
+    options.push({
+      id: endpoint.id,
+      preferenceKey: endpointDefaultPreferenceKey(endpoint),
+      label: endpoint.label,
+      url,
+      detail: endpointShareHint(endpoint, url, resolve),
+      qrShareable: isQrShareableEndpoint(endpoint),
+    });
+  }
+  return options;
+}
+
+function directEndpointsToAdvertisedEndpoints(
+  directEndpoints: ReadonlyArray<ServerDirectEndpoint> | undefined,
+  resolve: MessageResolver = m,
+): ReadonlyArray<AdvertisedEndpoint> {
+  if (!directEndpoints || directEndpoints.length === 0) return [];
+  return directEndpoints.map((endpoint, index) => {
+    let isHttps = false;
+    let isTailscaleMagicDns = false;
+    try {
+      const parsed = new URL(endpoint.httpBaseUrl);
+      isHttps = parsed.protocol === "https:";
+      isTailscaleMagicDns = isHttps && isTailnetHost(parsed.hostname);
+    } catch {}
+    const wsBaseUrl = endpoint.httpBaseUrl.replace(/^http/u, "ws");
+    const isTailnet = endpoint.kind === "tailnet";
+    return {
+      id: isTailscaleMagicDns
+        ? `tailscale-magicdns:server:${index}`
+        : isTailnet
+          ? `tailscale-ip:server:${index}`
+          : `server-lan:${index}`,
+      label: isTailscaleMagicDns
+        ? resolve(msg("Tailscale HTTPS"))
+        : isTailnet
+          ? resolve(msg("Tailscale"))
+          : resolve(msg("Local network")),
+      provider: {
+        id: isTailnet ? "tailscale" : "server-core",
+        label: isTailnet ? "Tailscale" : resolve(msg("Server")),
+        kind: isTailnet ? "private-network" : "core",
+        isAddon: isTailnet,
+      },
+      httpBaseUrl: endpoint.httpBaseUrl,
+      wsBaseUrl,
+      reachability: isTailnet ? "private-network" : "lan",
+      compatibility: {
+        hostedHttpsApp: isHttps ? "compatible" : "mixed-content-blocked",
+        desktopApp: "compatible",
+      },
+      source: "server",
+      status: "available",
+      isDefault: isTailscaleMagicDns,
+    } satisfies AdvertisedEndpoint;
+  });
+}
+
+export function resolveVisibleRemoteAccessEndpoints(input: {
+  readonly isDesktop: boolean;
+  readonly isNetworkAccessible: boolean;
+  readonly desktopAdvertisedEndpoints: ReadonlyArray<AdvertisedEndpoint>;
+  readonly directEndpoints: ReadonlyArray<ServerDirectEndpoint> | undefined;
+  readonly resolve?: MessageResolver;
+}): {
+  readonly tailscaleHttpsEndpoint: AdvertisedEndpoint | null;
+  readonly visibleNetworkEndpoints: ReadonlyArray<AdvertisedEndpoint>;
+  readonly visibleEndpoints: ReadonlyArray<AdvertisedEndpoint>;
+} {
+  if (!input.isDesktop) {
+    const serverEndpoints = directEndpointsToAdvertisedEndpoints(
+      input.directEndpoints,
+      input.resolve,
+    );
+    const tailscaleHttpsEndpoint = serverEndpoints.find(isTailscaleHttpsEndpoint) ?? null;
+    const visibleNetworkEndpoints = serverEndpoints.filter(
+      (endpoint) => !isTailscaleHttpsEndpoint(endpoint),
+    );
+    return {
+      tailscaleHttpsEndpoint,
+      visibleNetworkEndpoints,
+      visibleEndpoints: serverEndpoints,
+    };
+  }
+  const tailscaleHttpsEndpoint =
+    input.desktopAdvertisedEndpoints.find(isTailscaleHttpsEndpoint) ?? null;
+  const visibleNetworkEndpoints = input.isNetworkAccessible
+    ? input.desktopAdvertisedEndpoints.filter((endpoint) => !isTailscaleHttpsEndpoint(endpoint))
+    : [];
+  const visibleEndpoints = tailscaleHttpsEndpoint
+    ? [...visibleNetworkEndpoints, tailscaleHttpsEndpoint]
+    : visibleNetworkEndpoints;
+  return {
+    tailscaleHttpsEndpoint,
+    visibleNetworkEndpoints,
+    visibleEndpoints,
+  };
+}
+
 /** An explicit choice while it is listed, else the primary, else a connected environment. */
 export function resolveAccessEnvironmentId(input: {
   readonly primaryEnvironmentId: EnvironmentId | null;
@@ -511,6 +629,19 @@ export function resolveAccessEnvironmentId(input: {
     (input.environments.find((environment) => environment.connected) ?? input.environments[0])
       ?.environmentId ?? null
   );
+}
+
+export function clientSessionDisplayLabel({
+  client,
+  subject,
+}: Pick<ServerClientSessionRecord, "client" | "subject">): string {
+  return client.label ?? ([client.os, client.browser].filter(Boolean).join(" · ") || subject);
+}
+
+export function clientSessionDisplayIp({
+  client,
+}: Pick<ServerClientSessionRecord, "client">): string | null {
+  return client.ipAddress ?? null;
 }
 
 /** A short name for a T3 Connect device: its label, or what it runs on. */

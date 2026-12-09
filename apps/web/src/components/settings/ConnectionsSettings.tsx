@@ -140,8 +140,8 @@ import {
   toDesktopClientSessionRecord,
   selectPairingEndpoint,
   isServerNetworkAccessible,
-  isTailscaleHttpsEndpoint,
   endpointDefaultPreferenceKey,
+  resolveVisibleRemoteAccessEndpoints,
 } from "./ConnectionsSettings.logic";
 import {
   AdvertisedEndpointListRow,
@@ -852,13 +852,17 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       void handleRevokeOtherDesktopClients();
     }
   };
-  const tailscaleHttpsEndpoint = desktopAdvertisedEndpoints.find(isTailscaleHttpsEndpoint) ?? null;
-  const visibleDesktopNetworkAdvertisedEndpoints = isLocalBackendNetworkAccessible
-    ? desktopAdvertisedEndpoints.filter((endpoint) => !isTailscaleHttpsEndpoint(endpoint))
-    : [];
-  const visibleDesktopAdvertisedEndpoints = tailscaleHttpsEndpoint
-    ? [...visibleDesktopNetworkAdvertisedEndpoints, tailscaleHttpsEndpoint]
-    : visibleDesktopNetworkAdvertisedEndpoints;
+  const {
+    tailscaleHttpsEndpoint,
+    visibleNetworkEndpoints: visibleDesktopNetworkAdvertisedEndpoints,
+    visibleEndpoints: visibleDesktopAdvertisedEndpoints,
+  } = resolveVisibleRemoteAccessEndpoints({
+    isDesktop: Boolean(desktopBridge),
+    isNetworkAccessible: isLocalBackendNetworkAccessible,
+    desktopAdvertisedEndpoints,
+    directEndpoints: accessEnvironment?.serverConfig?.directEndpoints,
+    resolve: m,
+  });
   const defaultDesktopNetworkAdvertisedEndpoint = selectPairingEndpoint(
     visibleDesktopNetworkAdvertisedEndpoints,
     defaultAdvertisedEndpointKey,
@@ -1463,6 +1467,24 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                     aria-label={gt`Allow the preview tunnel`}
                     onCheckedChange={(enabled) =>
                       void updateAccessSettings({ enablePreviewTunnel: enabled })
+                    }
+                  />
+                }
+              />
+            ) : null}
+            {accessServerConfig ? (
+              <SettingsRow
+                title={searchableSetting("auto-revoke-on-network-change").title}
+                description={gt`Revokes LAN-paired clients and unused pairing links when this host switches Wi-Fi or LAN networks. Tailscale clients stay connected.`}
+                control={
+                  <Switch
+                    checked={accessServerConfig.settings.autoRevokeRemoteClientsOnNetworkChange}
+                    disabled={!canWriteAccess}
+                    aria-label={gt`Auto-revoke LAN clients on network change`}
+                    onCheckedChange={(enabled) =>
+                      void updateAccessSettings({
+                        autoRevokeRemoteClientsOnNetworkChange: enabled,
+                      })
                     }
                   />
                 }

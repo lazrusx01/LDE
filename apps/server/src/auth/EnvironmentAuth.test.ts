@@ -18,6 +18,8 @@ import * as PairingGrantStore from "./PairingGrantStore.ts";
 import * as ServerSecretStore from "./ServerSecretStore.ts";
 import * as SessionStore from "./SessionStore.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
+import * as ServerSettings from "../serverSettings.ts";
+import * as NetworkChangeRevocation from "./NetworkChangeRevocation.ts";
 
 const TEST_SERVER_PORT = 13_773;
 
@@ -1041,6 +1043,175 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodePlatformCrypto.layer))(
       }).pipe(
         Effect.provide(layerEnvironmentAuth({ desktopBootstrapToken: "desktop-bootstrap-token" })),
       ),
+    );
+
+    it.effect(
+      "revokes remote LAN sessions and unused pairing links on network change only when enabled",
+      () =>
+        Effect.gen(function* () {
+          let interfaces: NetworkChangeRevocation.NetworkInterfacesMap = {
+            wlan0: [
+              {
+                address: "192.168.1.50",
+                netmask: "255.255.255.0",
+                family: "IPv4",
+                mac: "aa:bb:cc:dd:ee:ff",
+                internal: false,
+                cidr: "192.168.1.50/24",
+              },
+            ],
+            tailscale0: [
+              {
+                address: "100.64.0.10",
+                netmask: "255.192.0.0",
+                family: "IPv4",
+                mac: "00:00:00:00:00:00",
+                internal: false,
+                cidr: "100.64.0.10/10",
+              },
+            ],
+          };
+
+          const testConfigLayer = layerServerConfig({ host: "0.0.0.0" });
+          const testAuthLayer = EnvironmentAuth.layer.pipe(
+            Layer.provide(ManagedPolicy.layerTest()),
+            Layer.provideMerge(SqlitePersistence.layerMemory),
+            Layer.provide(ServerSecretStore.layer),
+            Layer.provide(ServerEnvironment.layerIdentity),
+            Layer.provideMerge(testConfigLayer),
+          );
+          const layerRevocationTest = NetworkChangeRevocation.layer.pipe(
+            Layer.provide(
+              Layer.succeed(NetworkChangeRevocation.NetworkInterfacesReader, () => interfaces),
+            ),
+            Layer.provideMerge(
+              ServerSettings.layerTest({ autoRevokeRemoteClientsOnNetworkChange: false }),
+            ),
+            Layer.provideMerge(testAuthLayer),
+          );
+
+          yield* Effect.gen(function* () {
+            const serverAuth = yield* EnvironmentAuth.EnvironmentAuth;
+            const serverSettings = yield* ServerSettings.ServerSettingsService;
+            const networkRevocation = yield* NetworkChangeRevocation.NetworkChangeRevocation;
+
+            const lanLink = yield* serverAuth.issuePairingCredential({ label: "Phone LAN" });
+            const lanToken = yield* serverAuth.exchangeBootstrapCredentialForAccessToken(
+              lanLink.credential,
+              ["orchestration:read"],
+              { ...requestMetadata, ipAddress: "192.168.1.80" },
+            );
+
+            const tailscaleLink = yield* serverAuth.issuePairingCredential({
+              label: "Phone Tailscale",
+            });
+            const tailscaleToken = yield* serverAuth.exchangeBootstrapCredentialForAccessToken(
+              tailscaleLink.credential,
+              ["orchestration:read"],
+              { ...requestMetadata, ipAddress: "100.64.0.22" },
+            );
+
+            const localLink = yield* serverAuth.issuePairingCredential({ label: "Local browser" });
+            const localToken = yield* serverAuth.exchangeBootstrapCredentialForAccessToken(
+              localLink.credential,
+              ["orchestration:read"],
+              { ...requestMetadata, ipAddress: "127.0.0.1" },
+            );
+
+            const unusedLink = yield* serverAuth.issuePairingCredential({ label: "Unused QR" });
+
+            // Baseline capture + transient offline + same network should not revoke anything.
+            expect(yield* networkRevocation.checkOnce()).toEqual({
+              changed: false,
+              revokedSessions: 0,
+              revokedPairingLinks: 0,
+            });
+            interfaces = {};
+            expect(yield* networkRevocation.checkOnce()).toEqual({
+              changed: false,
+              revokedSessions: 0,
+              revokedPairingLinks: 0,
+            });
+            interfaces = {
+              wlan0: [
+                {
+                  address: "192.168.1.50",
+                  netmask: "255.255.255.0",
+                  family: "IPv4",
+                  mac: "aa:bb:cc:dd:ee:ff",
+                  internal: false,
+                  cidr: "192.168.1.50/24",
+                },
+              ],
+            };
+            expect(yield* networkRevocation.checkOnce()).toEqual({
+              changed: false,
+              revokedSessions: 0,
+              revokedPairingLinks: 0,
+            });
+
+            // Switching LAN network while setting is disabled records change without revoking.
+            interfaces = {
+              wlan0: [
+                {
+                  address: "10.0.0.25",
+                  netmask: "255.255.255.0",
+                  family: "IPv4",
+                  mac: "aa:bb:cc:dd:ee:ff",
+                  internal: false,
+                  cidr: "10.0.0.25/24",
+                },
+              ],
+            };
+            expect(yield* networkRevocation.checkOnce()).toEqual({
+              changed: true,
+              revokedSessions: 0,
+              revokedPairingLinks: 0,
+            });
+
+            // Enable auto-revoke and switch to a third network: LAN session + unused link go;
+            // Tailscale and loopback sessions remain active.
+            yield* serverSettings.updateSettings({
+              autoRevokeRemoteClientsOnNetworkChange: true,
+            });
+            interfaces = {
+              wlan0: [
+                {
+                  address: "172.20.10.4",
+                  netmask: "255.255.255.0",
+                  family: "IPv4",
+                  mac: "aa:bb:cc:dd:ee:ff",
+                  internal: false,
+                  cidr: "172.20.10.4/24",
+                },
+              ],
+            };
+            expect(yield* networkRevocation.checkOnce()).toEqual({
+              changed: true,
+              revokedSessions: 1,
+              revokedPairingLinks: 1,
+            });
+
+            expect(
+              (yield* Effect.flip(
+                serverAuth.authenticateHttpRequest(makeBearerRequest(lanToken.access_token)),
+              ))._tag,
+            ).toBe("ServerAuthInvalidCredentialError");
+            expect(
+              (yield* serverAuth.authenticateHttpRequest(
+                makeBearerRequest(tailscaleToken.access_token),
+              )).sessionId,
+            ).toBeTypeOf("string");
+            expect(
+              (yield* serverAuth.authenticateHttpRequest(
+                makeBearerRequest(localToken.access_token),
+              )).sessionId,
+            ).toBeTypeOf("string");
+            expect(
+              (yield* serverAuth.listPairingLinks()).some((link) => link.id === unusedLink.id),
+            ).toBe(false);
+          }).pipe(Effect.provide(layerRevocationTest));
+        }),
     );
   },
 );

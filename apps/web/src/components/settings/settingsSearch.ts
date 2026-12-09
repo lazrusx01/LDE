@@ -1539,6 +1539,15 @@ const SETTINGS_SEARCH_ITEMS = [
     ],
   },
   {
+    id: "auto-revoke-on-network-change",
+    title: msg("Auto-revoke LAN clients on network change"),
+    to: "/settings/access",
+    targetId: "connections-environment",
+    searchTerms: [
+      msg("wifi dhcp dynamic ip auto revoke disconnect network change security pairing"),
+    ],
+  },
+  {
     id: "connections-environment",
     title: msg("This machine"),
     to: "/settings/access",

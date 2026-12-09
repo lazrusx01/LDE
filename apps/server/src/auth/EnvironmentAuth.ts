@@ -25,7 +25,11 @@ import {
   type DpopFailureReason as DpopFailureReasonType,
   mcpClientScopes,
 } from "@t3tools/contracts";
-import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
+import {
+  isLocalLoopbackHost,
+  isSharedAddressSpaceHost,
+  isTailnetHost,
+} from "@t3tools/shared/hostClassification";
 import { encodeOAuthScope } from "@t3tools/shared/oauthScope";
 import * as Context from "effect/Context";
 import * as Digest from "effect/crypto/Digest";
@@ -624,6 +628,11 @@ export class EnvironmentAuth extends Context.Service<
     readonly revokeOtherClientSessions: (
       currentSessionId: AuthSessionId,
     ) => Effect.Effect<number, ServerAuthInternalError>;
+    /** Revokes LAN-paired sessions and unused one-time pairing links when switching networks. */
+    readonly revokeRemoteLanAccess: () => Effect.Effect<
+      { readonly revokedSessions: number; readonly revokedPairingLinks: number },
+      ServerAuthInternalError
+    >;
     readonly authenticateHttpRequest: (
       request: HttpServerRequest.HttpServerRequest,
     ) => Effect.Effect<AuthenticatedSession, ServerAuthCredentialError | ServerAuthInternalError>;
@@ -1537,6 +1546,41 @@ export const make = Effect.gen(function* () {
       );
     });
 
+  const isRemoteLanIpAddress = (ipAddress: string | undefined): boolean =>
+    ipAddress !== undefined &&
+    !isLocalLoopbackHost(ipAddress) &&
+    !isTailnetHost(ipAddress) &&
+    !isSharedAddressSpaceHost(ipAddress);
+
+  const revokeRemoteLanAccess: EnvironmentAuth["Service"]["revokeRemoteLanAccess"] = Effect.fn(
+    "EnvironmentAuth.revokeRemoteLanAccess",
+  )(function* () {
+    const activeSessions = yield* listSessions();
+    const targetSessions = activeSessions.filter(
+      (session) =>
+        session.subject === PAIRING_LINK_SUBJECT && isRemoteLanIpAddress(session.client.ipAddress),
+    );
+    let revokedSessions = 0;
+    for (const session of targetSessions) {
+      if (yield* revokeSession(session.sessionId)) {
+        revokedSessions += 1;
+      }
+    }
+
+    const activeLinks = yield* bootstrapCredentials
+      .listActive()
+      .pipe(Effect.mapError((cause) => new ServerAuthPairingLinksListError({ cause })));
+    const targetLinks = activeLinks.filter((link) => link.subject === PAIRING_LINK_SUBJECT);
+    let revokedPairingLinks = 0;
+    for (const link of targetLinks) {
+      if (yield* revokePairingLink(link.id)) {
+        revokedPairingLinks += 1;
+      }
+    }
+
+    return { revokedSessions, revokedPairingLinks };
+  });
+
   const issueStartupPairingUrl: EnvironmentAuth["Service"]["issueStartupPairingUrl"] = (baseUrl) =>
     issueStartupPairingCredential().pipe(
       Effect.map((issued) => {
@@ -1789,6 +1833,7 @@ export const make = Effect.gen(function* () {
     revokeClient,
     revokeClientSession,
     revokeOtherClientSessions,
+    revokeRemoteLanAccess,
     authenticateHttpRequest,
     authenticateWebSocketUpgrade,
     issueWebSocketTicket,

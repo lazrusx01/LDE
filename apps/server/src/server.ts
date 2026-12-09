@@ -28,6 +28,7 @@ import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
 import * as Ref from "effect/Ref";
+import * as Schedule from "effect/Schedule";
 import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import { FetchHttpClient, HttpRouter, HttpServer } from "effect/http";
@@ -141,6 +142,7 @@ import * as ServerOwnership from "./serverOwnership.ts";
 import * as AgentAwarenessRelay from "./relay/AgentAwarenessRelay.ts";
 import { hasCloudPublicConfig } from "./cloud/publicConfig.ts";
 import * as ServerSettings from "./serverSettings.ts";
+import * as NetworkChangeRevocation from "./auth/NetworkChangeRevocation.ts";
 import * as ManagedLimits from "./policy/managedLimits.ts";
 import * as ManagedPolicy from "./policy/ManagedPolicy.ts";
 import * as ProjectEnrichmentService from "./project/ProjectEnrichmentService.ts";
@@ -1052,6 +1054,7 @@ const layerMakeServer = Layer.unwrap(
     const runtimeStateParked = yield* Deferred.make<void>();
     const tailscaleParked = yield* Deferred.make<void>();
     const cloudLinkParked = yield* Deferred.make<void>();
+    const networkChangeRevocationParked = yield* Deferred.make<void>();
     const routesReady = yield* Deferred.make<void>();
     const layerLauncher = ServiceLauncherClient.layer;
 
@@ -1340,6 +1343,32 @@ const layerMakeServer = Layer.unwrap(
       }),
     );
 
+    const layerNetworkChangeRevocation = Layer.effectDiscard(
+      Effect.gen(function* () {
+        const networkChangeRevocation = yield* NetworkChangeRevocation.NetworkChangeRevocation;
+        yield* ServerActivation.forkParked(
+          networkChangeRevocation.checkOnce().pipe(
+            Effect.catchCause((cause) =>
+              Cause.hasInterrupts(cause)
+                ? Effect.interrupt
+                : Effect.logWarning("Failed checking LAN network changes for auto-revocation", {
+                    cause,
+                  }),
+            ),
+            Effect.repeat(Schedule.spaced(Duration.seconds(5))),
+          ),
+        );
+        yield* Deferred.succeed(networkChangeRevocationParked, undefined).pipe(Effect.orDie);
+      }),
+    ).pipe(
+      Layer.provide(
+        NetworkChangeRevocation.layer.pipe(
+          Layer.provide(NetworkChangeRevocation.liveNetworkInterfacesReaderLayer),
+          Layer.provide(layerServerSettings),
+        ),
+      ),
+    );
+
     const layerRuntimeServices = ServerRuntimeStartup.layerWithOptions({
       activate: Deferred.succeed(activation, undefined).pipe(Effect.asVoid),
       abort: (error) => Deferred.die(activation, error).pipe(Effect.asVoid),
@@ -1347,6 +1376,7 @@ const layerMakeServer = Layer.unwrap(
         [
           Deferred.await(runtimeStateParked),
           Deferred.await(cloudLinkParked),
+          Deferred.await(networkChangeRevocationParked),
           Deferred.await(routesReady),
           ...(config.tailscaleServeEnabled ? [Deferred.await(tailscaleParked)] : []),
         ],
@@ -1369,6 +1399,7 @@ const layerMakeServer = Layer.unwrap(
       layerRuntimeState.pipe(Layer.provide(layerLauncher)),
       layerTailscaleServe,
       layerCloudDesiredLinkReconcile,
+      layerNetworkChangeRevocation,
       HeapSnapshot.layer,
     );
 
