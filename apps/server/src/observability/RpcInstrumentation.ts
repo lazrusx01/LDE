@@ -307,6 +307,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.teamsReviewTask]: "teams",
   [WS_METHODS.teamsComplete]: "teams",
   [WS_METHODS.teamsCancel]: "teams",
+  [WS_METHODS.teamsDelete]: "teams",
   [WS_METHODS.teamsMergePreview]: "teams",
   [WS_METHODS.teamsMerge]: "teams",
   [WS_METHODS.teamsSetupSubscribe]: "teams",

@@ -24,6 +24,7 @@ import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import * as ThreadLaunchService from "../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagementService from "../orchestration-v2/ThreadManagementService.ts";
 import TeamsMigration from "../persistence/Migrations/134_Teams.ts";
+import TeamMergedAtMigration from "../persistence/Migrations/136_TeamMergedAt.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../serverSettings.ts";
@@ -55,7 +56,9 @@ function makeTestLayer(
   const database = NodeSqliteClient.layer({ filename: dbPath });
   const migrated = options?.skipMigration
     ? Layer.empty
-    : Layer.effectDiscard(TeamsMigration).pipe(Layer.provide(database));
+    : Layer.effectDiscard(Effect.andThen(TeamsMigration, TeamMergedAtMigration)).pipe(
+        Layer.provide(database),
+      );
   const threadsMock = Layer.mock(ThreadManagementService.ThreadManagementService)({
     getThreadShell: (threadId) =>
       Effect.succeed(
@@ -537,7 +540,9 @@ function makeGitMergeTestLayer(input: {
   readonly sentTurns: Array<{ readonly threadId: ThreadId; readonly text: string }>;
 }) {
   const database = NodeSqliteClient.layer({ filename: input.dbPath });
-  const migrated = Layer.effectDiscard(TeamsMigration).pipe(Layer.provide(database));
+  const migrated = Layer.effectDiscard(Effect.andThen(TeamsMigration, TeamMergedAtMigration)).pipe(
+    Layer.provide(database),
+  );
   const threadsMock = Layer.mock(ThreadManagementService.ThreadManagementService)({
     getThreadShell: (threadId) =>
       Effect.sync(() => {
@@ -746,6 +751,7 @@ it.effect(
           cleanupBranches: true,
         });
         expect(merged.status).toBe("merged");
+        expect(merged.detail.team.mergedAt).not.toBeNull();
         expect(merged.workers.every((w) => w.status === "merged" && w.cleanedUp)).toBe(true);
         expect(yield* fs.readFileString(path.join(repoRoot, "feature-a.txt"))).toBe("from a\n");
         expect(yield* fs.readFileString(path.join(repoRoot, "feature-b.txt"))).toBe("from b\n");
@@ -907,6 +913,25 @@ it.effect(
         const completed = yield* teams.completeTeam(created.team.id);
         expect(completed.team.status).toBe("completed");
         expect(archivedThreads).toEqual([workerThreadId]);
+
+        const deleted = yield* teams.deleteTeam(created.team.id);
+        expect(deleted).toEqual({ teamId: created.team.id, deleted: true });
+        expect(yield* teams.listTeams()).toEqual([]);
       }).pipe(Effect.provide(makeTestLayer(dbPath, { archivedThreads })));
     }),
+);
+
+it.effect("refuses deleting an active team until it is completed or cancelled", () =>
+  withTeamDb((dbPath) =>
+    Effect.gen(function* () {
+      const teams = yield* TeamService.TeamService;
+      const created = yield* teams.createTeam({
+        title: "Active team",
+        goal: "Protect active teams from accidental deletion",
+        projectId: PROJECT_ID,
+      });
+      const err = yield* teams.deleteTeam(created.team.id).pipe(Effect.flip);
+      expect(err.category).toBe("state_error");
+    }).pipe(Effect.provide(makeTestLayer(dbPath))),
+  ),
 );

@@ -106,6 +106,7 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.teamsReviewTask]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamsComplete]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamsCancel]: AuthOrchestrationOperateScope,
+  [WS_METHODS.teamsDelete]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamsMergePreview]: AuthOrchestrationReadScope,
   [WS_METHODS.teamsMerge]: AuthOrchestrationOperateScope,
   [WS_METHODS.teamsAnswerSetup]: AuthOrchestrationOperateScope,

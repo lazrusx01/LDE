@@ -120,6 +120,7 @@ export const TeamRun = Schema.Struct({
   createdAt: IsoDateTime,
   updatedAt: IsoDateTime,
   endedAt: Schema.NullOr(IsoDateTime),
+  mergedAt: Schema.optional(Schema.NullOr(IsoDateTime)),
 });
 export type TeamRun = typeof TeamRun.Type;
 
@@ -185,6 +186,17 @@ export const TeamCancelInput = Schema.Struct({
   reason: Schema.optional(Schema.String.check(Schema.isMaxLength(2_000))),
 });
 export type TeamCancelInput = typeof TeamCancelInput.Type;
+
+export const TeamDeleteInput = Schema.Struct({
+  teamId: TeamId,
+});
+export type TeamDeleteInput = typeof TeamDeleteInput.Type;
+
+export const TeamDeleteResult = Schema.Struct({
+  teamId: TeamId,
+  deleted: Schema.Boolean,
+});
+export type TeamDeleteResult = typeof TeamDeleteResult.Type;
 
 export const TeamCreateTaskSeed = Schema.Struct({
   id: Schema.optional(TeamTaskId),

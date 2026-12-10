@@ -1,5 +1,6 @@
-import { useAtomValue } from "@effect/atom-react";
+import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 import {
   EnvironmentId,
   TeamId,
@@ -20,8 +21,12 @@ import {
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { T, useGT, Var } from "gt-react";
 import {
+  AlertTriangleIcon,
   BotIcon,
+  CheckCircle2Icon,
   CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
   EyeIcon,
   GitBranchIcon,
   GitBranchPlusIcon,
@@ -29,13 +34,15 @@ import {
   PlusIcon,
   SendIcon,
   SquareIcon,
+  Trash2Icon,
   UsersIcon,
   XIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 import { isElectron } from "~/env";
 import { requestConfirmDialog } from "../../confirmDialog";
+import { cn } from "../../lib/utils";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { openTeamSetupModal } from "../../teamSetupBus";
 import {
@@ -60,6 +67,7 @@ import { ScrollArea } from "../ui/scroll-area";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { SidebarInset } from "../ui/sidebar";
 import { Textarea } from "../ui/textarea";
+import { toastManager } from "../ui/toast";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { ProviderModelSelector } from "./ProviderModelSelector";
 import { MergeTeamBranchesModal } from "./MergeTeamBranchesModal";
@@ -141,6 +149,65 @@ function formatTaskStatus(gt: ReturnType<typeof useGT>, task: TeamTask): string 
     case "cancelled":
       return gt`Cancelled`;
   }
+}
+
+function formatShortTime(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return null;
+  return new Intl.DateTimeFormat(undefined, {
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(date);
+}
+
+interface TeamMergeClassification {
+  readonly unmergedCount: number;
+  readonly cleanupOnlyCount: number;
+  readonly needsMerge: boolean;
+  readonly needsCleanupOnly: boolean;
+  readonly isMerged: boolean;
+}
+
+function classifyTeamMerge(
+  preview: TeamMergePreview | null,
+  mergedAt: string | null | undefined,
+  hasWorktreeMembers: boolean,
+  teamStatus: TeamStatus,
+): TeamMergeClassification {
+  if (!hasWorktreeMembers) {
+    return {
+      unmergedCount: 0,
+      cleanupOnlyCount: 0,
+      needsMerge: false,
+      needsCleanupOnly: false,
+      isMerged: mergedAt != null,
+    };
+  }
+  const unmergedCount =
+    preview?.workers.filter(
+      (w) => w.status === "ready" || w.status === "dirty" || w.status === "conflict",
+    ).length ?? 0;
+  const cleanupOnlyCount =
+    preview?.workers.filter((w) => w.status === "already_merged" || w.status === "missing")
+      .length ?? 0;
+  const needsMerge = preview !== null && (preview.mergeInProgress || unmergedCount > 0);
+  const needsCleanupOnly =
+    !needsMerge && preview !== null && cleanupOnlyCount > 0 && mergedAt == null;
+  const hasMergedIndicator =
+    preview !== null &&
+    (preview.workers.some((w) => w.status === "merged" || w.status === "cleaned") ||
+      (teamStatus === "completed" && preview.workers.length === 0));
+  const isMerged = mergedAt != null || (!needsMerge && !needsCleanupOnly && hasMergedIndicator);
+  return {
+    unmergedCount,
+    cleanupOnlyCount,
+    needsMerge,
+    needsCleanupOnly,
+    isMerged,
+  };
 }
 
 function TeamPromptBar({
@@ -1020,6 +1087,7 @@ function TeamDetailView({
   ) => void;
 }) {
   const gt = useGT();
+  const registry = useContext(RegistryContext);
   const providerGroups = useTeamProviderGroups(environmentId);
   const canOperate = useAtomValue(serverEnvironment.reviewTeamTask.permissionAtom(environmentId));
   const reviewTask = useAtomCommand(serverEnvironment.reviewTeamTask, {
@@ -1040,6 +1108,9 @@ function TeamDetailView({
   const cancelTeam = useAtomCommand(serverEnvironment.cancelTeam, {
     label: "team cancel",
   });
+  const deleteTeam = useAtomCommand(serverEnvironment.deleteTeam, {
+    label: "team delete",
+  });
   const getMergePreview = useAtomCommand(serverEnvironment.getTeamMergePreview, {
     label: "team merge preview",
   });
@@ -1049,22 +1120,61 @@ function TeamDetailView({
   const [showSpawnWorker, setShowSpawnWorker] = useState(false);
   const [showMergeModal, setShowMergeModal] = useState(false);
   const [loadingMergePreview, setLoadingMergePreview] = useState(false);
-  const [mergePreview, setMergePreview] = useState<TeamMergePreview | null>(null);
+  const [mergePreviewState, setMergePreviewState] = useState<{
+    readonly teamId: TeamId;
+    readonly updatedAt: string;
+    readonly preview: TeamMergePreview;
+  } | null>(null);
+  const [expandedGoalTeamId, setExpandedGoalTeamId] = useState<TeamId | null>(null);
+  const [expandedActivityTeamId, setExpandedActivityTeamId] = useState<TeamId | null>(null);
   const [promptTarget, setPromptTarget] = useState<PromptTarget>({ kind: "orchestrator" });
   const [reasonDrafts, setReasonDrafts] = useState<ReadonlyMap<string, string>>(() => new Map());
 
   const unresolvedCount = detail.tasks.filter(
     (task) => task.status !== "accepted" && task.status !== "cancelled",
   ).length;
+  const acceptedCount = detail.tasks.filter((task) => task.status === "accepted").length;
   const active = detail.team.status === "active";
   const activeMembers = detail.members.filter((member) => member.status !== "removed");
   const hasWorktreeMembers = detail.members.some(
     (member) => member.isolation === "worktree" && member.threadId !== null,
   );
+  const mergePreview =
+    mergePreviewState?.teamId === detail.team.id ? mergePreviewState.preview : null;
+  const mergeState = classifyTeamMerge(
+    mergePreview,
+    detail.team.mergedAt,
+    hasWorktreeMembers,
+    detail.team.status,
+  );
+  const isLongGoal = detail.team.goal.length > 220 || detail.team.goal.split("\n").length > 3;
+  const goalExpanded = expandedGoalTeamId === detail.team.id;
+  const activityExpanded = expandedActivityTeamId === detail.team.id;
   const activeInspected =
     inspectedSelection !== null && inspectedSelection.teamId === detail.team.id
       ? inspectedSelection
       : null;
+
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- query git worktree merge status for finished teams from server
+  useEffect(() => {
+    if (active || !canOperate || !hasWorktreeMembers) return;
+    let cancelled = false;
+    const { id: teamId, updatedAt } = detail.team;
+    void runAtomCommand(
+      registry,
+      serverEnvironment.getTeamMergePreview,
+      { environmentId, input: { teamId } },
+      { label: "team merge preview", reportFailure: false },
+    ).then((result) => {
+      if (cancelled) return;
+      if (result._tag === "Success") {
+        setMergePreviewState({ teamId, updatedAt, preview: result.value });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [active, canOperate, detail.team, environmentId, hasWorktreeMembers, registry]);
 
   const handleReview = async (taskId: TeamTaskId, decision: TeamAcceptanceDecision) => {
     if (busy) return;
@@ -1132,7 +1242,11 @@ function TeamDetailView({
     });
     setLoadingMergePreview(false);
     if (previewResult._tag === "Success") {
-      setMergePreview(previewResult.value);
+      setMergePreviewState({
+        teamId: detail.team.id,
+        updatedAt: detail.team.updatedAt,
+        preview: previewResult.value,
+      });
       return previewResult.value;
     }
     return null;
@@ -1149,7 +1263,13 @@ function TeamDetailView({
     const result = await completeTeam({ environmentId, input: { teamId: detail.team.id } });
     if (result._tag === "Success" && hasWorktreeMembers) {
       const preview = await refreshMergePreview();
-      if (preview !== null && preview.workers.some((worker) => worker.status !== "cleaned")) {
+      const nextMergeState = classifyTeamMerge(
+        preview,
+        result.value.team.mergedAt,
+        true,
+        result.value.team.status,
+      );
+      if (nextMergeState.needsMerge || nextMergeState.needsCleanupOnly) {
         setShowMergeModal(true);
       }
     }
@@ -1171,115 +1291,289 @@ function TeamDetailView({
     setBusy(false);
   };
 
+  const handleDelete = async () => {
+    if (busy) return;
+    const message = mergeState.needsMerge
+      ? gt`Remove team "${{ title: detail.team.title }}"? ${{ count: mergeState.unmergedCount }} worker branch(es) still have unmerged commits on disk.`
+      : gt`Remove finished team "${{ title: detail.team.title }}" from the Teams list? Your orchestrator thread remains in project history.`;
+    const confirmed = await (requestConfirmDialog(message, { variant: "destructive" }) ??
+      Promise.resolve(false));
+    if (!confirmed) return;
+    setBusy(true);
+    const result = await deleteTeam({ environmentId, input: { teamId: detail.team.id } });
+    setBusy(false);
+    if (result._tag === "Success") {
+      onInspectThread(null);
+      toastManager.add({
+        type: "success",
+        title: gt`Removed team ${{ title: detail.team.title }}`,
+      });
+    }
+  };
+
+  const taskCompletionPct =
+    detail.tasks.length > 0 ? Math.round((acceptedCount / detail.tasks.length) * 100) : 0;
+  const workingCount = activeMembers.filter((member) => member.status === "working").length;
+  const endedLabel = formatShortTime(detail.team.endedAt ?? detail.team.updatedAt);
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1">
       <ScrollArea className="min-h-0 flex-1">
-        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-6">
-          <section className="flex flex-wrap items-start justify-between gap-4 border-b border-border/70 pb-4">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-semibold text-foreground">{detail.team.title}</h2>
-                <Badge variant={teamStatusBadgeVariant(detail.team.status)}>
-                  {formatTeamStatus(gt, detail.team.status)}
-                </Badge>
-              </div>
-              <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">
-                {detail.team.goal}
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {detail.team.orchestratorThreadId !== null ? (
-                <Button
-                  size="xs"
-                  variant={
-                    activeInspected?.threadId === detail.team.orchestratorThreadId
-                      ? "default"
-                      : "outline"
-                  }
-                  onClick={() => {
-                    const orchId = detail.team.orchestratorThreadId;
-                    if (orchId === null) return;
-                    onInspectThread(
-                      activeInspected?.threadId === orchId
-                        ? null
-                        : { teamId: detail.team.id, threadId: orchId, label: gt`Orchestrator` },
-                    );
-                  }}
-                >
-                  <BotIcon />
-                  <T>Orchestrator</T>
-                </Button>
-              ) : null}
-              {!active && canOperate && hasWorktreeMembers ? (
-                <Button
-                  size="xs"
-                  variant="default"
-                  disabled={busy}
-                  onClick={() => void handleOpenMergeModal()}
-                >
-                  <GitBranchPlusIcon />
-                  <T>Merge branches</T>
-                </Button>
-              ) : null}
+        <div className="mx-auto flex w-full max-w-4xl flex-col gap-5 p-5 sm:p-6">
+          <section className="flex flex-col gap-3.5 border-b border-border/70 pb-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold tracking-tight text-foreground sm:text-lg">
+                    {detail.team.title}
+                  </h2>
+                  <Badge variant={teamStatusBadgeVariant(detail.team.status)}>
+                    {formatTeamStatus(gt, detail.team.status)}
+                  </Badge>
+                  {!active && hasWorktreeMembers && mergeState.isMerged ? (
+                    <Badge variant="success">
+                      <CheckCircle2Icon />
+                      <T>Merged</T>
+                    </Badge>
+                  ) : null}
+                </div>
 
-              {active && canOperate ? (
-                <>
+                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
+                  {detail.tasks.length > 0 ? (
+                    <div className="flex items-center gap-2">
+                      <div
+                        className="h-1.5 w-20 overflow-hidden rounded-full bg-muted"
+                        aria-hidden="true"
+                      >
+                        <div
+                          className="h-full rounded-full bg-success transition-[width]"
+                          style={{ width: `${taskCompletionPct}%` }}
+                        />
+                      </div>
+                      <span>
+                        <T>
+                          <Var>{acceptedCount}</Var>/<Var>{detail.tasks.length}</Var> tasks accepted
+                        </T>
+                      </span>
+                    </div>
+                  ) : null}
+                  <span>
+                    <T>
+                      <Var>{activeMembers.length}</Var> workers
+                    </T>
+                    {workingCount > 0 ? (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <T>
+                          <Var>{workingCount}</Var> working
+                        </T>
+                      </>
+                    ) : null}
+                  </span>
+                  {endedLabel ? (
+                    <span>
+                      {active ? (
+                        <T>
+                          Updated <Var>{endedLabel}</Var>
+                        </T>
+                      ) : (
+                        <T>
+                          Ended <Var>{endedLabel}</Var>
+                        </T>
+                      )}
+                    </span>
+                  ) : null}
+                </div>
+              </div>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {detail.team.orchestratorThreadId !== null ? (
                   <Button
                     size="xs"
-                    variant={showAddTask ? "secondary" : "outline"}
-                    onClick={() => setShowAddTask((open) => !open)}
+                    variant={
+                      activeInspected?.threadId === detail.team.orchestratorThreadId
+                        ? "default"
+                        : "outline"
+                    }
+                    onClick={() => {
+                      const orchId = detail.team.orchestratorThreadId;
+                      if (orchId === null) return;
+                      onInspectThread(
+                        activeInspected?.threadId === orchId
+                          ? null
+                          : { teamId: detail.team.id, threadId: orchId, label: gt`Orchestrator` },
+                      );
+                    }}
                   >
-                    <PlusIcon />
-                    <T>Add task</T>
+                    <BotIcon />
+                    <T>Orchestrator</T>
                   </Button>
-                  <Button
-                    size="xs"
-                    variant={showSpawnWorker ? "secondary" : "outline"}
-                    onClick={() => setShowSpawnWorker((open) => !open)}
-                  >
-                    <PlusIcon />
-                    <T>Spawn worker</T>
-                  </Button>
-                  <Button
-                    size="xs"
-                    variant="default"
-                    disabled={busy || unresolvedCount > 0}
-                    onClick={() => void handleComplete()}
-                  >
-                    <CheckIcon />
-                    <T>Complete</T>
-                  </Button>
+                ) : null}
+
+                {!active && canOperate ? (
                   <Button
                     size="xs"
                     variant="destructive-outline"
                     disabled={busy}
-                    onClick={() => void handleCancel()}
+                    onClick={() => void handleDelete()}
                   >
-                    <XIcon />
-                    <T>Cancel team</T>
+                    <Trash2Icon />
+                    <T>Delete team</T>
                   </Button>
-                </>
-              ) : null}
+                ) : null}
+
+                {active && canOperate ? (
+                  <>
+                    <Button
+                      size="xs"
+                      variant={showAddTask ? "secondary" : "outline"}
+                      onClick={() => setShowAddTask((open) => !open)}
+                    >
+                      <PlusIcon />
+                      <T>Add task</T>
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant={showSpawnWorker ? "secondary" : "outline"}
+                      onClick={() => setShowSpawnWorker((open) => !open)}
+                    >
+                      <PlusIcon />
+                      <T>Spawn worker</T>
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="default"
+                      disabled={busy || unresolvedCount > 0}
+                      onClick={() => void handleComplete()}
+                    >
+                      <CheckIcon />
+                      <T>Complete</T>
+                    </Button>
+                    <Button
+                      size="xs"
+                      variant="destructive-outline"
+                      disabled={busy}
+                      onClick={() => void handleCancel()}
+                    >
+                      <XIcon />
+                      <T>Cancel team</T>
+                    </Button>
+                  </>
+                ) : null}
+              </div>
             </div>
+
+            {detail.team.goal.trim().length > 0 ? (
+              <div className="rounded-lg border border-border/60 bg-muted/20 px-3.5 py-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-2xs font-semibold tracking-wide text-muted-foreground uppercase">
+                    <T>Brief</T>
+                  </span>
+                  {isLongGoal ? (
+                    <button
+                      type="button"
+                      className="inline-flex cursor-pointer items-center gap-1 text-2xs font-medium text-primary hover:underline"
+                      onClick={() =>
+                        setExpandedGoalTeamId((current) =>
+                          current === detail.team.id ? null : detail.team.id,
+                        )
+                      }
+                    >
+                      {goalExpanded ? (
+                        <>
+                          <ChevronUpIcon className="size-3" />
+                          <T>Show less</T>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDownIcon className="size-3" />
+                          <T>Show full brief</T>
+                        </>
+                      )}
+                    </button>
+                  ) : null}
+                </div>
+                <p
+                  className={cn(
+                    "mt-1 whitespace-pre-wrap text-xs leading-relaxed text-foreground/85",
+                    isLongGoal && !goalExpanded && "line-clamp-3",
+                  )}
+                >
+                  {detail.team.goal}
+                </p>
+              </div>
+            ) : null}
           </section>
 
-          {!active && canOperate && hasWorktreeMembers && detail.team.status === "completed" ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/80 bg-card px-4 py-3">
+          {!active && canOperate && hasWorktreeMembers && mergeState.needsMerge ? (
+            <div
+              className={cn(
+                "flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3",
+                mergePreview?.mergeInProgress
+                  ? "border-warning/50 bg-warning/10"
+                  : "border-primary/30 bg-primary/5",
+              )}
+            >
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 text-xs font-medium text-foreground">
-                  <GitBranchPlusIcon className="size-3.5 text-primary" />
-                  <T>Merge worker branches &amp; clean up</T>
+                  {mergePreview?.mergeInProgress ? (
+                    <AlertTriangleIcon className="size-3.5 text-warning-foreground" />
+                  ) : (
+                    <GitBranchPlusIcon className="size-3.5 text-primary" />
+                  )}
+                  {mergePreview?.mergeInProgress ? (
+                    <T>Merge paused on conflict</T>
+                  ) : (
+                    <T>
+                      <Var>{mergeState.unmergedCount}</Var> worker branch(es) ready to merge
+                    </T>
+                  )}
                 </div>
                 <p className="mt-0.5 text-2xs text-muted-foreground">
-                  <T>
-                    Safely merge finished coworker branches into your parent branch, resolve any
-                    conflicts, and delete old worker branches once verified.
-                  </T>
+                  {mergePreview?.targetBranch ? (
+                    <T>
+                      Merge finished coworker commits into{" "}
+                      <span className="font-mono text-foreground">
+                        <Var>{mergePreview.targetBranch}</Var>
+                      </span>{" "}
+                      and clean up worker worktrees.
+                    </T>
+                  ) : (
+                    <T>
+                      Review finished coworker commits, merge into your parent branch, and clean up
+                      worker worktrees.
+                    </T>
+                  )}
                 </p>
               </div>
               <Button size="xs" disabled={busy} onClick={() => void handleOpenMergeModal()}>
                 <GitBranchPlusIcon />
-                <T>Review &amp; merge</T>
+                {mergePreview?.mergeInProgress ? <T>Resolve merge</T> : <T>Review &amp; merge</T>}
+              </Button>
+            </div>
+          ) : !active && canOperate && hasWorktreeMembers && mergeState.needsCleanupOnly ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/70 bg-card px-4 py-2.5">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+                  <CheckCircle2Icon className="size-3.5 text-success" />
+                  <T>Commits already merged; leftover branches on disk</T>
+                </div>
+                <p className="mt-0.5 text-2xs text-muted-foreground">
+                  <T>
+                    <Var>{mergeState.cleanupOnlyCount}</Var> merged worker branch(es) can be cleaned
+                    up safely.
+                  </T>
+                </p>
+              </div>
+              <Button
+                size="xs"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void handleOpenMergeModal()}
+              >
+                <Trash2Icon />
+                <T>Clean up branches</T>
               </Button>
             </div>
           ) : null}
@@ -1407,10 +1701,32 @@ function TeamDetailView({
 
           {detail.messages.length > 0 ? (
             <section>
-              <h3 className="mb-2.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                <T>Board activity</T>
-              </h3>
-              <div className="flex flex-col gap-1.5 rounded-lg border border-border/70 bg-card p-3">
+              <div className="mb-2.5 flex items-center justify-between">
+                <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  <T>
+                    Board activity (<Var>{detail.messages.length}</Var>)
+                  </T>
+                </h3>
+                {detail.messages.length > 8 ? (
+                  <button
+                    type="button"
+                    className="cursor-pointer text-2xs font-medium text-primary hover:underline"
+                    onClick={() =>
+                      setExpandedActivityTeamId((current) =>
+                        current === detail.team.id ? null : detail.team.id,
+                      )
+                    }
+                  >
+                    {activityExpanded ? <T>Collapse log</T> : <T>Show all</T>}
+                  </button>
+                ) : null}
+              </div>
+              <div
+                className={cn(
+                  "flex flex-col gap-1.5 rounded-lg border border-border/70 bg-card p-3",
+                  !activityExpanded && detail.messages.length > 8 && "max-h-64 overflow-y-auto",
+                )}
+              >
                 {detail.messages.map((message) => (
                   <div
                     key={message.id}
@@ -1422,7 +1738,7 @@ function TeamDetailView({
                         <span className="text-muted-foreground"> → {message.to}</span>
                       ) : null}
                       {message.taskId ? (
-                        <span className="ml-1.5 font-mono text-muted-foreground">
+                        <span className="ml-1.5 font-mono text-2xs text-muted-foreground">
                           [{message.taskId}]
                         </span>
                       ) : null}
@@ -1460,6 +1776,7 @@ function TeamDetailView({
           onOpenOrchestrator={(threadId, label) =>
             onInspectThread({ teamId: detail.team.id, threadId, label })
           }
+          onTeamDeleted={() => onInspectThread(null)}
         />
       ) : null}
     </div>
@@ -1469,50 +1786,99 @@ function TeamDetailView({
 function TeamListItem({
   summary,
   selected,
+  canDelete,
+  busy,
   onSelect,
+  onDelete,
 }: {
   readonly summary: TeamSummary;
   readonly selected: boolean;
+  readonly canDelete: boolean;
+  readonly busy: boolean;
   readonly onSelect: () => void;
+  readonly onDelete: () => void;
 }) {
   const gt = useGT();
+  const isFinished = summary.team.status !== "active";
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={`flex w-full cursor-pointer flex-col gap-1.5 rounded-lg border p-3 text-left transition-colors ${
-        selected ? "border-primary/50 bg-accent/60" : "border-border/60 bg-card hover:bg-accent/30"
-      }`}
+    <div
+      className={cn(
+        "group relative flex w-full flex-col rounded-lg border transition-colors",
+        selected ? "border-primary/50 bg-accent/60" : "border-border/60 bg-card hover:bg-accent/30",
+      )}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-medium text-foreground">{summary.team.title}</span>
-        <Badge size="sm" variant={teamStatusBadgeVariant(summary.team.status)}>
-          {formatTeamStatus(gt, summary.team.status)}
-        </Badge>
-      </div>
-      <p className="line-clamp-2 text-xs text-muted-foreground">{summary.team.goal}</p>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span>
-          <T>
-            <Var>{summary.counts.accepted}</Var>/<Var>{summary.counts.total}</Var> accepted
-          </T>
-        </span>
-        {summary.counts.handoff > 0 ? (
-          <Badge size="sm" variant="warning">
-            <T>
-              <Var>{summary.counts.handoff}</Var> handoff
-            </T>
-          </Badge>
-        ) : null}
-        {summary.activeMemberCount > 0 ? (
-          <Badge size="sm" variant="info">
-            <T>
-              <Var>{summary.activeMemberCount}</Var> working
-            </T>
-          </Badge>
-        ) : null}
-      </div>
-    </button>
+      <button
+        type="button"
+        onClick={onSelect}
+        className="flex w-full cursor-pointer flex-col gap-1.5 p-3 text-left"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <span className="line-clamp-1 min-w-0 flex-1 text-sm font-medium text-foreground">
+            {summary.team.title}
+          </span>
+          <div className="flex shrink-0 items-center gap-1">
+            {summary.team.mergedAt != null ? (
+              <Badge size="sm" variant="success">
+                <T>Merged</T>
+              </Badge>
+            ) : null}
+            <Badge size="sm" variant={teamStatusBadgeVariant(summary.team.status)}>
+              {formatTeamStatus(gt, summary.team.status)}
+            </Badge>
+          </div>
+        </div>
+        <p className="line-clamp-2 text-xs text-muted-foreground">{summary.team.goal}</p>
+        <div
+          className={cn(
+            "flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground",
+            canDelete && isFinished && "pr-7",
+          )}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            <span>
+              <T>
+                <Var>{summary.counts.accepted}</Var>/<Var>{summary.counts.total}</Var> accepted
+              </T>
+            </span>
+            {summary.counts.handoff > 0 ? (
+              <Badge size="sm" variant="warning">
+                <T>
+                  <Var>{summary.counts.handoff}</Var> handoff
+                </T>
+              </Badge>
+            ) : null}
+            {summary.activeMemberCount > 0 ? (
+              <Badge size="sm" variant="info">
+                <T>
+                  <Var>{summary.activeMemberCount}</Var> working
+                </T>
+              </Badge>
+            ) : null}
+          </div>
+        </div>
+      </button>
+      {canDelete && isFinished ? (
+        <div
+          className={cn(
+            "absolute right-2 bottom-2 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100",
+            selected ? "opacity-70" : "opacity-0",
+          )}
+        >
+          <Button
+            size="icon-xs"
+            variant="ghost-destructive"
+            disabled={busy}
+            aria-label={gt`Delete team ${{ title: summary.team.title }}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onDelete();
+            }}
+          >
+            <Trash2Icon className="size-3.5" />
+          </Button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -1537,11 +1903,16 @@ export function TeamsPage() {
         null);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const [listBusy, setListBusy] = useState(false);
   const [inspectedSelection, setInspectedSelection] = useState<{
     readonly teamId: TeamId;
     readonly threadId: ThreadId;
     readonly label: string;
   } | null>(null);
+  const canOperate = useAtomValue(serverEnvironment.reviewTeamTask.permissionAtom(environmentId));
+  const deleteTeam = useAtomCommand(serverEnvironment.deleteTeam, {
+    label: "team delete",
+  });
 
   const liveTeams = useEnvironmentQuery(
     environmentId === null ? null : serverEnvironment.teamsLive({ environmentId, input: {} }),
@@ -1551,6 +1922,7 @@ export function TeamsPage() {
     statusFilter === "all"
       ? allTeams
       : allTeams.filter((entry) => entry.team.status === statusFilter);
+  const finishedVisibleTeams = visibleTeams.filter((entry) => entry.team.status !== "active");
   const selectedTeamId =
     search.team !== undefined && visibleTeams.some((entry) => entry.team.id === search.team)
       ? TeamId.make(search.team)
@@ -1561,6 +1933,54 @@ export function TeamsPage() {
       ? null
       : serverEnvironment.teamDetail({ environmentId, input: { teamId: selectedTeamId } }),
   );
+
+  const handleDeleteListedTeam = async (summary: TeamSummary) => {
+    if (environmentId === null || listBusy || summary.team.status === "active") return;
+    const confirmed = await (requestConfirmDialog(
+      gt`Remove finished team "${{ title: summary.team.title }}" from the Teams list? Your orchestrator thread remains in project history.`,
+      { variant: "destructive" },
+    ) ?? Promise.resolve(false));
+    if (!confirmed) return;
+    setListBusy(true);
+    const result = await deleteTeam({ environmentId, input: { teamId: summary.team.id } });
+    setListBusy(false);
+    if (result._tag === "Success") {
+      if (inspectedSelection?.teamId === summary.team.id) {
+        setInspectedSelection(null);
+      }
+      toastManager.add({
+        type: "success",
+        title: gt`Removed team ${{ title: summary.team.title }}`,
+      });
+    }
+  };
+
+  const handleClearFinished = async () => {
+    if (environmentId === null || listBusy || finishedVisibleTeams.length === 0) return;
+    const confirmed = await (requestConfirmDialog(
+      gt`Remove ${{ count: finishedVisibleTeams.length }} finished team(s) from the Teams list? Orchestrator threads remain in project history.`,
+      { variant: "destructive" },
+    ) ?? Promise.resolve(false));
+    if (!confirmed) return;
+    setListBusy(true);
+    let deletedCount = 0;
+    for (const entry of finishedVisibleTeams) {
+      const result = await deleteTeam({ environmentId, input: { teamId: entry.team.id } });
+      if (result._tag === "Success") {
+        deletedCount += 1;
+        if (inspectedSelection?.teamId === entry.team.id) {
+          setInspectedSelection(null);
+        }
+      }
+    }
+    setListBusy(false);
+    if (deletedCount > 0) {
+      toastManager.add({
+        type: "success",
+        title: gt`Removed ${{ count: deletedCount }} finished team(s)`,
+      });
+    }
+  };
 
   const selectTeam = (teamId: TeamId) =>
     void navigate({
@@ -1634,6 +2054,9 @@ export function TeamsPage() {
               <Toggle value="completed" size="xs">
                 <T>Completed</T>
               </Toggle>
+              <Toggle value="cancelled" size="xs">
+                <T>Cancelled</T>
+              </Toggle>
             </ToggleGroup>
             {environmentId !== null ? (
               <Button
@@ -1682,6 +2105,24 @@ export function TeamsPage() {
         ) : (
           <div className="flex min-h-0 min-w-0 flex-1">
             <aside className="flex w-72 shrink-0 flex-col border-r border-border/70">
+              <div className="flex items-center justify-between border-b border-border/60 px-3 py-2">
+                <span className="text-2xs font-medium text-muted-foreground">
+                  <T>
+                    <Var>{visibleTeams.length}</Var> teams
+                  </T>
+                </span>
+                {canOperate && finishedVisibleTeams.length > 0 ? (
+                  <Button
+                    size="xs"
+                    variant="ghost"
+                    disabled={listBusy}
+                    onClick={() => void handleClearFinished()}
+                  >
+                    <Trash2Icon />
+                    <T>Clear finished</T>
+                  </Button>
+                ) : null}
+              </div>
               <ScrollArea className="min-h-0 flex-1">
                 <div className="flex flex-col gap-2 p-3">
                   {visibleTeams.map((summary) => (
@@ -1689,7 +2130,10 @@ export function TeamsPage() {
                       key={summary.team.id}
                       summary={summary}
                       selected={summary.team.id === selectedTeamId}
+                      canDelete={canOperate}
+                      busy={listBusy}
                       onSelect={() => selectTeam(summary.team.id)}
+                      onDelete={() => void handleDeleteListedTeam(summary)}
                     />
                   ))}
                 </div>

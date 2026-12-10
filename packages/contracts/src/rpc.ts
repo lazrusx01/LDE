@@ -492,6 +492,8 @@ import {
   TeamCancelTaskRpcInput,
   TeamCompleteInput,
   TeamCreateRpcInput,
+  TeamDeleteInput,
+  TeamDeleteResult,
   TeamDetail,
   TeamDispatchMemberRpcInput,
   TeamGetInput,
@@ -754,6 +756,7 @@ export const WS_METHODS = {
   teamsReviewTask: "teams.reviewTask",
   teamsComplete: "teams.complete",
   teamsCancel: "teams.cancel",
+  teamsDelete: "teams.delete",
   teamsMergePreview: "teams.mergePreview",
   teamsMerge: "teams.merge",
   teamsSetupSubscribe: "teams.setupSubscribe",
@@ -2763,6 +2766,12 @@ const WsTeamsCancelRpc = Rpc.make(WS_METHODS.teamsCancel, {
   error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
 });
 
+const WsTeamsDeleteRpc = Rpc.make(WS_METHODS.teamsDelete, {
+  payload: TeamDeleteInput,
+  success: TeamDeleteResult,
+  error: Schema.Union([TeamRequestError, EnvironmentAuthorizationError]),
+});
+
 const WsTeamsMergePreviewRpc = Rpc.make(WS_METHODS.teamsMergePreview, {
   payload: TeamMergePreviewInput,
   success: TeamMergePreview,
@@ -3048,6 +3057,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsTeamsReviewTaskRpc,
   WsTeamsCompleteRpc,
   WsTeamsCancelRpc,
+  WsTeamsDeleteRpc,
   WsTeamsMergePreviewRpc,
   WsTeamsMergeRpc,
   WsTeamsSetupSubscribeRpc,

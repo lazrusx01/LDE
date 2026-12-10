@@ -16,6 +16,7 @@ import * as Stream from "effect/Stream";
 import * as ThreadLaunchService from "../../../orchestration-v2/ThreadLaunchService.ts";
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";
 import TeamsMigration from "../../../persistence/Migrations/134_Teams.ts";
+import TeamMergedAtMigration from "../../../persistence/Migrations/136_TeamMergedAt.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import * as ProviderRegistry from "../../../provider/ProviderRegistry.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
@@ -58,7 +59,9 @@ const baseScope: McpInvocationContext.McpInvocationScope = {
 
 const makeHarnessLayer = () => {
   const database = NodeSqliteClient.layer({ filename: ":memory:" });
-  const migrated = Layer.effectDiscard(TeamsMigration).pipe(Layer.provide(database));
+  const migrated = Layer.effectDiscard(Effect.andThen(TeamsMigration, TeamMergedAtMigration)).pipe(
+    Layer.provide(database),
+  );
   const threads = makeThreadsLayer();
   const teams = TeamService.layer.pipe(
     Layer.provideMerge(

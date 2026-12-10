@@ -22174,6 +22174,10 @@
     " again from the update button."
   ],
   "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
+  "d23db858d80c7609": ["Removed team ", ["title"]],
+  "26444dda2d5ef4f8": "Merged branches & removed team",
+  "3534270a8afe76e2": "Branches up to date, removed team",
+  "ede5ce87a0f6e313": ["Team \"", ["title"], "\" was merged into ", ["branch"], "."],
   "adcdebb62f850ca1": "target branch",
   "cd5ecc149906cb2e": "Ready to merge",
   "9811b87d084c5161": "Uncommitted edits",
@@ -22300,10 +22304,15 @@
     " ",
     "containing all merged worker commits."
   ],
+  "ac604358f82e0ce7": "Remove team after merge",
+  "de052d1a8bc52313": "Deletes this finished team from the Teams list once merged cleanly. Your orchestrator thread remains in project history.",
   "6af3c04672ac11fb": "Abort merge",
   "58a5c868b9f11e9c": "Ask orchestrator to resolve",
   "db785a259fc15675": "Retry / continue merge",
   "56ad0c95fe8728a2": "Create Pull Request",
+  "40cb13915893d3cc": "Delete team & close",
+  "d94af21398a0ba7b": "Delete team",
+  "a9fa4aeb3232640c": "Keep team",
   "cd3b26d53d362d93": "Keep branches",
   "c40f793bd0747106": "Merge & clean up",
   "752c2c81c45d73c4": "Merge branches",
@@ -22379,6 +22388,25 @@
   "338818322791c5be": "Changes requested by user",
   "d02ca3f24018a8d9": "Cancelled by user",
   "8c2127454b02c8c9": ["Cancel team ", ["title"], "? Active worker threads will be stopped."],
+  "280806ff1f3ca5ea": [
+    "Remove team \"",
+    ["title"],
+    "\"? ",
+    ["count"],
+    " worker branch(es) still have unmerged commits on disk."
+  ],
+  "3eb6b023a13c7da5": [
+    "Remove finished team \"",
+    ["title"],
+    "\" from the Teams list? Your orchestrator thread remains in project history."
+  ],
+  "093180aa830cde18": ["Delete team ", ["title"]],
+  "9d855684a9438098": [
+    "Remove ",
+    ["count"],
+    " finished team(s) from the Teams list? Orchestrator threads remain in project history."
+  ],
+  "f8417782a3c2d02f": ["Removed ", ["count"], " finished team(s)"],
   "f74bc679bfde4ead": "Teams breadcrumb",
   "e2409a74e480d0c1": "Blocked",
   "9f6c523d5c8281ea": "In progress",
@@ -22406,11 +22434,84 @@
     },
     "):"
   ],
+  "a76a071c564dd82b": "Merged",
+  "19b96c52a1447d51": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "/",
+    {
+      "i": 2,
+      "v": "v"
+    },
+    " tasks accepted"
+  ],
+  "8b33db42d8410b82": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " workers"
+  ],
+  "96e533d1e8319bf6": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " working"
+  ],
+  "960c52b8d97eea57": [
+    "Updated ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "51442898498180c2": [
+    "Ended ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "04cfc0a0f896cfa6": "Complete",
   "ce9b50637b688736": "Cancel team",
-  "b166a80a33a6e496": "Merge worker branches & clean up",
-  "98077cce60f6ab80": "Safely merge finished coworker branches into your parent branch, resolve any conflicts, and delete old worker branches once verified.",
+  "87d0b7005cf0bc62": "Brief",
+  "865207be4b43ffca": "Show full brief",
+  "719994d054eb523d": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " worker branch(es) ready to merge"
+  ],
+  "6980d561042d3a1b": [
+    "Merge finished coworker commits into",
+    " ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": {
+        "i": 2,
+        "v": "v"
+      }
+    },
+    " ",
+    "and clean up worker worktrees."
+  ],
+  "e16b438bebe2710f": "Review finished coworker commits, merge into your parent branch, and clean up worker worktrees.",
+  "7f6f52d89c5555ff": "Resolve merge",
   "5b86eef49abb9605": "Review & merge",
+  "4cd692a2aee78436": "Commits already merged; leftover branches on disk",
+  "034eff9a45364682": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " merged worker branch(es) can be cleaned up safely."
+  ],
+  "f92e69f59b2a3ed2": "Clean up branches",
   "76c7623b2b19c3e0": [
     "Workers (",
     {
@@ -22429,7 +22530,16 @@
     ")"
   ],
   "316f47ce25f0547c": "No tasks added yet.",
-  "e06fabd631520f3b": "Board activity",
+  "fde1866da3332018": [
+    "Board activity (",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    ")"
+  ],
+  "a9230c50e6cbf8a6": "Collapse log",
+  "6bc7d41e095831d3": "Visa alla",
   "0be07d8a1879644c": [
     {
       "i": 1,
@@ -22449,20 +22559,22 @@
     },
     " handoff"
   ],
-  "96e533d1e8319bf6": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " working"
-  ],
   "27db937cba80a4da": "Teams",
   "a65ad03dda72be9a": "All",
   "2543655df54b5176": "Active",
   "496f4b9a48eba645": "Completed",
+  "fdbef417d4c9a964": "Cancelled",
   "08a475d59d367320": "New team",
   "98fe2f219ee8b259": "No agent teams yet",
   "7a6e29b391c228b7": "Create a team here to launch an orchestrator and coordinate hidden worktree workers across a shared task graph.",
+  "c2f59272db3d5871": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " teams"
+  ],
+  "b8fcc78731732ec1": "Clear finished",
   "7346c28a1121e424": "Loading team...",
   "aed147971ae54e39": "Kunde inte kopiera",
   "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
@@ -22957,7 +23069,6 @@
   "1513a15edb785f58": "Tillbaka till körningen",
   "a9daa49a2cea608e": "Tillbaka till frågan",
   "b46c8cabe10d10dc": "Vad körningen gjorde",
-  "6bc7d41e095831d3": "Visa alla",
   "fab2b840662befd1": "tillbaka till beslutet",
   "10adc9b6e0f77f91": "tillbaka till körningen",
   "63b70a451c08e1aa": "tillbaka till listan",

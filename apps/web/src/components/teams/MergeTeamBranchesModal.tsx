@@ -36,7 +36,27 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Switch } from "../ui/switch";
+import { toastManager } from "../ui/toast";
 import { extractCommandError } from "./teamModelOptions";
+
+const AUTO_DELETE_STORAGE_KEY = "t3:teams:autoDeleteAfterMerge";
+
+function readAutoDeletePreference(): boolean {
+  try {
+    const raw = window.localStorage.getItem(AUTO_DELETE_STORAGE_KEY);
+    return raw === null ? true : raw === "true";
+  } catch {
+    return true;
+  }
+}
+
+function writeAutoDeletePreference(value: boolean): void {
+  try {
+    window.localStorage.setItem(AUTO_DELETE_STORAGE_KEY, value ? "true" : "false");
+  } catch {
+    // Ignore storage quota / privacy mode errors.
+  }
+}
 
 function workerStatusBadgeVariant(
   status: TeamWorkerBranchStatus,
@@ -176,6 +196,7 @@ export function MergeTeamBranchesModal({
   loadingPreview,
   onRefreshPreview,
   onOpenOrchestrator,
+  onTeamDeleted,
 }: {
   readonly environmentId: EnvironmentId;
   readonly detail: TeamDetail;
@@ -185,16 +206,21 @@ export function MergeTeamBranchesModal({
   readonly loadingPreview: boolean;
   readonly onRefreshPreview: () => Promise<void>;
   readonly onOpenOrchestrator: (threadId: ThreadId, label: string) => void;
+  readonly onTeamDeleted?: () => void;
 }) {
   const gt = useGT();
   const mergeBranches = useAtomCommand(serverEnvironment.mergeTeamBranches, {
     label: "team merge branches",
+  });
+  const deleteTeam = useAtomCommand(serverEnvironment.deleteTeam, {
+    label: "team delete",
   });
 
   const [commitDirtyWorkers, setCommitDirtyWorkers] = useState(true);
   const [cleanupBranches, setCleanupBranches] = useState(true);
   const [autoResolveConflicts, setAutoResolveConflicts] = useState(true);
   const [createPullRequest, setCreatePullRequest] = useState(false);
+  const [deleteTeamAfterMerge, setDeleteTeamAfterMerge] = useState(readAutoDeletePreference);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [mergeResult, setMergeResult] = useState<TeamMergeResult | null>(null);
@@ -234,6 +260,27 @@ export function MergeTeamBranchesModal({
     void onRefreshPreview();
   }, [detail.team.updatedAt, hasConflictState, onRefreshPreview, open]);
 
+  const handleDeleteTeam = async () => {
+    if (busy) return;
+    setBusy(true);
+    setErrorMessage(null);
+    const deleted = await deleteTeam({
+      environmentId,
+      input: { teamId: detail.team.id },
+    });
+    setBusy(false);
+    if (deleted._tag === "Failure") {
+      setErrorMessage(extractCommandError(deleted.cause));
+      return;
+    }
+    toastManager.add({
+      type: "success",
+      title: gt`Removed team ${{ title: detail.team.title }}`,
+    });
+    onOpenChange(false);
+    onTeamDeleted?.();
+  };
+
   const runMerge = async (options: {
     readonly abortInProgressMerge?: boolean;
     readonly askOrchestratorToResolve?: boolean;
@@ -256,11 +303,45 @@ export function MergeTeamBranchesModal({
         ...(shouldAskOrchestrator ? { askOrchestratorToResolve: true } : {}),
       },
     });
-    setBusy(false);
     if (result._tag === "Failure") {
+      setBusy(false);
       setErrorMessage(extractCommandError(result.cause));
       return;
     }
+    const cleanSuccess =
+      (result.value.status === "merged" || result.value.status === "no_changes") &&
+      !result.value.workers.some((w) => w.status === "error" || w.status === "conflicted");
+    if (
+      deleteTeamAfterMerge &&
+      cleanSuccess &&
+      !options.abortInProgressMerge &&
+      !options.createPullRequestOverride &&
+      result.value.pullRequestUrl === null &&
+      result.value.pullRequestError === null
+    ) {
+      const deleted = await deleteTeam({
+        environmentId,
+        input: { teamId: detail.team.id },
+      });
+      setBusy(false);
+      if (deleted._tag === "Success") {
+        toastManager.add({
+          type: "success",
+          title:
+            result.value.status === "merged"
+              ? gt`Merged branches & removed team`
+              : gt`Branches up to date, removed team`,
+          description:
+            result.value.targetBranch !== null
+              ? gt`Team "${{ title: detail.team.title }}" was merged into ${{ branch: result.value.targetBranch }}.`
+              : undefined,
+        });
+        onOpenChange(false);
+        onTeamDeleted?.();
+        return;
+      }
+    }
+    setBusy(false);
     setMergeResult(result.value);
     if (
       shouldAskOrchestrator &&
@@ -529,6 +610,29 @@ export function MergeTeamBranchesModal({
                     />
                   </label>
                 ) : null}
+
+                <label className="flex cursor-pointer items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                      <Trash2Icon className="size-3.5 text-muted-foreground" />
+                      <T>Remove team after merge</T>
+                    </div>
+                    <div className="text-2xs text-muted-foreground">
+                      <T>
+                        Deletes this finished team from the Teams list once merged cleanly. Your
+                        orchestrator thread remains in project history.
+                      </T>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={deleteTeamAfterMerge}
+                    onCheckedChange={(checked) => {
+                      setDeleteTeamAfterMerge(checked);
+                      writeAutoDeletePreference(checked);
+                    }}
+                    size="sm"
+                  />
+                </label>
               </div>
             ) : null}
           </div>
@@ -575,8 +679,22 @@ export function MergeTeamBranchesModal({
                   <T>Create Pull Request</T>
                 </Button>
               ) : null}
-              <Button size="sm" onClick={() => onOpenChange(false)}>
-                <T>Done</T>
+              <Button
+                size="sm"
+                variant={deleteTeamAfterMerge ? "default" : "destructive-outline"}
+                disabled={busy}
+                onClick={() => void handleDeleteTeam()}
+              >
+                <Trash2Icon />
+                {deleteTeamAfterMerge ? <T>Delete team &amp; close</T> : <T>Delete team</T>}
+              </Button>
+              <Button
+                size="sm"
+                variant={deleteTeamAfterMerge ? "outline" : "default"}
+                disabled={busy}
+                onClick={() => onOpenChange(false)}
+              >
+                {deleteTeamAfterMerge ? <T>Keep team</T> : <T>Done</T>}
               </Button>
             </>
           ) : (

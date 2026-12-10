@@ -205,6 +205,7 @@ interface TeamRow {
   readonly created_at: string;
   readonly updated_at: string;
   readonly ended_at: string | null;
+  readonly merged_at: string | null;
 }
 
 interface TeamMemberRow {
@@ -293,6 +294,7 @@ function decodeTeamRun(row: TeamRow): TeamRun {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     endedAt: row.ended_at,
+    mergedAt: row.merged_at,
   };
 }
 
@@ -578,6 +580,9 @@ export class TeamService extends Context.Service<
       readonly teamId: TeamId;
       readonly reason?: string | undefined;
     }) => Effect.Effect<TeamDetail, TeamError>;
+    readonly deleteTeam: (
+      teamId: TeamId,
+    ) => Effect.Effect<{ readonly teamId: TeamId; readonly deleted: boolean }, TeamError>;
     readonly getMergePreview: (teamId: TeamId) => Effect.Effect<TeamMergePreview, TeamError>;
     readonly mergeTeamBranches: (
       input: TeamMergeRpcInput,
@@ -671,7 +676,7 @@ const make = Effect.gen(function* () {
 
   const loadTeamRow = Effect.fn("TeamService.loadTeamRow")(function* (teamId: TeamId) {
     const rows = yield* sql<TeamRow>`
-      SELECT team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at
+      SELECT team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at, merged_at
       FROM teams
       WHERE team_id = ${teamId}
     `.pipe(Effect.mapError(mapPersistence("loadTeamRow")));
@@ -746,7 +751,7 @@ const make = Effect.gen(function* () {
     readonly orchestratorThreadId?: ThreadId | undefined;
   }) {
     const rows = yield* sql<TeamRow>`
-      SELECT team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at
+      SELECT team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at, merged_at
       FROM teams
       ORDER BY updated_at DESC, created_at DESC
     `.pipe(Effect.mapError(mapPersistence("listTeams")));
@@ -795,7 +800,7 @@ const make = Effect.gen(function* () {
     threadId: ThreadId,
   ) {
     const orchestratorRows = yield* sql<TeamRow>`
-      SELECT team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at
+      SELECT team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at, merged_at
       FROM teams
       WHERE orchestrator_thread_id = ${threadId}
       ORDER BY CASE WHEN status = 'active' THEN 0 ELSE 1 END, updated_at DESC
@@ -897,7 +902,7 @@ const make = Effect.gen(function* () {
         Effect.gen(function* () {
           yield* sql`
             INSERT INTO teams (
-              team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at
+              team_id, title, goal, project_id, orchestrator_thread_id, status, created_at, updated_at, ended_at, merged_at
             ) VALUES (
               ${teamId},
               ${input.title},
@@ -907,6 +912,7 @@ const make = Effect.gen(function* () {
               ${"active"},
               ${now},
               ${now},
+              ${null},
               ${null}
             )
           `;
@@ -2386,6 +2392,38 @@ const make = Effect.gen(function* () {
     return yield* loadDetailInSql(input.teamId);
   });
 
+  const deleteTeam = Effect.fn("TeamService.deleteTeam")(function* (teamId: TeamId) {
+    const detail = yield* loadDetailInSql(teamId);
+    if (detail.team.status === "active") {
+      return yield* teamErr(
+        "state_error",
+        `Cannot delete active team ${teamId}. Complete or cancel it first.`,
+      );
+    }
+    yield* archiveWorkerThreads(detail.members, detail.team.orchestratorThreadId);
+    for (const [requestId, entry] of pendingSetupRequests.entries()) {
+      if (entry.request.teamId !== teamId) continue;
+      pendingSetupRequests.delete(requestId);
+      yield* Deferred.succeed(entry.deferred, {
+        approved: false,
+        reason: "Team deleted.",
+      }).pipe(Effect.ignore);
+    }
+    yield* notifySetupSubscribers;
+    yield* sql
+      .withTransaction(
+        Effect.gen(function* () {
+          yield* sql`DELETE FROM team_messages WHERE team_id = ${teamId}`;
+          yield* sql`DELETE FROM team_tasks WHERE team_id = ${teamId}`;
+          yield* sql`DELETE FROM team_members WHERE team_id = ${teamId}`;
+          yield* sql`DELETE FROM teams WHERE team_id = ${teamId}`;
+        }),
+      )
+      .pipe(Effect.mapError(mapPersistence("deleteTeam")));
+    yield* notifySubscribers;
+    return { teamId, deleted: true };
+  });
+
   const spawnApprovedMembers = Effect.fn("TeamService.spawnApprovedMembers")(function* (
     teamId: TeamId,
     members: ReadonlyArray<TeamSetupMemberDecision>,
@@ -2598,6 +2636,18 @@ const make = Effect.gen(function* () {
         ),
         catchPersistence("mergeNote"),
       ),
+    markTeamMerged: (teamId) =>
+      isoNow.pipe(
+        Effect.flatMap(
+          (now) =>
+            sql`
+              UPDATE teams
+              SET merged_at = COALESCE(merged_at, ${now}), updated_at = ${now}
+              WHERE team_id = ${teamId}
+            `,
+        ),
+        catchPersistence("markTeamMerged"),
+      ),
     notifySubscribers,
   });
 
@@ -2620,6 +2670,7 @@ const make = Effect.gen(function* () {
     postNote,
     completeTeam,
     cancelTeam,
+    deleteTeam,
     getMergePreview: teamMerge.previewMerge,
     mergeTeamBranches: teamMerge.mergeTeamBranches,
     requestInteractiveSetup,

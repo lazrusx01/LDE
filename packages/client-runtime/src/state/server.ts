@@ -2671,6 +2671,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:teams:cancel",
       tag: WS_METHODS.teamsCancel,
     }),
+    deleteTeam: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:teams:delete",
+      tag: WS_METHODS.teamsDelete,
+    }),
     getTeamMergePreview: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:teams:merge-preview",
       tag: WS_METHODS.teamsMergePreview,

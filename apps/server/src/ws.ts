@@ -3259,6 +3259,8 @@ export const layerWsRpc = (
           teams
             .cancelTeam({ teamId: input.teamId, reason: input.reason })
             .pipe(Effect.mapError(toTeamRequestError)),
+        [WS_METHODS.teamsDelete]: (input) =>
+          teams.deleteTeam(input.teamId).pipe(Effect.mapError(toTeamRequestError)),
         [WS_METHODS.teamsMergePreview]: (input) =>
           teams.getMergePreview(input.teamId).pipe(Effect.mapError(toTeamRequestError)),
         [WS_METHODS.teamsMerge]: (input) =>

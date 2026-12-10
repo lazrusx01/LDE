@@ -41,6 +41,7 @@ export interface TeamMergeDeps<E> extends TeamMergeErrorFactory<E> {
     readonly teamId: TeamDetail["team"]["id"];
     readonly body: string;
   }) => Effect.Effect<void, E>;
+  readonly markTeamMerged: (teamId: TeamDetail["team"]["id"]) => Effect.Effect<void, E>;
   readonly notifySubscribers: Effect.Effect<void>;
 }
 
@@ -881,6 +882,11 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
     const mergedWorkers = results.filter((entry) => entry.status === "merged");
     const cleanedCount = results.filter((entry) => entry.cleanedUp).length;
     const anyChangesMerged = mergedWorkers.length > 0;
+    const hasWorkerFailures = results.some((entry) => entry.status === "error");
+
+    if (!hasWorkerFailures) {
+      yield* deps.markTeamMerged(input.teamId);
+    }
 
     let prUrl: string | null = null;
     let prNumber: number | null = null;
@@ -916,6 +922,8 @@ export function makeTeamMerge<E>(deps: TeamMergeDeps<E>) {
         teamId: input.teamId,
         body: `${parts.join("; ")}.`,
       });
+    }
+    if (anyChangesMerged || cleanedCount > 0 || prUrl !== null || !hasWorkerFailures) {
       yield* deps.notifySubscribers;
     }
 
