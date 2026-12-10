@@ -2,6 +2,7 @@ import {
   IsoDateTime,
   ProjectId,
   ProjectMemoryItem,
+  type ProjectMemoryDismissedSessionRef,
   ProviderInstanceId,
   ThreadId,
 } from "@t3tools/contracts";
@@ -312,18 +313,68 @@ const make = Effect.gen(function* () {
   });
 
   const restoreDismissedForProject = Effect.fn("ProjectMemoryStore.restoreDismissedForProject")(
-    function* (projectId: ProjectId) {
-      const existing = yield* countDismissedForProject(projectId);
-      if (existing === 0) return 0;
-      yield* sql`
-        DELETE FROM dismissed_agent_sessions
-        WHERE project_id = ${projectId}
-      `.pipe(
-        Effect.mapError(
-          (cause) => new ProjectMemoryStoreError({ operation: "restore-dismissed", cause }),
-        ),
+    function* (
+      projectId: ProjectId,
+      sessions?: ReadonlyArray<ProjectMemoryDismissedSessionRef>,
+    ): Effect.fn.Return<
+      {
+        readonly restoredCount: number;
+        readonly restoredSessions: ReadonlyArray<ProjectMemoryDismissedSessionRef>;
+      },
+      ProjectMemoryStoreError
+    > {
+      const existingRows = yield* listDismissedForProject(projectId);
+      if (existingRows.length === 0) {
+        return { restoredCount: 0, restoredSessions: [] };
+      }
+      if (sessions === undefined) {
+        yield* sql`
+          DELETE FROM dismissed_agent_sessions
+          WHERE project_id = ${projectId}
+        `.pipe(
+          Effect.mapError(
+            (cause) => new ProjectMemoryStoreError({ operation: "restore-dismissed", cause }),
+          ),
+        );
+        return {
+          restoredCount: existingRows.length,
+          restoredSessions: existingRows.map((row) => ({
+            providerInstanceId: row.providerInstanceId,
+            providerSessionId: row.providerSessionId,
+          })),
+        };
+      }
+      if (sessions.length === 0) {
+        return { restoredCount: 0, restoredSessions: [] };
+      }
+      const existingKeys = new Set(
+        existingRows.map((row) => `${row.providerInstanceId}\0${row.providerSessionId}`),
       );
-      return existing;
+      const seenRequested = new Set<string>();
+      const targets: Array<ProjectMemoryDismissedSessionRef> = [];
+      for (const session of sessions) {
+        const key = `${session.providerInstanceId}\0${session.providerSessionId}`;
+        if (existingKeys.has(key) && !seenRequested.has(key)) {
+          seenRequested.add(key);
+          targets.push(session);
+        }
+      }
+      for (const target of targets) {
+        yield* sql`
+          DELETE FROM dismissed_agent_sessions
+          WHERE project_id = ${projectId}
+            AND provider_instance_id = ${target.providerInstanceId}
+            AND provider_session_id = ${target.providerSessionId}
+        `.pipe(
+          Effect.mapError(
+            (cause) => new ProjectMemoryStoreError({ operation: "restore-dismissed", cause }),
+          ),
+        );
+      }
+      return {
+        restoredCount: targets.length,
+        restoredSessions: targets,
+      };
     },
   );
 

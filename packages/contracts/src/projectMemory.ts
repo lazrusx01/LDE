@@ -56,12 +56,28 @@ export const CodexProjectLatestSession = Schema.Struct({
 });
 export type CodexProjectLatestSession = typeof CodexProjectLatestSession.Type;
 
+export const ProjectMemoryDismissedSessionRef = Schema.Struct({
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+});
+export type ProjectMemoryDismissedSessionRef = typeof ProjectMemoryDismissedSessionRef.Type;
+
+export const ProjectMemoryDismissedSession = Schema.Struct({
+  providerInstanceId: ProviderInstanceId,
+  providerSessionId: TrimmedNonEmptyString,
+  title: Schema.NullOr(TrimmedNonEmptyString),
+  updatedAt: Schema.NullOr(IsoDateTime),
+  dismissedAt: IsoDateTime,
+});
+export type ProjectMemoryDismissedSession = typeof ProjectMemoryDismissedSession.Type;
+
 export const ProjectMemorySnapshot = Schema.Struct({
   projectId: ProjectId,
   summary: Schema.String,
   items: Schema.Array(ProjectMemoryItem),
   sessionCount: NonNegativeInt,
   dismissedCount: NonNegativeInt,
+  dismissedSessions: Schema.Array(ProjectMemoryDismissedSession),
   lastExtractedAt: Schema.NullOr(IsoDateTime),
   lastSummarizedAt: Schema.NullOr(IsoDateTime),
   latestCodexSession: Schema.NullOr(CodexProjectLatestSession),
@@ -97,6 +113,7 @@ export const ProjectMemorySummarizePreviewResult = Schema.Struct({
   projectId: ProjectId,
   provider: Schema.NullOr(TrimmedNonEmptyString),
   model: Schema.NullOr(TrimmedNonEmptyString),
+  modelSelection: Schema.NullOr(ModelSelection),
   excerptCount: NonNegativeInt,
   approxBytes: NonNegativeInt,
   canSummarize: Schema.Boolean,
@@ -126,11 +143,14 @@ export type ProjectMemoryStartHereResult = typeof ProjectMemoryStartHereResult.T
 
 export const ProjectMemoryRestoreDismissedInput = Schema.Struct({
   projectId: ProjectId,
+  sessions: Schema.optional(Schema.Array(ProjectMemoryDismissedSessionRef)),
+  reimport: Schema.optional(Schema.Boolean),
 });
 export type ProjectMemoryRestoreDismissedInput = typeof ProjectMemoryRestoreDismissedInput.Type;
 
 export const ProjectMemoryRestoreDismissedResult = Schema.Struct({
   restoredCount: NonNegativeInt,
+  importedCount: NonNegativeInt,
   snapshot: ProjectMemorySnapshot,
 });
 export type ProjectMemoryRestoreDismissedResult = typeof ProjectMemoryRestoreDismissedResult.Type;

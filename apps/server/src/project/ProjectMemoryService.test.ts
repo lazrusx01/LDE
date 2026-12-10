@@ -132,6 +132,7 @@ describe("ProjectMemoryService", () => {
           ),
           Layer.provideMerge(
             Layer.mock(AgentSessionImporter.AgentSessionImporter)({
+              importRecentAgentThreads: () => Effect.succeed({ importedCount: 0, skippedCount: 0 }),
               importExternalCodexSession: ({ projectId: pid, session }) =>
                 Effect.sync(() => {
                   importedExternalCalled = true;
@@ -173,6 +174,7 @@ describe("ProjectMemoryService", () => {
 
           const preview = yield* service.summarizePreview({ projectId });
           expect(preview.canSummarize).toBe(true);
+          expect(preview.modelSelection?.model).toBeTruthy();
           expect(preview.excerptCount).toBe(1);
           expect(preview.approxBytes).toBeGreaterThan(20);
 
@@ -207,15 +209,44 @@ describe("ProjectMemoryService", () => {
           const secondPeek = yield* store.peekForNewThread({ projectId, threadId });
           expect(secondPeek).toBe("");
 
-          // Dismissal & restore
+          // Selective dismissal & one-click restore + re-import
+          const otherSessionId = "55555555-5555-4555-8555-555555555555";
           yield* store.recordDismissedSession({
             projectId,
             providerInstanceId: ProviderInstanceId.make("codex"),
             providerSessionId: sessionId,
           });
-          expect((yield* store.listDismissedForProject(projectId)).length).toBe(1);
-          const restored = yield* service.restoreDismissed({ projectId });
-          expect(restored.restoredCount).toBe(1);
+          yield* store.recordDismissedSession({
+            projectId,
+            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerSessionId: otherSessionId,
+          });
+          const withDismissed = yield* service.get({ projectId });
+          expect(withDismissed.dismissedCount).toBe(2);
+          expect(
+            withDismissed.dismissedSessions.find((s) => s.providerSessionId === sessionId)?.title,
+          ).toBe("Implement server-side project memory");
+
+          importedExternalCalled = false;
+          const restoredOne = yield* service.restoreDismissed({
+            projectId,
+            sessions: [
+              {
+                providerInstanceId: ProviderInstanceId.make("codex"),
+                providerSessionId: sessionId,
+              },
+            ],
+            reimport: true,
+          });
+          expect(restoredOne.restoredCount).toBe(1);
+          expect(restoredOne.importedCount).toBe(1);
+          expect(importedExternalCalled).toBe(true);
+          expect(restoredOne.snapshot.dismissedCount).toBe(1);
+          expect(restoredOne.snapshot.dismissedSessions[0]?.providerSessionId).toBe(otherSessionId);
+
+          const restoredRemaining = yield* service.restoreDismissed({ projectId });
+          expect(restoredRemaining.restoredCount).toBe(1);
+          expect(restoredRemaining.importedCount).toBe(0);
           expect((yield* store.listDismissedForProject(projectId)).length).toBe(0);
         }).pipe(Effect.provide(liveLayer));
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer)),

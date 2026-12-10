@@ -6,6 +6,7 @@ import {
   ThreadId,
   resolveProviderInstanceEnabled,
   type CodexProjectLatestSession,
+  type ProjectMemoryDismissedSession,
   type ProjectMemoryExtractInput,
   type ProjectMemoryGetInput,
   type ProjectMemoryItem,
@@ -140,12 +141,31 @@ const make = Effect.gen(function* () {
       input.extraction.latestSession,
       input.dismissedRows,
     );
+    const sessionsByKey = new Map(
+      input.extraction.sessions.map((session) => [
+        `${session.providerInstanceId}\0${session.providerSessionId}`,
+        session,
+      ]),
+    );
+    const dismissedSessions: ReadonlyArray<ProjectMemoryDismissedSession> = input.dismissedRows
+      .map((row) => {
+        const matched = sessionsByKey.get(`${row.providerInstanceId}\0${row.providerSessionId}`);
+        return {
+          providerInstanceId: row.providerInstanceId,
+          providerSessionId: row.providerSessionId,
+          title: matched?.title ?? null,
+          updatedAt: matched?.updatedAt ?? null,
+          dismissedAt: row.dismissedAt,
+        } satisfies ProjectMemoryDismissedSession;
+      })
+      .toSorted((left, right) => right.dismissedAt.localeCompare(left.dismissedAt));
     return {
       projectId: input.projectId,
       summary: input.stored?.summary ?? "",
       items: input.stored?.items ?? [],
       sessionCount: Math.max(input.stored?.sessionCount ?? 0, input.extraction.sessionCount),
       dismissedCount: input.dismissedRows.length,
+      dismissedSessions,
       lastExtractedAt: input.stored?.lastExtractedAt ?? null,
       lastSummarizedAt: input.stored?.lastSummarizedAt ?? null,
       latestCodexSession,
@@ -392,6 +412,7 @@ const make = Effect.gen(function* () {
       projectId: input.projectId,
       provider: resolved.selection?.instanceId ?? resolved.providerLabel ?? null,
       model: resolved.selection?.model ?? null,
+      modelSelection: resolved.selection,
       excerptCount: extraction.excerptCount,
       approxBytes: extraction.approxExcerptBytes,
       canSummarize: resolved.selection !== null && extraction.excerptCount > 0,
@@ -573,14 +594,63 @@ const make = Effect.gen(function* () {
     ProjectMemoryNotFoundError | ProjectMemoryError
   > {
     const project = yield* requireProject(input.projectId, "restore-dismissed");
-    const restoredCount = yield* memoryStore
-      .restoreDismissedForProject(input.projectId)
+    const restored = yield* memoryStore
+      .restoreDismissedForProject(input.projectId, input.sessions)
       .pipe(
         Effect.mapError(
           (cause) => new ProjectMemoryError({ operation: "restore-dismissed", cause }),
         ),
       );
-    const [stored, dismissedRows, extraction] = yield* Effect.all([
+    let extraction = yield* codexExtractor
+      .scanProjectCodexHistory({ workspaceRoot: project.workspaceRoot })
+      .pipe(
+        Effect.mapError(
+          (cause) => new ProjectMemoryError({ operation: "restore-dismissed", cause }),
+        ),
+      );
+
+    let importedCount = 0;
+    if (input.reimport === true && restored.restoredCount > 0) {
+      const codexByKey = new Map(
+        extraction.sessions.map((session) => [
+          `${session.providerInstanceId}\0${session.providerSessionId}`,
+          session,
+        ]),
+      );
+      let hasUnmatchedRestored = false;
+      for (const sessionRef of restored.restoredSessions) {
+        const matchedCodex = codexByKey.get(
+          `${sessionRef.providerInstanceId}\0${sessionRef.providerSessionId}`,
+        );
+        if (matchedCodex !== undefined) {
+          const imported = yield* importer
+            .importExternalCodexSession({ projectId: input.projectId, session: matchedCodex })
+            .pipe(
+              Effect.mapError(
+                (cause) => new ProjectMemoryError({ operation: "restore-dismissed", cause }),
+              ),
+            );
+          if (imported.imported) importedCount += 1;
+        } else {
+          hasUnmatchedRestored = true;
+        }
+      }
+      if (hasUnmatchedRestored || input.sessions === undefined) {
+        const recent = yield* importer
+          .importRecentAgentThreads({
+            projectId: input.projectId,
+            includeDismissed: false,
+          })
+          .pipe(
+            Effect.mapError(
+              (cause) => new ProjectMemoryError({ operation: "restore-dismissed", cause }),
+            ),
+          );
+        importedCount += recent.importedCount;
+      }
+    }
+
+    const [stored, dismissedRows] = yield* Effect.all([
       memoryStore
         .getMemory(input.projectId)
         .pipe(
@@ -595,16 +665,10 @@ const make = Effect.gen(function* () {
             (cause) => new ProjectMemoryError({ operation: "restore-dismissed", cause }),
           ),
         ),
-      codexExtractor
-        .scanProjectCodexHistory({ workspaceRoot: project.workspaceRoot })
-        .pipe(
-          Effect.mapError(
-            (cause) => new ProjectMemoryError({ operation: "restore-dismissed", cause }),
-          ),
-        ),
     ]);
     return {
-      restoredCount,
+      restoredCount: restored.restoredCount,
+      importedCount,
       snapshot: yield* buildSnapshot({
         projectId: input.projectId,
         stored,

@@ -5,11 +5,15 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import {
+  DEFAULT_SERVER_SETTINGS,
+  type ModelSelection,
+  type ProjectMemoryDismissedSessionRef,
   type ProjectMemoryItem,
   type ProjectMemoryItemKind,
   type ProjectMemorySnapshot,
   type ProjectMemorySummarizePreviewResult,
 } from "@t3tools/contracts";
+import { pickModelSelection } from "@t3tools/shared/model";
 import { AsyncResult } from "effect/reactivity";
 import {
   HistoryIcon,
@@ -25,8 +29,12 @@ import {
 import { useContext, useState } from "react";
 import { T, useGT, useMessages } from "gt-react";
 
+import { useMergedSettings } from "../../hooks/useSettings";
 import { useStartFromProjectMemory } from "../../hooks/useStartFromProjectMemory";
+import { getTextGenerationModelOptionsByInstance } from "../../modelSelection";
 import type { SidebarProjectGroupMember } from "../../sidebarProjectGrouping";
+import { useServerConfigs } from "../../state/entities";
+import { useEnvironmentProviders } from "../../state/environments";
 import {
   projectMemoryExtract,
   projectMemoryGet,
@@ -36,7 +44,10 @@ import {
   projectMemoryUpdate,
 } from "../../state/projectMemory";
 import { formatEnvironmentQueryError } from "../../state/query";
+import { EMPTY_SERVER_PROVIDERS } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { useTextGenerationTargets } from "../../textGenerators";
+import { ProviderModelPicker } from "../chat/ProviderModelPicker";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
 import {
@@ -45,6 +56,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogPanel,
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
@@ -52,7 +64,7 @@ import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
-import { SettingsRow, SettingsSection } from "./settingsLayout";
+import { SETTINGS_PICKER_TRIGGER_CLASSNAME, SettingsRow, SettingsSection } from "./settingsLayout";
 
 function kindLabel(kind: ProjectMemoryItemKind, gt: ReturnType<typeof useGT>): string {
   switch (kind) {
@@ -138,6 +150,35 @@ function ProjectMemorySettingsBody({
   const [newPinned, setNewPinned] = useState(true);
   const [summarizeConfirm, setSummarizeConfirm] =
     useState<ProjectMemorySummarizePreviewResult | null>(null);
+  const [summarizeModelSelection, setSummarizeModelSelection] = useState<ModelSelection | null>(
+    null,
+  );
+  const [skippedExpanded, setSkippedExpanded] = useState(false);
+
+  const serverConfigs = useServerConfigs();
+  const serverSettings =
+    serverConfigs.get(activeMember.environmentId)?.settings ?? DEFAULT_SERVER_SETTINGS;
+  const unifiedSettings = useMergedSettings(serverSettings);
+  const providersByEnvironment = useEnvironmentProviders();
+  const serverProviders =
+    providersByEnvironment.get(activeMember.environmentId) ?? EMPTY_SERVER_PROVIDERS;
+  const effectiveSummarizeSelection =
+    summarizeModelSelection ??
+    summarizeConfirm?.modelSelection ??
+    serverSettings.textGenerationModelSelection;
+  const textGenerationTargets = useTextGenerationTargets({
+    environmentId: activeMember.environmentId,
+    settings: serverSettings,
+    providers: serverProviders.filter((provider) => provider.supportsTextGeneration !== false),
+    projectId: activeMember.id,
+    selections: [effectiveSummarizeSelection],
+  });
+  const textGenerationModelOptionsByInstance = getTextGenerationModelOptionsByInstance(
+    unifiedSettings,
+    textGenerationTargets.providers,
+    effectiveSummarizeSelection.instanceId,
+    effectiveSummarizeSelection.model,
+  );
 
   const memoryQueryAtom = projectMemoryGet({
     environmentId: activeMember.environmentId,
@@ -222,12 +263,19 @@ function ProjectMemorySettingsBody({
     setBusyAction(null);
   };
 
-  const handleRestoreDismissed = async () => {
+  const handleRestoreDismissed = async (options?: {
+    readonly sessions?: ReadonlyArray<ProjectMemoryDismissedSessionRef>;
+    readonly reimport?: boolean;
+  }) => {
     setBusyAction("restore");
     const result = mapAtomCommandResult(
       await restoreCommand({
         environmentId: activeMember.environmentId,
-        input: { projectId: activeMember.id },
+        input: {
+          projectId: activeMember.id,
+          ...(options?.sessions === undefined ? {} : { sessions: options.sessions }),
+          ...(options?.reimport === undefined ? {} : { reimport: options.reimport }),
+        },
       }),
       (value) => value,
     );
@@ -241,6 +289,16 @@ function ProjectMemorySettingsBody({
       return;
     }
     refresh();
+    if (options?.reimport) {
+      toastManager.add({
+        type: "success",
+        title:
+          result.value.importedCount > 0
+            ? gt`Restored ${{ count: String(result.value.restoredCount) }} and imported ${{ imported: String(result.value.importedCount) }} session(s)`
+            : gt`Restored ${{ count: String(result.value.restoredCount) }} skipped session(s)`,
+      });
+      return;
+    }
     toastManager.add({
       type: "success",
       title: gt`Restored ${{ count: String(result.value.restoredCount) }} skipped session(s)`,
@@ -257,12 +315,15 @@ function ProjectMemorySettingsBody({
     setBusyAction(null);
   };
 
-  const handleRequestSummarizePreview = async () => {
+  const handleRequestSummarizePreview = async (requestedSelection?: ModelSelection) => {
     setBusyAction("preview");
     const result = mapAtomCommandResult(
       await previewCommand({
         environmentId: activeMember.environmentId,
-        input: { projectId: activeMember.id },
+        input: {
+          projectId: activeMember.id,
+          ...(requestedSelection === undefined ? {} : { modelSelection: requestedSelection }),
+        },
       }),
       (value) => value,
     );
@@ -275,7 +336,7 @@ function ProjectMemorySettingsBody({
       });
       return;
     }
-    if (!result.value.canSummarize) {
+    if (requestedSelection === undefined && !result.value.canSummarize) {
       toastManager.add({
         type: "warning",
         title: gt`Model summary unavailable`,
@@ -283,10 +344,16 @@ function ProjectMemorySettingsBody({
       });
       return;
     }
+    setSummarizeModelSelection(
+      requestedSelection ??
+        result.value.modelSelection ??
+        serverSettings.textGenerationModelSelection,
+    );
     setSummarizeConfirm(result.value);
   };
 
   const handleConfirmSummarize = async () => {
+    const chosenSelection = effectiveSummarizeSelection;
     setSummarizeConfirm(null);
     setBusyAction("summarize");
     const result = mapAtomCommandResult(
@@ -294,6 +361,7 @@ function ProjectMemorySettingsBody({
         environmentId: activeMember.environmentId,
         input: {
           projectId: activeMember.id,
+          modelSelection: chosenSelection,
           confirmProviderShare: true,
         },
       }),
@@ -309,6 +377,7 @@ function ProjectMemorySettingsBody({
       return;
     }
     setSummaryDraft(null);
+    setSummarizeModelSelection(null);
     refresh();
     toastManager.add({ type: "success", title: gt`Summarized project memory with AI model` });
   };
@@ -413,15 +482,25 @@ function ProjectMemorySettingsBody({
                 {gt`Re-extract`}
               </Button>
               {snapshot && snapshot.dismissedCount > 0 ? (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  disabled={!canEdit || busyAction !== null}
-                  onClick={() => void handleRestoreDismissed()}
-                >
-                  <RotateCcwIcon />
-                  {gt`Restore skipped (${{ count: String(snapshot.dismissedCount) }})`}
-                </Button>
+                <>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={!canEdit || busyAction !== null}
+                    onClick={() => void handleRestoreDismissed({ reimport: true })}
+                  >
+                    <RotateCcwIcon />
+                    {gt`Restore & re-import (${{ count: String(snapshot.dismissedCount) }})`}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={!canEdit || busyAction !== null}
+                    onClick={() => setSkippedExpanded(!skippedExpanded)}
+                  >
+                    {skippedExpanded ? gt`Hide skipped` : gt`Manage skipped`}
+                  </Button>
+                </>
               ) : null}
               <Button
                 size="sm"
@@ -435,6 +514,84 @@ function ProjectMemorySettingsBody({
             </div>
           }
         />
+
+        {skippedExpanded && snapshot && snapshot.dismissedSessions.length > 0 ? (
+          <div className="space-y-2 border-t border-border/60 bg-muted/15 px-4 py-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-medium text-foreground">
+                {gt`Skipped deleted sessions (${{ count: String(snapshot.dismissedSessions.length) }})`}
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  size="xs"
+                  variant="ghost"
+                  disabled={!canEdit || busyAction !== null}
+                  onClick={() => void handleRestoreDismissed({ reimport: false })}
+                >
+                  {gt`Unskip all`}
+                </Button>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  disabled={!canEdit || busyAction !== null}
+                  onClick={() => void handleRestoreDismissed({ reimport: true })}
+                >
+                  <RotateCcwIcon className="size-3.5" />
+                  {gt`Restore & re-import all`}
+                </Button>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              {snapshot.dismissedSessions.map((session) => {
+                const sessionRef: ProjectMemoryDismissedSessionRef = {
+                  providerInstanceId: session.providerInstanceId,
+                  providerSessionId: session.providerSessionId,
+                };
+                return (
+                  <div
+                    key={`${session.providerInstanceId}:${session.providerSessionId}`}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border/60 bg-background/60 px-3 py-2"
+                  >
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant="outline">{session.providerInstanceId}</Badge>
+                        <span className="truncate text-xs font-medium text-foreground">
+                          {session.title ?? session.providerSessionId}
+                        </span>
+                      </div>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {session.providerSessionId}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        disabled={!canEdit || busyAction !== null}
+                        onClick={() =>
+                          void handleRestoreDismissed({ sessions: [sessionRef], reimport: false })
+                        }
+                      >
+                        {gt`Unskip`}
+                      </Button>
+                      <Button
+                        size="xs"
+                        variant="outline"
+                        disabled={!canEdit || busyAction !== null}
+                        onClick={() =>
+                          void handleRestoreDismissed({ sessions: [sessionRef], reimport: true })
+                        }
+                      >
+                        <RotateCcwIcon className="size-3.5" />
+                        {gt`Restore & re-import`}
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
 
         {queryError ? (
           <div className="px-4 py-3 text-xs text-destructive">{queryError}</div>
@@ -741,7 +898,10 @@ function ProjectMemorySettingsBody({
       <Dialog
         open={summarizeConfirm !== null}
         onOpenChange={(open) => {
-          if (!open) setSummarizeConfirm(null);
+          if (!open) {
+            setSummarizeConfirm(null);
+            setSummarizeModelSelection(null);
+          }
         }}
       >
         <DialogPopup>
@@ -753,9 +913,44 @@ function ProjectMemorySettingsBody({
                 : null}
             </DialogDescription>
           </DialogHeader>
+          <DialogPanel>
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-medium text-foreground">
+                  {gt`Model for this summary`}
+                </span>
+                <ProviderModelPicker
+                  environmentId={activeMember.environmentId}
+                  activeInstanceId={effectiveSummarizeSelection.instanceId}
+                  model={effectiveSummarizeSelection.model}
+                  lockedProvider={null}
+                  instanceEntries={textGenerationTargets.entries}
+                  modelOptionsByInstance={textGenerationModelOptionsByInstance}
+                  triggerClassName={SETTINGS_PICKER_TRIGGER_CLASSNAME}
+                  onInstanceModelChange={(instanceId, model) => {
+                    const nextSelection = pickModelSelection(
+                      effectiveSummarizeSelection,
+                      instanceId,
+                      model,
+                    );
+                    setSummarizeModelSelection(nextSelection);
+                    void handleRequestSummarizePreview(nextSelection);
+                  }}
+                />
+              </div>
+              {summarizeConfirm &&
+              !summarizeConfirm.canSummarize &&
+              summarizeConfirm.unavailableReason ? (
+                <p className="text-xs text-destructive">{summarizeConfirm.unavailableReason}</p>
+              ) : null}
+            </div>
+          </DialogPanel>
           <DialogFooter>
             <DialogClose render={<Button variant="ghost">{gt`Cancel`}</Button>} />
-            <Button onClick={() => void handleConfirmSummarize()}>
+            <Button
+              disabled={busyAction !== null || !(summarizeConfirm?.canSummarize ?? false)}
+              onClick={() => void handleConfirmSummarize()}
+            >
               <FileTextIcon />
               {gt`Send excerpts & summarize`}
             </Button>
