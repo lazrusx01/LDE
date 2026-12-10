@@ -8,8 +8,16 @@ import {
   type AdvertisedEndpointProvider,
   type DesktopServerExposureMode,
   type DesktopServerExposureState,
+  type TailscaleSetupState,
 } from "@t3tools/contracts";
-import { isTailscaleIpv4Address, readTailscaleStatus } from "@t3tools/tailscale";
+import * as HostProcess from "@t3tools/shared/HostProcess";
+import {
+  buildTailscaleHttpsBaseUrl,
+  deriveTailscaleSetupStatus,
+  isTailscaleIpv4Address,
+  probeTailscaleStatus,
+  toTailscaleHostPlatform,
+} from "@t3tools/tailscale";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -287,6 +295,9 @@ export class DesktopServerExposure extends Context.Service<
       readonly port?: number;
     }) => Effect.Effect<DesktopServerExposureChange, DesktopTailscaleServePersistenceError>;
     readonly getAdvertisedEndpoints: Effect.Effect<readonly AdvertisedEndpoint[]>;
+    readonly getTailscaleSetupState: (input?: {
+      readonly refresh?: boolean;
+    }) => Effect.Effect<TailscaleSetupState>;
   }
 >()("@t3tools/desktop/backend/DesktopServerExposure") {}
 
@@ -466,17 +477,17 @@ export const make = Effect.gen(function* () {
   const httpClient = yield* HttpClient.HttpClient;
   const desktopSettings = yield* DesktopAppSettings.DesktopAppSettings;
   const stateRef = yield* Ref.make(initialRuntimeState());
+  const tailscaleExplicitlyCheckedRef = yield* Ref.make(false);
   // Serialize read-persist-write changes so stale runtime state cannot overwrite another update.
   const changePermit = yield* Semaphore.make(1);
 
   // Key status by interface addresses so network changes bypass stale DNS and
   // identity. Cache unchanged addresses to avoid repeated macOS TCC prompts.
-  const tailscaleStatusCache = yield* Cache.make({
+  const tailscaleProbeCache = yield* Cache.make({
     capacity: 1,
     timeToLive: TAILSCALE_STATUS_CACHE_TTL,
     lookup: (_addresses: string) =>
-      readTailscaleStatus.pipe(
-        Effect.orElseSucceed(() => null),
+      probeTailscaleStatus.pipe(
         Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, childProcessSpawner),
       ),
   });
@@ -622,15 +633,60 @@ export const make = Effect.gen(function* () {
       servePort: state.tailscaleServePort,
       networkInterfaces: currentNetworkInterfaces,
       readStatus: Cache.get(
-        tailscaleStatusCache,
+        tailscaleProbeCache,
         tailscaleIpv4AddressKey(currentNetworkInterfaces),
-      ),
+      ).pipe(Effect.map((probe) => probe.status)),
     }).pipe(
       Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, childProcessSpawner),
       Effect.provideService(HttpClient.HttpClient, httpClient),
     );
     return [...coreEndpoints, ...tailscaleEndpoints];
   }).pipe(Effect.withSpan("desktop.serverExposure.getAdvertisedEndpoints"));
+
+  const getTailscaleSetupState = Effect.fn("desktop.serverExposure.getTailscaleSetupState")(
+    function* (input?: { readonly refresh?: boolean }): Effect.fn.Return<TailscaleSetupState> {
+      const hostPlatform = yield* HostProcess.Platform;
+      const platform = toTailscaleHostPlatform(hostPlatform);
+      const currentNetworkInterfaces = yield* readNetworkInterfaces;
+      const state = yield* readCurrentState(currentNetworkInterfaces);
+      const addressKey = tailscaleIpv4AddressKey(currentNetworkInterfaces);
+
+      if (input?.refresh) {
+        yield* Ref.set(tailscaleExplicitlyCheckedRef, true);
+        yield* Cache.invalidate(tailscaleProbeCache, addressKey);
+      } else if (
+        state.mode !== "network-accessible" &&
+        !state.tailscaleServeEnabled &&
+        !(yield* Ref.get(tailscaleExplicitlyCheckedRef))
+      ) {
+        return {
+          status: "unchecked",
+          platform,
+          magicDnsName: null,
+          httpsUrl: null,
+          serveEnabled: state.tailscaleServeEnabled,
+          servePort: state.tailscaleServePort,
+        };
+      }
+
+      const probe = yield* Cache.get(tailscaleProbeCache, addressKey);
+      const magicDnsName = probe.status?.magicDnsName ?? null;
+      return {
+        status: deriveTailscaleSetupStatus(probe),
+        platform,
+        magicDnsName,
+        httpsUrl:
+          magicDnsName === null
+            ? null
+            : buildTailscaleHttpsBaseUrl({
+                magicDnsName,
+                servePort: state.tailscaleServePort,
+              }).replace(/\/$/u, ""),
+        serveEnabled: state.tailscaleServeEnabled,
+        servePort: state.tailscaleServePort,
+      };
+    },
+  );
 
   return DesktopServerExposure.of({
     getState,
@@ -639,6 +695,7 @@ export const make = Effect.gen(function* () {
     setMode,
     setTailscaleServeEnabled,
     getAdvertisedEndpoints,
+    getTailscaleSetupState,
   });
 });
 

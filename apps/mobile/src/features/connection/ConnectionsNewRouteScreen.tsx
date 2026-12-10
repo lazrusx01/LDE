@@ -13,9 +13,11 @@ import {
   type StaticScreenProps,
 } from "@react-navigation/native";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { shouldSuggestTailscaleForHost } from "@t3tools/client-runtime/connection";
+import { tailscaleMobileStoreUrlForOs } from "@t3tools/shared/tailscaleLinks";
 import { useAtomValue } from "@effect/atom-react";
 import { useEffect, useRef, useState } from "react";
-import { Linking, Pressable, StyleSheet, View } from "react-native";
+import { Linking, Platform, Pressable, StyleSheet, View } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cn } from "../../lib/cn";
@@ -23,7 +25,9 @@ import { useUniwindTheme } from "../../lib/useUniwindTheme";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { SettingsScreen } from "../settings/components/SettingsScreen";
 import { AppText as Text, AppTextInput, type AppTextInputProps } from "../../components/ui/AppText";
+import { Button } from "../../components/ui/Button";
 import { FrostedCutout } from "../../components/ui/FrostedCutout";
+import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 import { buildPairingUrl, extractPairingUrlFromQrPayload, parsePairingUrl } from "./pairing";
 import { useRemoteConnections } from "../../state/use-remote-environment-registry";
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -290,6 +294,22 @@ function PairingForm({
                   ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`t3 auth pairing create\`, and enter it here.`
                   : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
             </Text>
+            {pairingConnectionError && shouldSuggestTailscaleForHost(hostInput) ? (
+              <View
+                collapsable={false}
+                className="gap-2 rounded-2xl border border-border-subtle bg-grouped-card p-3.5"
+              >
+                <Text className="text-xs text-foreground-muted">
+                  <T>Different Wi-Fi? Install Tailscale and sign in</T>
+                </Text>
+                <Button
+                  label={gt`Install Tailscale`}
+                  icon="safari"
+                  tone="secondary"
+                  onPress={() => void tryOpenExternalUrl(tailscaleMobileStoreUrlForOs(Platform.OS))}
+                />
+              </View>
+            ) : null}
           </View>
 
           {hasCloudPublicConfig() ? <T3ConnectSection /> : null}

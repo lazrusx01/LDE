@@ -22,10 +22,12 @@ const { Children, harness } = vi.hoisted(() => ({
 }));
 
 vi.mock("react-native", () => ({
-  View: Children,
+  ActivityIndicator: () => null,
+  Linking: { openSettings: vi.fn(), openURL: vi.fn() },
+  Platform: { OS: "ios" },
   Pressable: Children,
-  Linking: { openSettings: vi.fn() },
   StyleSheet: { absoluteFill: {} },
+  View: Children,
 }));
 vi.mock("react-native-svg", () => ({
   default: Children,
@@ -70,6 +72,13 @@ vi.mock("../../components/ui/AppText", () => ({
       value={value}
       onChange={(event) => onChangeText(event.currentTarget.value)}
     />
+  ),
+}));
+vi.mock("../../components/ui/Button", () => ({
+  Button: ({ label, onPress }: { label: string; onPress?: () => void }) => (
+    <button type="button" onClick={onPress}>
+      {label}
+    </button>
   ),
 }));
 vi.mock("../../components/ui/FrostedCutout", () => ({ FrostedCutout: () => null }));

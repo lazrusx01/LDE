@@ -13,13 +13,16 @@ import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NetService from "@t3tools/shared/Net";
 
 import {
+  deriveTailscaleSetupStatus,
   ensureTailscaleServe,
   manageTailscaleServe,
   parseTailscaleServeRootHolders,
   parseTailscaleServeRoutesTo,
   parseTailscaleStatus,
   probeTailscaleHttpsEndpoint,
+  probeTailscaleStatus,
   readTailscaleStatus,
+  tailscaleExecutableCandidates,
   TailscaleCommandExitError,
 } from "./tailscale.ts";
 
@@ -383,5 +386,124 @@ describe("tailscale", () => {
         yield* Scope.close(scope, Exit.void);
         assert.isNull(currentRoot);
       }),
+  );
+
+  it("includes platform fallback install paths in executable candidates", () => {
+    assert.deepEqual(tailscaleExecutableCandidates("darwin"), [
+      "tailscale",
+      "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+      "/opt/homebrew/bin/tailscale",
+      "/usr/local/bin/tailscale",
+    ]);
+    assert.deepEqual(
+      tailscaleExecutableCandidates("win32", {
+        ProgramFiles: "C:\\Program Files",
+        "ProgramFiles(x86)": "C:\\Program Files (x86)",
+        LOCALAPPDATA: "C:\\Users\\sky\\AppData\\Local",
+      }),
+      [
+        "tailscale.exe",
+        "C:\\Program Files\\Tailscale\\tailscale.exe",
+        "C:\\Program Files (x86)\\Tailscale\\tailscale.exe",
+        "C:\\Users\\sky\\AppData\\Local\\Tailscale\\tailscale.exe",
+      ],
+    );
+  });
+
+  it.effect("falls back to macOS Tailscale app binary when PATH spawn fails with ENOENT", () => {
+    const attempted: Array<string> = [];
+    const layer = Layer.merge(
+      Layer.succeed(
+        ChildProcessSpawner.ChildProcessSpawner,
+        ChildProcessSpawner.make((command) => {
+          const childProcess = command as unknown as {
+            readonly command: string;
+            readonly args: ReadonlyArray<string>;
+          };
+          attempted.push(childProcess.command);
+          if (childProcess.command === "tailscale") {
+            return Effect.die(
+              Object.assign(new Error("spawn tailscale ENOENT"), { code: "ENOENT" }),
+            );
+          }
+          return Effect.succeed(mockHandle({ stdout: tailscaleStatusJson }));
+        }),
+      ),
+      Layer.succeed(HostProcess.Platform, "darwin"),
+    );
+
+    return Effect.gen(function* () {
+      const status = yield* readTailscaleStatus.pipe(Effect.provide(layer));
+      assert.deepEqual(attempted, [
+        "tailscale",
+        "/Applications/Tailscale.app/Contents/MacOS/Tailscale",
+      ]);
+      assert.equal(status.magicDnsName, "desktop.tail.ts.net");
+    });
+  });
+
+  it.effect("maps Tailscale CLI probes into guided setup states", () =>
+    Effect.gen(function* () {
+      const runProbe = (
+        handler: () => { stdout?: string; stderr?: string; code?: number } | Error,
+      ) =>
+        probeTailscaleStatus.pipe(
+          Effect.map((probe) => ({
+            probe,
+            setupStatus: deriveTailscaleSetupStatus(probe),
+          })),
+          Effect.provide(
+            layerSpawner(
+              ChildProcessSpawner.make(() => {
+                const outcome = handler();
+                if (outcome instanceof Error) {
+                  return Effect.die(outcome);
+                }
+                return Effect.succeed(mockHandle(outcome));
+              }),
+            ),
+          ),
+        );
+
+      const notInstalled = yield* runProbe(() =>
+        Object.assign(new Error("spawn tailscale ENOENT"), { code: "ENOENT" }),
+      );
+      assert.equal(notInstalled.setupStatus, "not-installed");
+      assert.isFalse(notInstalled.probe.installed);
+
+      const stoppedDaemon = yield* runProbe(() => ({
+        code: 1,
+        stderr: "failed to connect to local tailscale: connection refused",
+      }));
+      assert.equal(stoppedDaemon.setupStatus, "installed-stopped");
+
+      const stoppedState = yield* runProbe(() => ({
+        stdout: '{"BackendState":"Stopped","Self":{"DNSName":"desktop.tail.ts.net."}}',
+      }));
+      assert.equal(stoppedState.setupStatus, "installed-stopped");
+
+      const needsLoginExit = yield* runProbe(() => ({
+        code: 1,
+        stderr: "Logged out.",
+      }));
+      assert.equal(needsLoginExit.setupStatus, "needs-login");
+
+      const needsLoginState = yield* runProbe(() => ({
+        stdout: '{"BackendState":"NeedsLogin","Self":{"DNSName":""}}',
+      }));
+      assert.equal(needsLoginState.setupStatus, "needs-login");
+
+      const httpsOff = yield* runProbe(() => ({
+        stdout: '{"BackendState":"Running","Self":{"DNSName":"desktop.tail.ts.net.","CapMap":{}}}',
+      }));
+      assert.equal(httpsOff.setupStatus, "running-https-off");
+
+      const ready = yield* runProbe(() => ({
+        stdout:
+          '{"BackendState":"Running","Self":{"DNSName":"desktop.tail.ts.net.","CapMap":{"https":null}}}',
+      }));
+      assert.equal(ready.setupStatus, "ready");
+      assert.equal(ready.probe.status?.magicDnsName, "desktop.tail.ts.net");
+    }),
   );
 });

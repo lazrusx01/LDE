@@ -29,6 +29,7 @@ import { authEnvironment } from "~/state/auth";
 import {
   desktopNetworkAccessStateAtom,
   refreshDesktopNetworkAccessState,
+  refreshDesktopTailscaleSetupState,
 } from "~/state/desktopNetworkAccess";
 import { usePrimaryEnvironment } from "~/state/environments";
 import { usePrimaryManagedPolicy } from "~/state/managedPolicy";
@@ -41,6 +42,7 @@ import {
 import { useAtomCommand } from "~/state/use-atom-command";
 import { useUiStateStore } from "~/uiStateStore";
 import { ConnectionStatusDot } from "../ConnectionStatusDot";
+import { TailscaleSetupCard } from "../settings/TailscaleSetupCard";
 import {
   buildPairingEndpointOptions,
   canRevokeOtherClients,
@@ -110,6 +112,8 @@ export const SidebarRemoteAccessPopover = memo(function SidebarRemoteAccessPopov
   const [isRevokingOthers, setIsRevokingOthers] = useState(false);
   const [enableNetworkDialogOpen, setEnableNetworkDialogOpen] = useState(false);
   const [isEnablingNetwork, setIsEnablingNetwork] = useState(false);
+  const [isCheckingTailscale, setIsCheckingTailscale] = useState(false);
+  const [isEnablingTailscaleServe, setIsEnablingTailscaleServe] = useState(false);
   const [lastCopiedKind, setLastCopiedKind] = useState<"link" | "code" | null>(null);
 
   const defaultAdvertisedEndpointKey = useUiStateStore(
@@ -188,6 +192,7 @@ export const SidebarRemoteAccessPopover = memo(function SidebarRemoteAccessPopov
   const otherClientCount = clientSessions.filter((session) => !session.current).length;
 
   const desktopServerExposureState = desktopNetworkAccess.data?.serverExposureState ?? null;
+  const tailscaleSetupState = desktopNetworkAccess.data?.tailscaleSetupState ?? null;
   const isNetworkAccessible = desktopBridge
     ? desktopServerExposureState?.mode === "network-accessible"
     : isServerNetworkAccessible({
@@ -356,6 +361,51 @@ export const SidebarRemoteAccessPopover = memo(function SidebarRemoteAccessPopov
       );
     }
     setIsRevokingOthers(false);
+  };
+
+  const handleCheckTailscaleSetup = async () => {
+    setIsCheckingTailscale(true);
+    const settled = await settlePromise(() => refreshDesktopTailscaleSetupState());
+    if (settled._tag === "Failure") {
+      const error = Cause.squash(settled.cause);
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Could not check Tailscale`,
+          description:
+            error instanceof Error
+              ? (thrownErrorMessage(error, resolveMessage) ?? error.message)
+              : gt`Failed to check Tailscale status.`,
+        }),
+      );
+    }
+    setIsCheckingTailscale(false);
+  };
+
+  const handleEnableTailscaleServe = async () => {
+    if (!desktopBridge || !canManageLocalBackend) return;
+    setIsEnablingTailscaleServe(true);
+    const settled = await settlePromise(async () => {
+      await desktopBridge.setTailscaleServeEnabled({
+        enabled: true,
+        port: desktopServerExposureState?.tailscaleServePort ?? 443,
+      });
+      refreshDesktopNetworkAccessState();
+    });
+    if (settled._tag === "Failure") {
+      const error = Cause.squash(settled.cause);
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Could not set up Tailscale HTTPS`,
+          description:
+            error instanceof Error
+              ? (thrownErrorMessage(error, resolveMessage) ?? error.message)
+              : gt`Failed to configure Tailscale HTTPS.`,
+        }),
+      );
+    }
+    setIsEnablingTailscaleServe(false);
   };
 
   const handleEnableNetworkAccess = async () => {
@@ -617,6 +667,21 @@ export const SidebarRemoteAccessPopover = memo(function SidebarRemoteAccessPopov
                   </Button>
                 </div>
               )}
+
+              {(canManageLocalBackend || tailscaleHttpsEndpoint !== null) &&
+              remoteDenial === undefined ? (
+                <TailscaleSetupCard
+                  compact
+                  isDesktop={Boolean(desktopBridge)}
+                  canManage={canManageLocalBackend && remoteDenial === undefined}
+                  tailscaleSetupState={tailscaleSetupState}
+                  tailscaleHttpsEndpoint={tailscaleHttpsEndpoint}
+                  isChecking={isCheckingTailscale}
+                  isEnablingServe={isEnablingTailscaleServe}
+                  onCheckAgain={() => void handleCheckTailscaleSetup()}
+                  onEnableTailscaleServe={() => void handleEnableTailscaleServe()}
+                />
+              ) : null}
 
               {canReadAccess ? (
                 <div className="space-y-1.5">

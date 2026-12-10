@@ -4,6 +4,10 @@
   "type": "module",
   "exports": {
     "./read-aloud": "./src/readAloud.ts",
+    "./tailscaleLinks": {
+      "types": "./src/tailscaleLinks.ts",
+      "import": "./src/tailscaleLinks.ts"
+    },
     "./formatBytes": {
       "types": "./src/formatBytes.ts",
       "import": "./src/formatBytes.ts"

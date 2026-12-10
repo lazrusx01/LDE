@@ -18,9 +18,11 @@ import {
   type EnvironmentMachineKind,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
+import { tailscaleMobileStoreUrlForOs } from "@t3tools/shared/tailscaleLinks";
 import * as Option from "effect/Option";
 import { msg, type Msg } from "gt-i18n";
 import { useState } from "react";
+import { Platform } from "nitro-ui-core";
 import { Text, TextInput, View } from "nitro-ui-renderer";
 
 import { m as mNow, type MessageResolver, useMessages } from "../../i18n/messages.ts";
@@ -190,6 +192,19 @@ export function ConnectionDiagnosisDetails(props: {
         tone="primary"
         onPress={() => copyText(connectionDiagnosisText(props.hostLabel, diagnosis))}
       />
+      {diagnosis.suggestTailscale ? (
+        <View layout={{ gap: 8, paddingTop: 4 }}>
+          <Text fontSize={13} color={theme.secondary} numberOfLines={0}>
+            {m(msg("Different Wi-Fi? Install Tailscale and sign in"))}
+          </Text>
+          <PillButton
+            icon="safari"
+            title={m(msg("Install Tailscale"))}
+            tone="secondary"
+            onPress={() => openUrl(tailscaleMobileStoreUrlForOs(Platform.OS))}
+          />
+        </View>
+      ) : null}
       {diagnosis.moreInfoUrl ? (
         <PillButton
           icon="safari"

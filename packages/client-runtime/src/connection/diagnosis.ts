@@ -3,14 +3,21 @@ import {
   type T3ConnectTroubleshootingSection,
 } from "@t3tools/contracts";
 import type { RelayEnvironmentStatusResponse } from "@t3tools/contracts/relay";
+import {
+  isLocalLoopbackHost,
+  isPrivateNetworkHost,
+  isTailnetHost,
+} from "@t3tools/shared/hostClassification";
 import * as DateTime from "effect/DateTime";
 
+import type { ConnectionCatalogEntry } from "./catalog.ts";
 import type {
   ConnectionAttemptError,
   ConnectionFailureCause,
   ConnectionHop,
   SupervisorConnectionState,
 } from "./model.ts";
+import { connectionRouteKind, connectionRoutes } from "./routes.ts";
 import { mFallback, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
@@ -30,6 +37,7 @@ export interface ConnectionDiagnosis {
   readonly facts: ReadonlyArray<readonly [label: string, value: string]>;
   /** The troubleshooting guide section for this failure. Null for direct routes, except a pending T3 Connect sign-in. */
   readonly moreInfoUrl: string | null;
+  readonly suggestTailscale?: boolean;
 }
 
 export interface ConnectionDiagnosisInput {
@@ -437,4 +445,46 @@ export function connectionDiagnosisText(hostLabel: string, diagnosis: Connection
     ...diagnosis.facts.map(([label, value]) => `${label}: ${value}`),
     ...(diagnosis.moreInfoUrl ? ["", `More info: ${diagnosis.moreInfoUrl}`] : []),
   ].join("\n");
+}
+
+/** True when a direct LAN/Tailnet connection failure is likely caused by being off the LAN or missing Tailscale. */
+export function shouldSuggestTailscaleForFailure(input: {
+  readonly entry: ConnectionCatalogEntry;
+  readonly state: SupervisorConnectionState;
+}): boolean {
+  if (input.state.network === "offline" || input.state.phase === "offline") return false;
+  const failure = input.state.lastFailure;
+  if (
+    failure?._tag === "ConnectionBlockedError" ||
+    failure?.reason === "session-pending" ||
+    failure?.reason === "approval-pending"
+  ) {
+    return false;
+  }
+  const routes = connectionRoutes(input.entry);
+  if (routes.some((route) => connectionRouteKind(route) === "relay")) return false;
+  const hasPrivateOrTailnetRoute = routes.some((route) => {
+    const kind = connectionRouteKind(route);
+    return kind === "lan" || kind === "tailnet" || kind === "vpn";
+  });
+  if (!hasPrivateOrTailnetRoute) return false;
+  if (failure === null) {
+    return input.state.phase === "backoff" || input.state.attempt > 0;
+  }
+  return (
+    failure.reason === "network" || failure.reason === "timeout" || failure.reason === "transport"
+  );
+}
+
+/** True when a typed or scanned pairing host targets a LAN or Tailnet address rather than localhost/public. */
+export function shouldSuggestTailscaleForHost(hostInput: string): boolean {
+  const trimmed = hostInput.trim();
+  if (trimmed.length === 0) return false;
+  try {
+    const hostname = new URL(trimmed.includes("://") ? trimmed : `http://${trimmed}`).hostname;
+    if (hostname.length === 0 || isLocalLoopbackHost(hostname)) return false;
+    return isTailnetHost(hostname) || isPrivateNetworkHost(hostname);
+  } catch {
+    return false;
+  }
 }

@@ -404,4 +404,50 @@ describe("DesktopServerExposure", () => {
       );
     },
   );
+
+  it.effect("reports Tailscale setup state and skips unsolicited probing while local-only", () => {
+    let statusJson = JSON.stringify({
+      BackendState: "Running",
+      Self: { DNSName: "desktop.tail.ts.net.", CapMap: {} },
+    });
+    let statusReads = 0;
+
+    return withHarness(
+      lanNetworkInterfaces,
+      Effect.gen(function* () {
+        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
+        yield* serverExposure.configureFromSettings({ port: 4173 });
+
+        const unchecked = yield* serverExposure.getTailscaleSetupState();
+        assert.equal(unchecked.status, "unchecked");
+        assert.equal(statusReads, 0);
+
+        const refreshed = yield* serverExposure.getTailscaleSetupState({ refresh: true });
+        assert.equal(refreshed.status, "running-https-off");
+        assert.equal(refreshed.magicDnsName, "desktop.tail.ts.net");
+        assert.equal(refreshed.httpsUrl, "https://desktop.tail.ts.net");
+        assert.equal(statusReads, 1);
+
+        statusJson = JSON.stringify({
+          BackendState: "Running",
+          Self: { DNSName: "desktop.tail.ts.net.", CapMap: { https: null } },
+        });
+        yield* serverExposure.setMode("network-accessible");
+        const cached = yield* serverExposure.getTailscaleSetupState();
+        assert.equal(cached.status, "running-https-off");
+        assert.equal(statusReads, 1);
+
+        const updated = yield* serverExposure.getTailscaleSetupState({ refresh: true });
+        assert.equal(updated.status, "ready");
+        assert.equal(statusReads, 2);
+      }),
+      {},
+      layerMockSpawner(
+        () => statusJson,
+        () => {
+          statusReads += 1;
+        },
+      ),
+    );
+  });
 });

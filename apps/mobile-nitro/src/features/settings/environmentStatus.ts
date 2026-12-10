@@ -8,6 +8,7 @@ import {
   type EnvironmentPresentation,
   hasRelayRoute,
   presentConnectionDiagnosis,
+  shouldSuggestTailscaleForFailure,
 } from "@t3tools/client-runtime/connection";
 import type { SupervisorConnectionState } from "@t3tools/client-runtime/connection";
 import { AsyncResult } from "effect/reactivity";
@@ -63,7 +64,7 @@ export function connectionDiagnosis(
   if (phase === "connected" || phase === "unsupported") return null;
   const relayOnly =
     connectionRoutes(presentation.entry).length === 1 && hasRelayRoute(presentation.entry);
-  return presentConnectionDiagnosis(
+  const diagnosis = presentConnectionDiagnosis(
     {
       hostLabel: presentation.entry.target.label,
       state,
@@ -73,4 +74,8 @@ export function connectionDiagnosis(
     },
     resolve,
   );
+  if (diagnosis === null) return null;
+  return shouldSuggestTailscaleForFailure({ entry: presentation.entry, state })
+    ? { ...diagnosis, suggestTailscale: true }
+    : diagnosis;
 }

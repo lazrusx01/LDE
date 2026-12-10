@@ -2,6 +2,7 @@ import type {
   AdvertisedEndpoint,
   DesktopBridge,
   DesktopServerExposureState,
+  TailscaleSetupState,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -16,12 +17,13 @@ const DESKTOP_NETWORK_ACCESS_STALE_TIME_MS = 30_000;
 
 type DesktopNetworkAccessBridge = Pick<
   DesktopBridge,
-  "getAdvertisedEndpoints" | "getServerExposureState"
+  "getAdvertisedEndpoints" | "getServerExposureState" | "getTailscaleSetupState"
 >;
 
 export interface DesktopNetworkAccessSnapshot {
   readonly advertisedEndpoints: ReadonlyArray<AdvertisedEndpoint>;
   readonly serverExposureState: DesktopServerExposureState;
+  readonly tailscaleSetupState: TailscaleSetupState;
 }
 
 class DesktopNetworkAccessUnavailableError extends Schema.TaggedError<DesktopNetworkAccessUnavailableError>()(
@@ -51,6 +53,15 @@ class DesktopAdvertisedEndpointsLoadError extends Schema.TaggedError<DesktopAdve
   }
 }
 
+class DesktopTailscaleSetupStateLoadError extends Schema.TaggedError<DesktopTailscaleSetupStateLoadError>()(
+  "DesktopTailscaleSetupStateLoadError",
+  { cause: Schema.Defect() },
+) {
+  override get message(): string {
+    return m(msg("Failed to load Tailscale setup state."));
+  }
+}
+
 function getDesktopNetworkAccessBridge(): DesktopNetworkAccessBridge | undefined {
   return typeof window === "undefined" ? undefined : window.desktopBridge;
 }
@@ -63,7 +74,7 @@ function createDesktopNetworkAccessStateAtom(
     if (!bridge) {
       return yield* new DesktopNetworkAccessUnavailableError();
     }
-    const [serverExposureState, advertisedEndpoints] = yield* Effect.all(
+    const [serverExposureState, advertisedEndpoints, tailscaleSetupState] = yield* Effect.all(
       [
         Effect.tryPromise({
           try: () => bridge.getServerExposureState(),
@@ -73,12 +84,17 @@ function createDesktopNetworkAccessStateAtom(
           try: () => bridge.getAdvertisedEndpoints(),
           catch: (cause) => new DesktopAdvertisedEndpointsLoadError({ cause }),
         }),
+        Effect.tryPromise({
+          try: () => bridge.getTailscaleSetupState(),
+          catch: (cause) => new DesktopTailscaleSetupStateLoadError({ cause }),
+        }),
       ],
       { concurrency: "unbounded" },
     );
     return {
       advertisedEndpoints,
       serverExposureState,
+      tailscaleSetupState,
     } satisfies DesktopNetworkAccessSnapshot;
   });
 
@@ -99,4 +115,13 @@ export const desktopNetworkAccessStateAtom = createDesktopNetworkAccessStateAtom
 
 export function refreshDesktopNetworkAccessState(): void {
   appAtomRegistry.refresh(desktopNetworkAccessStateAtom);
+}
+
+export async function refreshDesktopTailscaleSetupState(): Promise<void> {
+  const bridge = getDesktopNetworkAccessBridge();
+  if (!bridge) {
+    return;
+  }
+  await bridge.getTailscaleSetupState({ refresh: true });
+  refreshDesktopNetworkAccessState();
 }

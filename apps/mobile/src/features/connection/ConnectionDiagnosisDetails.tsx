@@ -7,12 +7,14 @@ import {
   connectionRoutes,
   hasRelayRoute,
   presentConnectionDiagnosis,
+  shouldSuggestTailscaleForFailure,
   type EnvironmentPresentation,
 } from "@t3tools/client-runtime/connection";
 import type { EnvironmentId } from "@t3tools/contracts";
+import { tailscaleMobileStoreUrlForOs } from "@t3tools/shared/tailscaleLinks";
 import Constants from "expo-constants";
 import { AsyncResult } from "effect/reactivity";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 
 import { AppText as Text } from "../../components/ui/AppText";
@@ -48,7 +50,13 @@ export function useConnectionDiagnosis(
     },
     messages,
   );
-  return { diagnosis, state };
+  if (diagnosis === null) return { diagnosis: null, state };
+  return {
+    diagnosis: shouldSuggestTailscaleForFailure({ entry: presentation.entry, state })
+      ? { ...diagnosis, suggestTailscale: true }
+      : diagnosis,
+    state,
+  };
 }
 
 export function ConnectionDiagnosisDetails(props: {
@@ -99,6 +107,19 @@ export function ConnectionDiagnosisDetails(props: {
           });
         }}
       />
+      {diagnosis.suggestTailscale ? (
+        <View className="gap-2 rounded-xl border border-border-subtle bg-grouped-elevated p-3">
+          <Text className="text-xs text-foreground-muted">
+            <T>Different Wi-Fi? Install Tailscale and sign in</T>
+          </Text>
+          <Button
+            label={gt`Install Tailscale`}
+            icon="safari"
+            tone="secondary"
+            onPress={() => void tryOpenExternalUrl(tailscaleMobileStoreUrlForOs(Platform.OS))}
+          />
+        </View>
+      ) : null}
       {moreInfoUrl ? (
         <Button
           label={gt`More info`}

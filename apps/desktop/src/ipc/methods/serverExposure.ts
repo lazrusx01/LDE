@@ -2,6 +2,7 @@ import {
   AdvertisedEndpoint,
   DesktopServerExposureModeSchema,
   DesktopServerExposureStateSchema,
+  TailscaleSetupStateSchema,
 } from "@t3tools/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
@@ -58,6 +59,12 @@ export const setTailscaleServeEnabled = DesktopIpc.makeIpcMethod({
   }),
 });
 
+const GetTailscaleSetupStateInput = Schema.optional(
+  Schema.Struct({
+    refresh: Schema.optionalKey(Schema.Boolean),
+  }),
+);
+
 export const getAdvertisedEndpoints = DesktopIpc.makeIpcMethod({
   channel: IpcChannels.GET_ADVERTISED_ENDPOINTS_CHANNEL,
   payload: Schema.Void,
@@ -65,5 +72,15 @@ export const getAdvertisedEndpoints = DesktopIpc.makeIpcMethod({
   handler: Effect.fn("desktop.ipc.serverExposure.getAdvertisedEndpoints")(function* () {
     const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
     return yield* serverExposure.getAdvertisedEndpoints;
+  }),
+});
+
+export const getTailscaleSetupState = DesktopIpc.makeIpcMethod({
+  channel: IpcChannels.GET_TAILSCALE_SETUP_STATE_CHANNEL,
+  payload: GetTailscaleSetupStateInput,
+  result: TailscaleSetupStateSchema,
+  handler: Effect.fn("desktop.ipc.serverExposure.getTailscaleSetupState")(function* (input) {
+    const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
+    return yield* serverExposure.getTailscaleSetupState(input);
   }),
 });

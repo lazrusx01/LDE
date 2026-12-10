@@ -4,13 +4,23 @@ import {
 } from "@t3tools/contracts/relay";
 import { describe, expect, it } from "@effect/vitest";
 
-import { presentConnectionDiagnosis } from "./diagnosis.ts";
+import {
+  presentConnectionDiagnosis,
+  shouldSuggestTailscaleForFailure,
+  shouldSuggestTailscaleForHost,
+} from "./diagnosis.ts";
+import { BearerConnectionProfile } from "./catalog.ts";
 import { mapManagedRelayError } from "./errors.ts";
 import {
   AVAILABLE_CONNECTION_STATE,
+  BearerConnectionTarget,
+  ConnectionTransientError,
+  RelayConnectionTarget,
   type ConnectionAttemptError,
   type SupervisorConnectionState,
 } from "./model.ts";
+import * as Option from "effect/Option";
+import { EnvironmentId } from "@t3tools/contracts";
 import { ManagedRelayRequestFailedError } from "../relay/managedRelay.ts";
 
 const backoff = (lastFailure: ConnectionAttemptError): SupervisorConnectionState => ({
@@ -94,5 +104,63 @@ describe("presentConnectionDiagnosis", () => {
       relayStatus: { status: "offline", endpointFailure: "origin_unreachable" },
     });
     expect(origin?.hops.map((hop) => hop.hop)).toEqual(["device", "relay", "tunnel", "server"]);
+  });
+
+  it("suggests Tailscale only for non-offline LAN/Tailnet connection failures and private hosts", () => {
+    const lanEntry = {
+      environmentId: EnvironmentId.make("env-1"),
+      enabled: true,
+      target: new BearerConnectionTarget({
+        connectionId: "conn-1",
+        environmentId: EnvironmentId.make("env-1"),
+        label: "Desktop",
+      }),
+      profile: Option.some(
+        new BearerConnectionProfile({
+          connectionId: "conn-1",
+          environmentId: EnvironmentId.make("env-1"),
+          label: "Desktop",
+          httpBaseUrl: "http://192.168.1.20:3773",
+          wsBaseUrl: "ws://192.168.1.20:3773",
+        }),
+      ),
+    };
+    const networkFailure = new ConnectionTransientError({
+      reason: "network",
+      via: "direct",
+      detail: "Network request failed",
+    });
+
+    expect(
+      shouldSuggestTailscaleForFailure({ entry: lanEntry, state: backoff(networkFailure) }),
+    ).toBe(true);
+    expect(
+      shouldSuggestTailscaleForFailure({
+        entry: lanEntry,
+        state: { ...backoff(networkFailure), phase: "offline", network: "offline" },
+      }),
+    ).toBe(false);
+    expect(
+      shouldSuggestTailscaleForFailure({
+        entry: {
+          ...lanEntry,
+          alternateRoutes: [
+            {
+              target: new RelayConnectionTarget({
+                environmentId: EnvironmentId.make("env-1"),
+                label: "Desktop",
+              }),
+              profile: Option.none(),
+            },
+          ],
+        },
+        state: backoff(networkFailure),
+      }),
+    ).toBe(false);
+
+    expect(shouldSuggestTailscaleForHost("192.168.1.20:3773")).toBe(true);
+    expect(shouldSuggestTailscaleForHost("https://box.tail.ts.net")).toBe(true);
+    expect(shouldSuggestTailscaleForHost("127.0.0.1:3773")).toBe(false);
+    expect(shouldSuggestTailscaleForHost("app.example.com")).toBe(false);
   });
 });

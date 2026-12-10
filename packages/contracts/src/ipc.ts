@@ -537,6 +537,45 @@ export const DesktopServerExposureStateSchema = Schema.Struct({
   tailscaleServePort: Schema.Number,
 });
 
+export type TailscaleSetupStatus =
+  | "unchecked"
+  | "not-installed"
+  | "installed-stopped"
+  | "needs-login"
+  | "running-https-off"
+  | "ready";
+
+export const TailscaleSetupStatusSchema = Schema.Literals([
+  "unchecked",
+  "not-installed",
+  "installed-stopped",
+  "needs-login",
+  "running-https-off",
+  "ready",
+]);
+
+export type TailscaleHostPlatform = "darwin" | "win32" | "linux" | "other";
+
+export const TailscaleHostPlatformSchema = Schema.Literals(["darwin", "win32", "linux", "other"]);
+
+export interface TailscaleSetupState {
+  status: TailscaleSetupStatus;
+  platform: TailscaleHostPlatform;
+  magicDnsName: string | null;
+  httpsUrl: string | null;
+  serveEnabled: boolean;
+  servePort: number;
+}
+
+export const TailscaleSetupStateSchema = Schema.Struct({
+  status: TailscaleSetupStatusSchema,
+  platform: TailscaleHostPlatformSchema,
+  magicDnsName: Schema.NullOr(Schema.String),
+  httpsUrl: Schema.NullOr(Schema.String),
+  serveEnabled: Schema.Boolean,
+  servePort: Schema.Number,
+});
+
 export interface PickFolderOptions {
   initialPath?: string | null;
   targetEnvironmentId?: string;
@@ -1204,6 +1243,9 @@ export interface DesktopBridge {
     readonly port?: number;
   }) => Promise<DesktopServerExposureState>;
   getAdvertisedEndpoints: () => Promise<readonly AdvertisedEndpoint[]>;
+  getTailscaleSetupState: (options?: {
+    readonly refresh?: boolean;
+  }) => Promise<TailscaleSetupState>;
   getWslState: () => Promise<DesktopWslState>;
   setWslBackendEnabled: (enabled: boolean) => Promise<DesktopWslState>;
   setWslDistro: (distro: string | null) => Promise<DesktopWslState>;

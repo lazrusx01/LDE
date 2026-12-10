@@ -1,15 +1,17 @@
 import { useAtomValue } from "@effect/atom-react";
-import { hasRelayRoute } from "@t3tools/client-runtime/connection";
+import { hasRelayRoute, shouldSuggestTailscaleForHost } from "@t3tools/client-runtime/connection";
 import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { tailscaleMobileStoreUrlForOs } from "@t3tools/shared/tailscaleLinks";
 import * as Cause from "effect/Cause";
 import { msg } from "gt-i18n";
 import { useEffect, useRef, useState } from "react";
+import { Platform } from "nitro-ui-core";
 import { useNavigation, useRoute } from "nitro-ui-navigation";
 import type { StackNavigationProp } from "nitro-ui-navigation";
 import { Text, TextInput, View } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
-import { t3Platform } from "../../platform/native.ts";
+import { openUrl, t3Platform } from "../../platform/native.ts";
 import type { SettingsRoutes } from "../../routes.ts";
 import { cloudAccountAtom, cloudAccountLoadedAtom } from "../../state/cloud.ts";
 import { connectPairingUrl, environmentPresentations } from "../../state/environments.ts";
@@ -264,6 +266,34 @@ export function AddEnvironmentScreen() {
                 ),
               )}
           </Text>
+          {error !== null && shouldSuggestTailscaleForHost(host) ? (
+            <View
+              layout={{ gap: 8, padding: 14 }}
+              style={{ background: theme.groupedCard, cornerRadius: 20 }}
+            >
+              <Text fontSize={13} color={theme.secondary} numberOfLines={0}>
+                {m(msg("Different Wi-Fi? Install Tailscale and sign in"))}
+              </Text>
+              <Pressable
+                onPress={() => openUrl(tailscaleMobileStoreUrlForOs(Platform.OS))}
+                layout={{
+                  minHeight: 40,
+                  flexDirection: "row",
+                  gap: 6,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  paddingLeft: 14,
+                  paddingRight: 14,
+                }}
+                style={{ background: theme.subtle, cornerRadius: 14 }}
+              >
+                <Icon name="safari" size={14} color={theme.foreground} />
+                <Text fontSize={14} fontWeight="semibold" color={theme.foreground}>
+                  {m(msg("Install Tailscale"))}
+                </Text>
+              </Pressable>
+            </View>
+          ) : null}
         </View>
 
         <T3ConnectSection key="connect" />
