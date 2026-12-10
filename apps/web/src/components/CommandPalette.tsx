@@ -110,6 +110,7 @@ import { type DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
 import { useDesktopLocalBootstraps } from "../connection/useDesktopLocalBootstraps";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
+import { useStartFromProjectMemory } from "../hooks/useStartFromProjectMemory";
 import { useOpenPanelPullRequestUrl } from "../hooks/useOpenPanelPullRequestUrl";
 import { copyThreadReference } from "../lib/copyThreadReference";
 import { moveDraftToProject } from "../lib/moveDraftToProject";
@@ -724,6 +725,7 @@ function OpenCommandPaletteDialog(props: {
     ]),
   );
   const { canPinProjectGroup, toggleProjectGroupPin } = useProjectPin();
+  const { startWhereYouLeftOff } = useStartFromProjectMemory();
   // A row's target record can change when another machine's copy loads, so the kept
   // order follows the project group instead.
   const rowOrderKey = (prefix: string) => (item: CommandPaletteActionItem) =>
@@ -2040,6 +2042,47 @@ function OpenCommandPaletteDialog(props: {
         });
       },
     });
+    actionItems.push(
+      {
+        kind: "action",
+        value: "action:project-start-here",
+        searchTerms: [
+          "codex",
+          "resume",
+          "start",
+          "continue",
+          "left off",
+          "memory",
+          "history",
+          "import",
+        ],
+        title: gt`Start where you left off`,
+        description: contextualProjectGroup.displayName,
+        icon: <FolderIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          await startWhereYouLeftOff({
+            environmentId: contextualProjectGroup.environmentId,
+            projectId: contextualProjectGroup.id,
+            importLatestSession: true,
+          });
+        },
+      },
+      {
+        kind: "action",
+        value: "action:project-memory",
+        searchTerms: ["codex", "history", "import", "project", "memory", "summary"],
+        title: gt`Codex history & project memory`,
+        description: contextualProjectGroup.displayName,
+        icon: <FolderIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          await navigate({
+            to: "/projects/$projectKey",
+            params: { projectKey: contextualProjectGroup.projectKey },
+            hash: "project-memory",
+          });
+        },
+      },
+    );
   }
 
   const rootGroups = buildRootGroups({ actionItems, recentThreadItems }, messages);

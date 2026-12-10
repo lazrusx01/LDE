@@ -159,6 +159,7 @@ import * as ManagedProjectFolders from "../src/project/ManagedProjectFolders.ts"
 import * as ProjectCloneTracker from "../src/project/ProjectCloneTracker.ts";
 import * as ProjectEnrichmentService from "../src/project/ProjectEnrichmentService.ts";
 import * as ProjectFaviconResolver from "../src/project/ProjectFaviconResolver.ts";
+import * as ProjectMemoryService from "../src/project/ProjectMemoryService.ts";
 import * as ProjectService from "../src/project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../src/project/ProjectSetupScriptRunner.ts";
 import * as RepositoryIdentityResolver from "../src/project/RepositoryIdentityResolver.ts";
@@ -1322,6 +1323,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
         Layer.mock(AcpRegistrySessions.AcpRegistrySessions)({}),
         Layer.mock(AgentSessionImporter.AgentSessionImporter)({}),
         Layer.mock(AgentSessionScanner.AgentSessionScanner)({}),
+        Layer.mock(ProjectMemoryService.ProjectMemoryService)({}),
         Layer.mock(AnalyticsService.AnalyticsService)({
           record: () => Effect.succeed(false),
           recordOwners: () => Effect.void,

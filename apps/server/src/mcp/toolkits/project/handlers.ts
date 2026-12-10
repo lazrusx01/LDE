@@ -26,6 +26,7 @@ import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
 import * as ThreadMessageIntake from "../../../orchestration-v2/ThreadMessageIntake.ts";
 import * as Claims from "../../../orchestration-v2/AttachmentClaims.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ProjectMemory from "../../../project/ProjectMemoryService.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import { mutateProjectWithClone } from "../../../project/ProjectMutation.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
@@ -783,5 +784,44 @@ export const layer = McpToolAccess.toLayer(ProjectToolkit, {
       }),
     // An existing destination is never adopted.
     { linkedCallers: "allowed" },
+  ),
+  lde_project_memory_read: McpToolAccess.reads((input) =>
+    Effect.gen(function* () {
+      const memory = yield* ProjectMemory.ProjectMemoryService;
+      return yield* memory.get({ projectId: input.projectId }).pipe(
+        Effect.mapError((error) =>
+          error._tag === "ProjectMemoryNotFoundError"
+            ? new OrchestratorMcpFailure({
+                code: "invalid_request",
+                message: "The project was not found.",
+              })
+            : unavailable(),
+        ),
+      );
+    }),
+  ),
+  lde_project_memory_append: McpToolAccess.writesEnvironment((input) =>
+    Effect.gen(function* () {
+      const memory = yield* ProjectMemory.ProjectMemoryService;
+      return yield* memory
+        .appendItem({
+          projectId: input.projectId,
+          kind: input.kind,
+          title: input.title,
+          body: input.body,
+          source: "agent",
+          ...(input.pinned === undefined ? {} : { pinned: input.pinned }),
+        })
+        .pipe(
+          Effect.mapError((error) =>
+            error._tag === "ProjectMemoryNotFoundError"
+              ? new OrchestratorMcpFailure({
+                  code: "invalid_request",
+                  message: "The project was not found.",
+                })
+              : unavailable(),
+          ),
+        );
+    }),
   ),
 });

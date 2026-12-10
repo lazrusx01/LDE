@@ -31,6 +31,7 @@ import * as ProviderTurnStartService from "./ProviderTurnStartService.ts";
 import * as RuntimeRequestService from "./RuntimeRequestService.ts";
 import * as ThreadTitleRegenerationService from "./ThreadTitleRegenerationService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
+import * as ProjectMemoryStore from "../project/ProjectMemoryStore.ts";
 import * as ServerSettings from "../serverSettings.ts";
 import { continueRestartedRun } from "./RestartContinuation.ts";
 
@@ -122,6 +123,9 @@ export const layerExecutor: Layer.Layer<
     const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
     const projectionMaintenance = yield* ProjectionMaintenance.ProjectionMaintenanceV2;
     const settings = yield* ServerSettings.ServerSettingsService;
+    const projectMemoryStoreOption = yield* Effect.serviceOption(
+      ProjectMemoryStore.ProjectMemoryStore,
+    );
     const startRun = (
       effect: EffectOutbox.OrchestrationEffectV2,
       runId: RunId,
@@ -717,7 +721,14 @@ export const layerExecutor: Layer.Layer<
             );
           }
           case "thread-content.purge":
-            return projectionMaintenance.purgeDeletedThread(effect.threadId).pipe(
+            return (
+              Option.isSome(projectMemoryStoreOption)
+                ? projectMemoryStoreOption.value
+                    .dismissImportedThread(effect.threadId)
+                    .pipe(Effect.ignore)
+                : Effect.void
+            ).pipe(
+              Effect.andThen(projectionMaintenance.purgeDeletedThread(effect.threadId)),
               Effect.asVoid,
               Effect.mapError(
                 (cause) =>

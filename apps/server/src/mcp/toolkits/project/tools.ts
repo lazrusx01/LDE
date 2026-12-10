@@ -14,6 +14,8 @@ import {
   ProviderInteractionMode,
   Project,
   ProjectCreatePayload,
+  ProjectMemoryItemKind,
+  ProjectMemorySnapshot,
   ProjectUpdatePayload,
   ProjectId,
   OrchestratorMcpClientRequestId,
@@ -36,6 +38,7 @@ import * as Digest from "effect/crypto/Digest";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Schema from "effect/Schema";
 import { McpSchema, Tool, Toolkit } from "effect/ai";
+import * as ProjectMemoryService from "../../../project/ProjectMemoryService.ts";
 import * as ProjectService from "../../../project/ProjectService.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
@@ -217,6 +220,35 @@ const ThreadImportTool = Tool.make("lde_thread_import", {
   // A linked environment's handoff calls this; nothing else is offered it.
   .annotate(McpSchema.EnabledWhen, McpInvocationContext.linkedCallersOnly);
 
+const ProjectReadMemoryTool = Tool.make("lde_project_memory_read", {
+  ...shared,
+  description: "Read server-side project memory and latest Codex session info for one project.",
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    projectId: ProjectId,
+  }),
+  success: ProjectMemorySnapshot,
+  dependencies: [...shared.dependencies, ProjectMemoryService.ProjectMemoryService],
+})
+  .annotate(Tool.Readonly, true)
+  .annotate(Tool.Destructive, false);
+
+const ProjectAppendMemoryTool = Tool.make("lde_project_memory_append", {
+  ...shared,
+  description:
+    "Append a project memory item for one project (stored server-side, never in the repo).",
+  parameters: Schema.Struct({
+    environmentId: OrchestratorMcpEnvironmentTarget,
+    projectId: ProjectId,
+    kind: ProjectMemoryItemKind,
+    title: TrimmedNonEmptyString,
+    body: TrimmedNonEmptyString,
+    pinned: Schema.optional(Schema.Boolean),
+  }),
+  success: ProjectMemorySnapshot,
+  dependencies: [...shared.dependencies, ProjectMemoryService.ProjectMemoryService],
+}).annotate(Tool.Destructive, false);
+
 export const ProjectToolkit = Toolkit.make(
   ThreadLaunchTool,
   ThreadImportTool,
@@ -226,4 +258,6 @@ export const ProjectToolkit = Toolkit.make(
   ProjectUpdateTool,
   ProjectDeleteTool,
   ProjectCloneTool,
+  ProjectReadMemoryTool,
+  ProjectAppendMemoryTool,
 );

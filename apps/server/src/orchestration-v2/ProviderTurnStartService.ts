@@ -46,6 +46,7 @@ import {
 } from "./Adapters/ClaudeAdapterV2.ts";
 import { withTurnStartReservation, withWorkspaceLease } from "../workspace/workspaceLease.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
+import * as ProjectMemoryStore from "../project/ProjectMemoryStore.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
@@ -428,6 +429,9 @@ export const layer: Layer.Layer<
     const fileSystem = yield* FileSystem.FileSystem;
     const path = yield* Path.Path;
     const projects = yield* ProjectService.ProjectService;
+    const projectMemoryStoreOption = yield* Effect.serviceOption(
+      ProjectMemoryStore.ProjectMemoryStore,
+    );
     const setupScripts = yield* ProjectSetupScriptRunner.ProjectSetupScriptRunner;
     const providerAuth = yield* ProviderAuthService.ProviderAuthService;
     const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
@@ -2649,6 +2653,22 @@ export const layer: Layer.Layer<
             sideChatHandoff === undefined || compact || slashCommand
               ? ""
               : sideChatHandoff.summaryText;
+          const shouldCheckProjectMemory =
+            Option.isSome(projectMemoryStoreOption) &&
+            !compact &&
+            !slashCommand &&
+            projection.thread.lineage.relationshipToParent === null &&
+            (projection.thread.createdBy === "user" ||
+              projection.thread.historyOrigin === "v1_import") &&
+            run.ordinal === 1;
+          const projectMemoryContext = shouldCheckProjectMemory
+            ? yield* projectMemoryStoreOption.value
+                .peekForNewThread({
+                  projectId: projection.thread.projectId,
+                  threadId: projection.thread.id,
+                })
+                .pipe(Effect.orElseSucceed(() => ""))
+            : "";
           // Record inline handoffs before startTurn so an immediate dropped terminal can restore them.
           inlineDeliveredHandoffs = [
             ...delivery.inlineHandoffs.map((handoff) =>
@@ -2658,7 +2678,7 @@ export const layer: Layer.Layer<
             ),
             ...(sideChatContext === "" || sideChatHandoff === undefined ? [] : [sideChatHandoff]),
           ];
-          const context = [delivery.context, sideChatContext, restartNote]
+          const context = [delivery.context, projectMemoryContext, sideChatContext, restartNote]
             .filter((part) => part !== "")
             .join("\n\n");
           const { restartContinuationOfRunId: _resumedRunId, ...promptedInput } = turnInput;
@@ -2731,6 +2751,16 @@ export const layer: Layer.Layer<
               yield* Effect.forEach(
                 [
                   delivery.delivered,
+                  ...(projectMemoryContext !== "" && Option.isSome(projectMemoryStoreOption)
+                    ? [
+                        projectMemoryStoreOption.value
+                          .markDeliveredForThread({
+                            projectId: projection.thread.projectId,
+                            threadId: projection.thread.id,
+                          })
+                          .pipe(Effect.ignore),
+                      ]
+                    : []),
                   ...(sideChatContext === "" ||
                   sideChatHandoff === undefined ||
                   nativeThreadId == null

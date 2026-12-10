@@ -17,6 +17,9 @@ import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ProviderInstallationGate from "../provider/ProviderInstallationGate.ts";
 import * as AgentSessionImporter from "../project/AgentSessionImporter.ts";
 import * as AgentSessionScanner from "../project/AgentSessionScanner.ts";
+import * as CodexMemoryExtractor from "../project/CodexMemoryExtractor.ts";
+import * as ProjectMemoryService from "../project/ProjectMemoryService.ts";
+import * as ProjectMemoryStore from "../project/ProjectMemoryStore.ts";
 import * as ProjectService from "../project/ProjectService.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ManagedProjectFolders from "../project/ManagedProjectFolders.ts";
@@ -201,6 +204,7 @@ const layerProviderTurnStartServiceProvided = ProviderTurnStartService.layer.pip
       layerRuntimePolicyProvided,
       TurnItemPositionStore.layer,
       layerThreadWorktreeRestore,
+      ProjectMemoryStore.layer,
     ),
   ),
 );
@@ -288,6 +292,19 @@ const layerAgentSessionImporterProvided = AgentSessionImporter.layer.pipe(
       ProviderAdapterRegistry.layerFromProviderInstanceRegistry,
       ThreadCommandExecutor.layer,
       layerProjectionMaintenanceProvided,
+      ProjectMemoryStore.layer,
+    ),
+  ),
+);
+const layerProjectMemoryServiceProvided = ProjectMemoryService.layer.pipe(
+  Layer.provide(
+    Layer.mergeAll(
+      ProjectMemoryStore.layer,
+      CodexMemoryExtractor.layer,
+      layerProjectService,
+      layerAgentSessionImporterProvided,
+      layerOrchestratorProvided,
+      TextGeneration.layer.pipe(Layer.provide(ProviderInstallationGate.layer)),
     ),
   ),
 );
@@ -404,6 +421,7 @@ const layerEffectExecutorProvided = EffectWorker.layerExecutor.pipe(
       layerThreadManagementProvided,
       ProjectionStore.layer,
       layerProjectionMaintenanceProvided,
+      ProjectMemoryStore.layer,
     ),
   ),
 );
@@ -489,6 +507,9 @@ export const layerProduction = Layer.mergeAll(
   layerProviderContinuationWorkerProvided,
   layerAgentSessionScannerProvided,
   layerAgentSessionImporterProvided,
+  layerProjectMemoryServiceProvided,
+  ProjectMemoryStore.layer,
+  CodexMemoryExtractor.layer,
   // Terminal launch restores through it, so turn start still runs setup.
   layerThreadWorktreeRestore,
   EffectOutbox.layerPruneWorker.pipe(Layer.provide(EffectOutbox.layer)),

@@ -343,6 +343,7 @@ import {
 } from "@t3tools/shared/usageLimits";
 import * as AgentSessionScanner from "./project/AgentSessionScanner.ts";
 import * as AgentSessionImporter from "./project/AgentSessionImporter.ts";
+import * as ProjectMemoryService from "./project/ProjectMemoryService.ts";
 import * as UsageLimitSources from "./usage/UsageLimitSources.ts";
 import { requestUrl } from "./requestUrl.ts";
 
@@ -2093,6 +2094,7 @@ export const layerWsRpc = (
       const projectEnrichment = yield* ProjectEnrichmentService.ProjectEnrichmentService;
       const agentSessionScanner = yield* AgentSessionScanner.AgentSessionScanner;
       const agentSessionImporter = yield* AgentSessionImporter.AgentSessionImporter;
+      const projectMemory = yield* ProjectMemoryService.ProjectMemoryService;
       const checkpointDiffQuery = yield* CheckpointDiffQuery.CheckpointDiffQuery;
       const nativeChildWork = yield* NativeChildWorkQuery.NativeChildWorkQuery;
       const keybindings = yield* Keybindings.Keybindings;
@@ -4151,7 +4153,22 @@ export const layerWsRpc = (
         [WS_METHODS.attachmentsDelete]: (input) => deletePendingAttachment(input.attachmentId),
         [WS_METHODS.agentSessionsScan]: () => agentSessionScanner.scan,
         [WS_METHODS.agentSessionsImport]: (input) =>
-          agentSessionImporter.importRecentAgentThreads(input),
+          agentSessionImporter
+            .importRecentAgentThreads(input)
+            .pipe(
+              Effect.tap(() =>
+                projectMemory.extract({ projectId: input.projectId }).pipe(Effect.ignore),
+              ),
+            ),
+        [WS_METHODS.projectMemoryGet]: (input) => projectMemory.get(input),
+        [WS_METHODS.projectMemoryExtract]: (input) => projectMemory.extract(input),
+        [WS_METHODS.projectMemoryUpdate]: (input) => projectMemory.update(input),
+        [WS_METHODS.projectMemorySummarizePreview]: (input) =>
+          projectMemory.summarizePreview(input),
+        [WS_METHODS.projectMemorySummarize]: (input) => projectMemory.summarize(input),
+        [WS_METHODS.projectMemoryStartHere]: (input) => projectMemory.startHere(input),
+        [WS_METHODS.projectMemoryRestoreDismissed]: (input) =>
+          projectMemory.restoreDismissed(input),
         [WS_METHODS.assetsCreateUrl]:
           /* Request instrumentation already owns the span; keep this helper in that context. */
           Effect.fnUntraced(function* (input) {

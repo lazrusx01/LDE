@@ -147,6 +147,7 @@ import {
   useThreadActions,
 } from "../hooks/useThreadActions";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
+import { useStartFromProjectMemory } from "../hooks/useStartFromProjectMemory";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { useProjectPin } from "../hooks/useProjectGroupUpdate";
 import { useSidebarProjectGroups } from "../hooks/useSidebarProjectGroups";
@@ -1284,7 +1285,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const draftTerminalLabels = useDraftTerminalLabels();
 
   const openProjectSettings = useStableCallback(
-    (projectGroup: SidebarProjectSnapshot, projectRef?: ScopedProjectRef) => {
+    (projectGroup: SidebarProjectSnapshot, projectRef?: ScopedProjectRef, hash?: string) => {
       if (isMobile) {
         setOpenMobile(false);
       }
@@ -1298,9 +1299,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             projectRef,
           ),
         },
+        ...(hash === undefined ? {} : { hash }),
       });
     },
   );
+  const { startWhereYouLeftOff } = useStartFromProjectMemory();
   const {
     canPinProjectGroup: canPinProject,
     setProjectGroupPinned,
@@ -1343,6 +1346,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           api.contextMenu.show(
             [
               { id: "new-thread", label: gt`New thread` },
+              { id: "start-here", label: gt`Start where you left off` },
               { id: "copy-path", label: gt`Copy path` },
               ...(canPinProject(group)
                 ? [
@@ -1351,6 +1355,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       : { id: "pin", label: gt`Pin project`, icon: "pin" },
                   ]
                 : []),
+              { id: "project-memory", label: gt`Codex history & memory` },
               { id: "project-settings", label: gt`Project settings`, icon: "settings" },
             ],
             position,
@@ -1362,12 +1367,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           case "new-thread":
             startThreadInProjectFolder(group);
             return;
+          case "start-here":
+            if (isMobile) setOpenMobile(false);
+            void startWhereYouLeftOff({
+              environmentId: group.environmentId,
+              projectId: group.id,
+              importLatestSession: true,
+            });
+            return;
           case "copy-path":
             copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
             return;
           case "pin":
           case "unpin":
             setProjectGroupPinned(group, clicked.value === "pin");
+            return;
+          case "project-memory":
+            openProjectSettings(group, undefined, "project-memory");
             return;
           case "project-settings":
             openProjectSettings(group);

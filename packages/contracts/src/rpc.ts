@@ -140,6 +140,22 @@ import {
   AgentSessionScanError,
 } from "./agentSessions.ts";
 import {
+  ProjectMemoryConsentRequiredError,
+  ProjectMemoryError,
+  ProjectMemoryExtractInput,
+  ProjectMemoryGetInput,
+  ProjectMemoryNotFoundError,
+  ProjectMemoryRestoreDismissedInput,
+  ProjectMemoryRestoreDismissedResult,
+  ProjectMemorySnapshot,
+  ProjectMemoryStartHereInput,
+  ProjectMemoryStartHereResult,
+  ProjectMemorySummarizeInput,
+  ProjectMemorySummarizePreviewInput,
+  ProjectMemorySummarizePreviewResult,
+  ProjectMemoryUpdateInput,
+} from "./projectMemory.ts";
+import {
   AssetAccessError,
   AssetCreateUrlInput,
   AssetCreateUrlResult,
@@ -566,6 +582,13 @@ export const WS_METHODS = {
   filesystemGetMetadata: "filesystem.getMetadata",
   agentSessionsScan: "agentSessions.scan",
   agentSessionsImport: "agentSessions.import",
+  projectMemoryGet: "projectMemory.get",
+  projectMemoryExtract: "projectMemory.extract",
+  projectMemoryUpdate: "projectMemory.update",
+  projectMemorySummarizePreview: "projectMemory.summarizePreview",
+  projectMemorySummarize: "projectMemory.summarize",
+  projectMemoryStartHere: "projectMemory.startHere",
+  projectMemoryRestoreDismissed: "projectMemory.restoreDismissed",
   assetsCreateUrl: "assets.createUrl",
   assetsPersistChatAttachments: "assets.persistChatAttachments",
   attachmentsCreateUploadUrl: "attachments.createUploadUrl",
@@ -1949,6 +1972,77 @@ const WsAgentSessionsImportRpc = Rpc.make(WS_METHODS.agentSessionsImport, {
   ]),
 });
 
+const WsProjectMemoryGetRpc = Rpc.make(WS_METHODS.projectMemoryGet, {
+  payload: ProjectMemoryGetInput,
+  success: ProjectMemorySnapshot,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsProjectMemoryExtractRpc = Rpc.make(WS_METHODS.projectMemoryExtract, {
+  payload: ProjectMemoryExtractInput,
+  success: ProjectMemorySnapshot,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsProjectMemoryUpdateRpc = Rpc.make(WS_METHODS.projectMemoryUpdate, {
+  payload: ProjectMemoryUpdateInput,
+  success: ProjectMemorySnapshot,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsProjectMemorySummarizePreviewRpc = Rpc.make(WS_METHODS.projectMemorySummarizePreview, {
+  payload: ProjectMemorySummarizePreviewInput,
+  success: ProjectMemorySummarizePreviewResult,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsProjectMemorySummarizeRpc = Rpc.make(WS_METHODS.projectMemorySummarize, {
+  payload: ProjectMemorySummarizeInput,
+  success: ProjectMemorySnapshot,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryConsentRequiredError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsProjectMemoryStartHereRpc = Rpc.make(WS_METHODS.projectMemoryStartHere, {
+  payload: ProjectMemoryStartHereInput,
+  success: ProjectMemoryStartHereResult,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
+const WsProjectMemoryRestoreDismissedRpc = Rpc.make(WS_METHODS.projectMemoryRestoreDismissed, {
+  payload: ProjectMemoryRestoreDismissedInput,
+  success: ProjectMemoryRestoreDismissedResult,
+  error: Schema.Union([
+    ProjectMemoryNotFoundError,
+    ProjectMemoryError,
+    EnvironmentAuthorizationError,
+  ]),
+});
+
 const WsAssetsCreateUrlRpc = Rpc.make(WS_METHODS.assetsCreateUrl, {
   payload: AssetCreateUrlInput,
   success: AssetCreateUrlResult,
@@ -3041,6 +3135,13 @@ export const WsRpcGroup = RpcGroup.make(
   WsFilesystemGetMetadataRpc,
   WsAgentSessionsScanRpc,
   WsAgentSessionsImportRpc,
+  WsProjectMemoryGetRpc,
+  WsProjectMemoryExtractRpc,
+  WsProjectMemoryUpdateRpc,
+  WsProjectMemorySummarizePreviewRpc,
+  WsProjectMemorySummarizeRpc,
+  WsProjectMemoryStartHereRpc,
+  WsProjectMemoryRestoreDismissedRpc,
   WsAssetsCreateUrlRpc,
   WsAssetsPersistChatAttachmentsRpc,
   WsAttachmentsCreateUploadUrlRpc,

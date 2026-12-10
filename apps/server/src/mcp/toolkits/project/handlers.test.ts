@@ -32,6 +32,7 @@ import * as ThreadManagement from "../../../orchestration-v2/ThreadManagementSer
 import * as ServerConfig from "../../../config.ts";
 import * as ServerSettings from "../../../serverSettings.ts";
 import * as Project from "../../../project/ProjectService.ts";
+import * as ProjectMemory from "../../../project/ProjectMemoryService.ts";
 import * as ProjectCloneTracker from "../../../project/ProjectCloneTracker.ts";
 import * as ManagedProjectFolders from "../../../project/ManagedProjectFolders.ts";
 import * as HandoffImport from "../../../peer/handoff/HandoffImport.ts";
@@ -193,6 +194,7 @@ const clientLaunchHarness = (input: {
       workspaceScanDirectory: Effect.succeed,
     }),
     Layer.mock(PeerForwarding.PeerForwarding)({}),
+    Layer.mock(ProjectMemory.ProjectMemoryService)({}),
     Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({
       namedProjectsRoot: "/projects",
       isScratchProject: () => Effect.succeed(false),
@@ -1073,6 +1075,81 @@ it.effect("an agent cannot delete the built-in scratch project, even with force"
     expect(refused.at(-1)?.result).toMatchObject({
       code: "invalid_request",
       message: expect.stringMatching(/scratch|no project/i),
+    });
+  }),
+);
+
+it.effect("reads and appends server-side project memory via MCP tools", () =>
+  Effect.gen(function* () {
+    const harness = clientLaunchHarness({ runtimeModeCeiling: "full-access", launched: [] });
+    const appended: Array<{ title: string; body: string; kind: string }> = [];
+    const memoryLayer = Layer.merge(
+      harness.dependencies,
+      Layer.mock(ProjectMemory.ProjectMemoryService)({
+        get: ({ projectId }) =>
+          Effect.succeed({
+            projectId,
+            summary: "Migrating sessions.",
+            items: [],
+            sessionCount: 1,
+            dismissedCount: 0,
+            lastExtractedAt: "2026-08-10T00:00:00.000Z",
+            lastSummarizedAt: null,
+            latestCodexSession: null,
+            updatedAt: "2026-08-10T00:00:00.000Z",
+          }),
+        appendItem: (input) =>
+          Effect.sync(() => {
+            appended.push({ title: input.title, body: input.body, kind: input.kind });
+            return {
+              projectId: input.projectId,
+              summary: "Migrating sessions.",
+              items: [
+                {
+                  id: "agent:1",
+                  kind: input.kind,
+                  title: input.title,
+                  body: input.body,
+                  source: "agent" as const,
+                  pinned: input.pinned ?? false,
+                  updatedAt: "2026-08-10T00:00:00.000Z",
+                },
+              ],
+              sessionCount: 1,
+              dismissedCount: 0,
+              lastExtractedAt: "2026-08-10T00:00:00.000Z",
+              lastSummarizedAt: null,
+              latestCodexSession: null,
+              updatedAt: "2026-08-10T00:00:00.000Z",
+            };
+          }),
+      }),
+    );
+    const toolkit = yield* ProjectToolkit.pipe(
+      Effect.provide(
+        McpToolAccess.HandlersLayer.layer(ProjectHandlers.layer).pipe(Layer.provide(memoryLayer)),
+      ),
+    );
+    const readResult = yield* toolkit
+      .handle("lde_project_memory_read", { projectId: harness.projectId })
+      .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(memoryLayer));
+    expect(readResult.at(-1)?.result).toMatchObject({
+      projectId: harness.projectId,
+      summary: "Migrating sessions.",
+    });
+
+    const appendResult = yield* toolkit
+      .handle("lde_project_memory_append", {
+        projectId: harness.projectId,
+        kind: "note",
+        title: "Test env",
+        body: "Use TEST_DB=1",
+        pinned: true,
+      })
+      .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(memoryLayer));
+    expect(appended).toEqual([{ kind: "note", title: "Test env", body: "Use TEST_DB=1" }]);
+    expect(appendResult.at(-1)?.result).toMatchObject({
+      items: [{ kind: "note", title: "Test env", body: "Use TEST_DB=1", pinned: true }],
     });
   }),
 );

@@ -1443,6 +1443,13 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("tracked folders multi repo workspace code-workspace rescan add folder")],
   },
   {
+    id: "project-memory",
+    title: msg("Codex History & Project Memory"),
+    to: "/settings/projects",
+    targetId: "project-memory",
+    searchTerms: [msg("codex history session import memory summary start where you left off")],
+  },
+  {
     id: "environment-icon",
     title: msg("Environment icon"),
     to: "/settings/access",
