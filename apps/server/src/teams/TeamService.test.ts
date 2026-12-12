@@ -799,7 +799,7 @@ it.effect(
           "worktree",
           "add",
           "-b",
-          "t3/conflict-worker",
+          "lde/conflict-worker",
           wtConflict,
           "main",
         ]);

@@ -1,5 +1,5 @@
 {
-  "name": "t3",
+  "name": "lde",
   "version": "0.2.2",
   "license": "MIT",
   "repository": {
@@ -8,8 +8,7 @@
     "directory": "apps/server"
   },
   "bin": {
-    "lde": "./dist/bin.mjs",
-    "t3": "./dist/bin.mjs"
+    "lde": "./dist/bin.mjs"
   },
   "files": [
     "dist"

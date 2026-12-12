@@ -9,7 +9,7 @@ Install the `t3` CLI first ([Command line](./install.md#command-line)), then run
 | Task                                    | Command                                                    |
 | --------------------------------------- | ---------------------------------------------------------- |
 | Set up access from other devices        | `lde up`                                                   |
-| Check how other devices reach it        | `t3 status`                                                |
+| Check how other devices reach it        | `lde status`                                               |
 | Install and start (or repair)           | `lde service install`                                      |
 | Check status and log path               | `lde service status`                                       |
 | Update to a newer release               | `lde update`                                               |

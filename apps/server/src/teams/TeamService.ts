@@ -600,7 +600,7 @@ export class TeamService extends Context.Service<
       readonly projectId?: ProjectId | undefined;
     }) => Stream.Stream<TeamsSnapshot, TeamError>;
   }
->()("t3/teams/TeamService") {}
+>()("lde/teams/TeamService") {}
 
 const make = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;

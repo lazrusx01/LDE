@@ -7684,7 +7684,7 @@
   "ec8df24926ead85a": [["serverLabel"], " update failed"],
   "29a18fcd5f9d57b0": [["serverLabel"], " updated"],
   "4b827101f8a6eebf": ["Desktop app relaunched on ", ["version"], "."],
-  "a3bb3a0a88263cca": ["Reconnected on t3@", ["version"], "."],
+  "1ae1a9bc928c1a3d": ["Reconnected on lde@", ["version"], "."],
   "90d7f42565532a9d": "Clipboard API is unavailable while copying update command.",
   "a44c52a5872e5f6a": "Failed to copy update command to the clipboard.",
   "d301890d58e8e79d": "Clipboard API is unavailable while copying relaunch command.",
@@ -7704,12 +7704,12 @@
     ["serverLabel"],
     ", then restart t3 with your usual options."
   ],
-  "966bdcf0e0beaf09": [
+  "cc42685647adf1ce": [
     "Stop t3 on ",
     ["serverLabel"],
     ", then relaunch with `",
     ["command"],
-    "` using the same subcommand and options. This does not update an installed t3 command."
+    "` using the same subcommand and options. This does not update an installed lde command."
   ],
   "bb3c0629dd10fa7b": "Could not copy update command",
   "007089cf5d834f84": [

@@ -47,12 +47,12 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      // A stale `t3` earlier on PATH (an old npm/nvm global) makes `lde service install`
+      // A stale `lde` earlier on PATH (an old npm/nvm global) makes `lde service install`
       // reinstall itself and report success, so name the exact install and the path check.
       reason: [
-        `The installed service launcher speaks protocol ${launcherProtocol}, but t3@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
+        `The installed service launcher speaks protocol ${launcherProtocol}, but lde@${version} requires protocol ${SERVICE_LAUNCHER_PROTOCOL}.`,
         `On the server machine, install LDE ${version} from https://github.com/lazrusx01/LDE/releases.`,
-        `Check that \`t3 --version\` prints ${version} and that \`which -a t3\` lists no older t3 (such as an npm or nvm install) first, then run \`~/.local/bin/t3 service install\` (the installer's default path).`,
+        `Check that \`lde --version\` prints ${version} and that \`which -an lde\` lists no older lde (such as an npm or nvm install) first, then run \`~/.local/bin/lde service install\` (the installer's default path).`,
         "Updating the desktop app does not update this CLI, and `lde service update` only repairs the service with whichever CLI runs it.",
       ].join(" "),
     };
@@ -63,7 +63,7 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      reason: `Could not read this database to confirm t3@${version} supports it.`,
+      reason: `Could not read this database to confirm lde@${version} supports it.`,
     };
   }
   const newer = recorded
@@ -73,7 +73,7 @@ export function runServicePreflight(input: {
     return {
       status: "blocked",
       version,
-      reason: `This database has migrations that t3@${version} does not know: ${newer.join(", ")}. A newer build wrote them, and running t3@${version} on this database is not safe. Stay on the newer release, or wait for a release that includes these migrations.`,
+      reason: `This database has migrations that lde@${version} does not know: ${newer.join(", ")}. A newer build wrote them, and running lde@${version} on this database is not safe. Stay on the newer release, or wait for a release that includes these migrations.`,
     };
   }
 

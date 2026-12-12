@@ -7342,7 +7342,7 @@
   "ec8df24926ead85a": [["serverLabel"], " 업데이트 실패"],
   "29a18fcd5f9d57b0": [["serverLabel"], " 업데이트됨"],
   "4b827101f8a6eebf": ["데스크톱 앱이 ", ["version"], "(으)로 다시 실행되었습니다."],
-  "a3bb3a0a88263cca": ["t3@", ["version"], "에 다시 연결되었습니다."],
+  "1ae1a9bc928c1a3d": ["Reconnected on lde@", ["version"], "."],
   "90d7f42565532a9d": "업데이트 명령을 복사하는 중 클립보드 API를 사용할 수 없습니다.",
   "a44c52a5872e5f6a": "업데이트 명령을 클립보드에 복사하지 못했습니다.",
   "d301890d58e8e79d": "다시 실행 명령을 복사하는 중 클립보드 API를 사용할 수 없습니다.",
@@ -7361,11 +7361,12 @@
     ["command"],
     "`을(를) 실행한 다음 평소 옵션으로 t3를 다시 시작하세요."
   ],
-  "966bdcf0e0beaf09": [
+  "cc42685647adf1ce": [
+    "Stop t3 on ",
     ["serverLabel"],
-    "에서 t3를 중지한 다음 같은 하위 명령과 옵션으로 `",
+    ", then relaunch with `",
     ["command"],
-    "`을(를) 사용해 다시 실행하세요. 설치된 t3 명령은 업데이트되지 않습니다."
+    "` using the same subcommand and options. This does not update an installed lde command."
   ],
   "bb3c0629dd10fa7b": "업데이트 명령을 복사할 수 없습니다",
   "007089cf5d834f84": [

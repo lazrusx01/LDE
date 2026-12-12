@@ -55,7 +55,7 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=t3... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
+          install-args: --filter=lde... --filter=@t3tools/web... --filter=@t3tools/desktop... --filter=@t3tools/scripts...
 
       - name: Align package versions
         run: node scripts/update-release-package-versions.ts "${{ steps.resolve_version.outputs.version }}"
@@ -136,7 +136,7 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
+          install-args: --filter=@t3tools/desktop... --filter=lde... --filter=@t3tools/scripts...
           save-pnpm-store: false
 
       - name: Setup Rust
@@ -223,7 +223,7 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
+          install-args: --filter=@t3tools/desktop... --filter=lde... --filter=@t3tools/scripts...
           save-pnpm-store: false
 
       - name: Setup Rust
@@ -265,7 +265,7 @@ jobs:
             --target nsis \
             --arch x64 \
             --build-version "${{ needs.build_bundle.outputs.version }}" \
-            --wsl-runtime "$(ls wsl-runtime/t3-*-linux-x64.tar.gz | head -n 1)" \
+            --wsl-runtime "$(ls wsl-runtime/lde-*-linux-x64.tar.gz | head -n 1)" \
             --skip-build \
             --verbose
 
@@ -314,7 +314,7 @@ jobs:
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
         with:
-          install-args: --filter=@t3tools/desktop... --filter=t3... --filter=@t3tools/scripts...
+          install-args: --filter=@t3tools/desktop... --filter=lde... --filter=@t3tools/scripts...
           save-pnpm-store: false
 
       - name: Setup Rust

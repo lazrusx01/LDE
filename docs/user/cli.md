@@ -1,8 +1,8 @@
 # CLI reference (`t3`)
 
-The `t3` command runs and manages LDE servers, background services, remote access, threads, workflows, and diagnostics. Run `lde --help` or `t3 <command> --help` for full flags.
+The `lde` command runs and manages LDE servers, background services, remote access, threads, workflows, and diagnostics. Run `lde --help` or `lde <command> --help` for full flags.
 
-See [Install LDE](./install.md#command-line) for installation (`curl -fsSL https://t3.codes/install.sh | sh`, `irm https://t3.codes/install.ps1 | iex`, or `npx t3@latest`).
+See [Install LDE](./install.md#command-line) for installation (`curl -fsSL https://t3.codes/install.sh | sh`, `irm https://t3.codes/install.ps1 | iex`, or `npx lde@latest`).
 
 ## Running and connecting
 
@@ -13,7 +13,7 @@ See [Install LDE](./install.md#command-line) for installation (`curl -fsSL https
 | `lde app [path]`          | Open a directory as a project/thread in the running desktop app.                                                                 |
 | `lde up`                  | Interactive setup for remote access (T3 Connect and/or LAN) plus background service (`--connect`, `--lan`, `--no-lan`, `--yes`). |
 | `lde connect`             | Manage T3 Connect (`lde connect`, `--for <email>`, `request`, `status`, `login`, `logout`, `link`, `unlink`).                    |
-| `t3 status`               | Show how other devices can reach this host (`--json`).                                                                           |
+| `lde status`              | Show how other devices can reach this host (`--json`).                                                                           |
 | `lde pair`                | Generate a one-time pairing URL / QR code (`--tailscale`, `--scope <scope>`).                                                    |
 
 ## Background service and updates

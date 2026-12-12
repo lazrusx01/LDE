@@ -20,7 +20,7 @@ curl -fsSL https://t3.codes/install.sh | sh
 irm https://t3.codes/install.ps1 | iex
 ```
 
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx t3@latest` (requires Node.js; always runs the latest stable release).
+Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. To try once without installing, run `npx lde@latest` (requires Node.js; always runs the latest stable release).
 
 | Task                          | Command                                                                  |
 | ----------------------------- | ------------------------------------------------------------------------ |
@@ -61,7 +61,7 @@ Download from [GitHub Releases](https://github.com/lazrusx01/LDE/releases) or in
 
 ### The `t3` command
 
-The desktop app bundles `t3` and sets it up on first launch (manage anytime under **Settings → About → t3 command**). Use **Add to PATH** if needed, then open a new terminal.
+The desktop app bundles `lde` and sets it up on first launch (manage anytime under **Settings → About → lde command**). Use **Add to PATH** if needed, then open a new terminal.
 
 - **Open a folder in the running desktop app**: Run `lde app` (or `lde app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
 

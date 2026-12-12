@@ -693,6 +693,6 @@ const make = Effect.gen(function* () {
 export class ProjectMemoryService extends Context.Service<
   ProjectMemoryService,
   Effect.Success<typeof make>
->()("t3/project/ProjectMemoryService") {}
+>()("lde/project/ProjectMemoryService") {}
 
 export const layer = Layer.effect(ProjectMemoryService, make);

@@ -24,7 +24,7 @@ export interface NetworkChangeRevocationResult {
 export class NetworkInterfacesReader extends Context.Service<
   NetworkInterfacesReader,
   () => NetworkInterfacesMap
->()("t3/auth/NetworkChangeRevocation/NetworkInterfacesReader") {}
+>()("lde/auth/NetworkChangeRevocation/NetworkInterfacesReader") {}
 
 export const liveNetworkInterfacesReaderLayer = Layer.succeed(NetworkInterfacesReader, () =>
   NodeOS.networkInterfaces(),
@@ -71,7 +71,7 @@ export class NetworkChangeRevocation extends Context.Service<
       EnvironmentAuth.ServerAuthInternalError | ServerSettingsError
     >;
   }
->()("t3/auth/NetworkChangeRevocation") {}
+>()("lde/auth/NetworkChangeRevocation") {}
 
 const make = Effect.gen(function* () {
   const config = yield* ServerConfig.ServerConfig;

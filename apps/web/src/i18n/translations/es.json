@@ -7803,7 +7803,7 @@
   "ec8df24926ead85a": ["Falló la actualización de ", ["serverLabel"]],
   "29a18fcd5f9d57b0": [["serverLabel"], " actualizado"],
   "4b827101f8a6eebf": ["La app de escritorio se reinició con la versión ", ["version"], "."],
-  "a3bb3a0a88263cca": ["Reconectado con t3@", ["version"], "."],
+  "1ae1a9bc928c1a3d": ["Reconnected on lde@", ["version"], "."],
   "90d7f42565532a9d": "La API del portapapeles no está disponible al copiar el comando de actualización.",
   "a44c52a5872e5f6a": "No se pudo copiar el comando de actualización al portapapeles.",
   "d301890d58e8e79d": "La API del portapapeles no está disponible al copiar el comando de reinicio.",
@@ -7823,12 +7823,12 @@
     ["serverLabel"],
     " y reinicia t3 con tus opciones habituales."
   ],
-  "966bdcf0e0beaf09": [
-    "Detén t3 en ",
+  "cc42685647adf1ce": [
+    "Stop t3 on ",
     ["serverLabel"],
-    " y vuelve a iniciarlo con `",
+    ", then relaunch with `",
     ["command"],
-    "` usando el mismo subcomando y las mismas opciones. Esto no actualiza un comando t3 instalado."
+    "` using the same subcommand and options. This does not update an installed lde command."
   ],
   "bb3c0629dd10fa7b": "No se pudo copiar el comando de actualización",
   "007089cf5d834f84": [

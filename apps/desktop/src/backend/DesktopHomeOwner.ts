@@ -96,7 +96,7 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>): string =>
     onNone: () =>
       m(
         msg(
-          "Another LDE server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lde update`. If the older launcher cannot update, run `lde service uninstall` and optionally reinstall with `lde service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+          "Another LDE server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lde update`. If the older launcher cannot update, run `lde service uninstall` and optionally reinstall with `lde service install` from a current CLI. Use `npx lde@latest` if `lde` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server.",
         ),
       ),
     onSome: (owner) => {

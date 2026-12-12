@@ -33,7 +33,7 @@ export class AcceptanceJudge extends Context.Service<
       input: AcceptanceJudgeInput,
     ) => Effect.Effect<AcceptanceJudgeVerdict, AcceptanceJudgeError>;
   }
->()("t3/teams/AcceptanceJudge") {}
+>()("lde/teams/AcceptanceJudge") {}
 
 /** Default acceptance gate: honors the orchestrator or user verdict without external calls. */
 export const layer = Layer.succeed(

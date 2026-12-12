@@ -7436,7 +7436,7 @@
   "ec8df24926ead85a": [["serverLabel"], " の更新に失敗しました"],
   "29a18fcd5f9d57b0": [["serverLabel"], " を更新しました"],
   "4b827101f8a6eebf": ["デスクトップアプリを ", ["version"], " で再起動しました。"],
-  "a3bb3a0a88263cca": ["t3@", ["version"], " で再接続しました。"],
+  "1ae1a9bc928c1a3d": ["Reconnected on lde@", ["version"], "."],
   "90d7f42565532a9d": "更新コマンドをコピーする際にクリップボード API を利用できませんでした。",
   "a44c52a5872e5f6a": "更新コマンドをクリップボードにコピーできませんでした。",
   "d301890d58e8e79d": "再起動コマンドをコピーする際にクリップボード API を利用できませんでした。",
@@ -7455,11 +7455,12 @@
     ["command"],
     "` を実行してから、いつものオプションで t3 を再起動してください。"
   ],
-  "966bdcf0e0beaf09": [
+  "cc42685647adf1ce": [
+    "Stop t3 on ",
     ["serverLabel"],
-    " で t3 を停止してから、同じサブコマンドとオプションで `",
+    ", then relaunch with `",
     ["command"],
-    "` を使って再起動してください。インストール済みの t3 コマンドは更新されません。"
+    "` using the same subcommand and options. This does not update an installed lde command."
   ],
   "bb3c0629dd10fa7b": "更新コマンドをコピーできませんでした",
   "007089cf5d834f84": [

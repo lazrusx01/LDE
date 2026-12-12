@@ -39,7 +39,7 @@
   "bc597594c50d7dd7": "LDE will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "No se pudo iniciar el backend de WSL",
   "d0dd433c5460154a": "Falling back to the Windows backend so LDE can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "1e0f5e027ebdf174": "Another LDE server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lde update`. If the older launcher cannot update, run `lde service uninstall` and optionally reinstall with `lde service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "5f061610edd9f7e0": "Another LDE server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lde update`. If the older launcher cannot update, run `lde service uninstall` and optionally reinstall with `lde service install` from a current CLI. Use `npx lde@latest` if `lde` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server.",
   "d17cd62ed12b6d7c": [
     "The LDE background service is using this T3 home (PID ",
     ["pid"],

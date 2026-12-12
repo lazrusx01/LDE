@@ -212,7 +212,7 @@ export class GitWorkflowService extends Context.Service<
     }) => Effect.Effect<{ readonly committed: boolean }, GitCommandError>;
     readonly abortMerge: (input: { readonly cwd: string }) => Effect.Effect<void, GitCommandError>;
   }
->()("t3/git/GitWorkflowService") {}
+>()("lde/git/GitWorkflowService") {}
 
 function nonRepositoryLocalStatus(): VcsStatusLocalResult {
   return {

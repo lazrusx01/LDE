@@ -1019,6 +1019,6 @@ const make = Effect.gen(function* () {
 export class CodexMemoryExtractor extends Context.Service<
   CodexMemoryExtractor,
   Effect.Success<typeof make>
->()("t3/project/CodexMemoryExtractor") {}
+>()("lde/project/CodexMemoryExtractor") {}
 
 export const layer = Layer.effect(CodexMemoryExtractor, make);
