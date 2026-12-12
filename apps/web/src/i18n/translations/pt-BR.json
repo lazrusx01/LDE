@@ -3149,7 +3149,6 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' excede o limite de anexo de ", ["size"], "."],
-  "7a852a806bf97a90": "Não foi possível acessar esse ambiente pelo T3 Connect com esta conta.",
   "2cab5cc58b8bf952": "As versões das ferramentas de dispositivo não foram verificadas.",
   "faf9a54c3da0cfa0": "Hub de dispositivos",
   "dd60f32ec278b01d": "Ferramentas do agente",
@@ -7355,23 +7354,6 @@
   "0bafdf01b3799538": "Fazer commit",
   "2d786f6466f42ba1": "Abortar",
   "809d74fd98dd8b0f": "Fazer checkout do branch de feature e continuar",
-  "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "04c8c830692c79a0": [
-    "Start the LDE server (",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "vp run start"
-    },
-    " or",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "lde"
-    },
-    ") on the host machine, then run the command above."
-  ],
   "ba27e7c4e7a7e907": "Não foi possível abrir o arquivo de atalhos de teclado",
   "36c667ef3056f8c7": "Erro desconhecido ao abrir o arquivo.",
   "72a2da9567734e5e": [
@@ -7552,6 +7534,11 @@
   "7785c646ab28ec28": "Não foi possível verificar atualizações dos provedores",
   "764dfb165791b02e": "Atualizando…",
   "d3ce1a00115898a6": "Atualizar tudo",
+  "7faef4c855715439": "Select branch",
+  "bfe18f29c61ef9fa": "Which branch should the pull request target?",
+  "ab83d51bc1549cbd": "The pull request merges your branch into the one you pick here. Leave it as the default branch or choose another.",
+  "7dbe66bdedc360cd": "The pull request cannot target the branch it comes from.",
+  "7ac4455553fe632a": "Continuar",
   "097873d204a07603": [
     [
       "term",
@@ -10959,7 +10946,6 @@
   "9ed416604a3e6a5f": "O histórico da conversa é mantido. Os arquivos ficam na pasta atual.",
   "6837963e9a802a65": "Pasta atual",
   "cf13d3cec58613fb": "Nenhum projeto",
-  "7ac4455553fe632a": "Continuar",
   "dbdefddd97dbdbac": "Mover thread",
   "2eb5dc55455e0d27": "(resposta vazia)",
   "afe99176d9110617": "Criar fork a partir desta resposta",

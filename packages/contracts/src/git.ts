@@ -145,6 +145,8 @@ export const GitRunStackedActionInput = Schema.Struct({
   filePaths: Schema.optional(Schema.Array(GitFilePath).check(Schema.isMinLength(1))),
   threadId: Schema.optional(ThreadId),
   projectId: Schema.optional(ProjectId),
+  /** The branch a created pull request targets; the host's default branch when absent. */
+  baseBranch: Schema.optional(GitRefName),
 });
 export type GitRunStackedActionInput = typeof GitRunStackedActionInput.Type;
 

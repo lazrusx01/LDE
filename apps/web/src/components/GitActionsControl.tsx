@@ -72,6 +72,7 @@ import {
 } from "./GitActionsControl.logic";
 import { WizardPopup, WizardHeader, WizardSteps, WizardPanel, WizardFooter } from "./ui/wizard";
 import { StartTruncatedPath } from "./StartTruncatedPath";
+import { PullRequestBaseDialog } from "./PullRequestBaseDialog";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import {
@@ -203,6 +204,8 @@ interface RunGitActionWithToastInput {
   commitMessage?: string;
   onConfirmed?: () => void;
   skipDefaultBranchPrompt?: boolean;
+  baseBranch?: string;
+  skipBasePrompt?: boolean;
   expectedBranch?: string;
   statusOverride?: VcsStatusResult | null;
   featureBranch?: boolean;
@@ -1047,6 +1050,10 @@ function CheckoutGitActionsControl({
   const [inlineSuccess, setInlineSuccess] = useState<InlineGitActionSuccess | null>(null);
   const [pendingDefaultBranchAction, setPendingDefaultBranchAction] =
     useState<PendingDefaultBranchAction | null>(null);
+  const [pendingPrBase, setPendingPrBase] = useState<{
+    readonly input: RunGitActionWithToastInput;
+    readonly headBranch: string | null;
+  } | null>(null);
   const sourceControlScope = { environmentId: activeEnvironmentId, cwd: gitCwd };
   const vcsActionState = useAtomValue(vcsActionManager.stateAtom(sourceControlScope));
   const inlineSuccessExpired = useDeadlinePassed(inlineSuccess?.expiresAtMs ?? null);
@@ -1243,6 +1250,8 @@ function CheckoutGitActionsControl({
     commitMessage,
     onConfirmed,
     skipDefaultBranchPrompt = false,
+    baseBranch,
+    skipBasePrompt = false,
     expectedBranch,
     statusOverride,
     featureBranch = false,
@@ -1285,6 +1294,27 @@ function CheckoutGitActionsControl({
       });
       return false;
     }
+    if (
+      !skipBasePrompt &&
+      baseBranch === undefined &&
+      (action === "create_pr" || action === "commit_push_pr") &&
+      actionStatus?.pr?.state !== "open"
+    ) {
+      setPendingPrBase({
+        input: {
+          action,
+          ...(commitMessage ? { commitMessage } : {}),
+          ...(onConfirmed ? { onConfirmed } : {}),
+          skipDefaultBranchPrompt,
+          ...(expectedBranch !== undefined ? { expectedBranch } : {}),
+          ...(statusOverride !== undefined ? { statusOverride } : {}),
+          featureBranch,
+          ...(filePaths ? { filePaths } : {}),
+        },
+        headBranch: featureBranch ? null : actionBranch,
+      });
+      return false;
+    }
     onConfirmed?.();
     setInlineSuccess(null);
 
@@ -1301,6 +1331,7 @@ function CheckoutGitActionsControl({
       ...(commitMessage ? { commitMessage } : {}),
       ...(featureBranch ? { featureBranch } : {}),
       ...(expectedBranch !== undefined ? { expectedBranch } : {}),
+      ...(baseBranch !== undefined ? { baseBranch } : {}),
       ...(filePaths ? { filePaths } : {}),
       ...(owner?.threadId ? { threadId: owner.threadId } : {}),
       ...(owner?.projectId ? { projectId: owner.projectId } : {}),
@@ -1377,6 +1408,17 @@ function CheckoutGitActionsControl({
       featureBranch,
       skipDefaultBranchPrompt: true,
       expectedBranch: branchName,
+    });
+  };
+
+  const continuePendingPrBase = (baseBranch: string | undefined) => {
+    if (!pendingPrBase || !canWriteSourceControl) return;
+    const { input } = pendingPrBase;
+    setPendingPrBase(null);
+    void runGitActionWithToast({
+      ...input,
+      ...(baseBranch !== undefined ? { baseBranch } : {}),
+      skipBasePrompt: true,
     });
   };
 
@@ -2068,6 +2110,15 @@ function CheckoutGitActionsControl({
           offeredProviders={serverConfig?.settings.offeredSourceControlProviders}
         />
       ) : null}
+
+      <PullRequestBaseDialog
+        open={pendingPrBase !== null}
+        environmentId={activeEnvironmentId}
+        cwd={gitCwd}
+        headBranch={pendingPrBase?.headBranch ?? null}
+        onConfirm={continuePendingPrBase}
+        onCancel={() => setPendingPrBase(null)}
+      />
 
       <Dialog
         open={pendingDefaultBranchAction !== null}

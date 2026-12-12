@@ -2788,7 +2788,6 @@
     ]
   ],
   "5906e2d9c2a37c35": ["‘", ["name"], "’이(가) 첨부 파일 한도 ", ["size"], "을(를) 초과합니다."],
-  "7a852a806bf97a90": "이 계정으로는 T3 Connect를 통해 해당 환경에 연결할 수 없습니다.",
   "2cab5cc58b8bf952": "기기 도구 버전을 아직 확인하지 않았습니다.",
   "faf9a54c3da0cfa0": "기기 허브",
   "dd60f32ec278b01d": "에이전트 도구",
@@ -6907,23 +6906,6 @@
   "0bafdf01b3799538": "커밋",
   "2d786f6466f42ba1": "중단",
   "809d74fd98dd8b0f": "기능 브랜치 체크아웃 후 계속",
-  "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "04c8c830692c79a0": [
-    "Start the LDE server (",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "vp run start"
-    },
-    " or",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "lde"
-    },
-    ") on the host machine, then run the command above."
-  ],
   "ba27e7c4e7a7e907": "단축키 파일을 열 수 없습니다",
   "36c667ef3056f8c7": "파일을 여는 중 알 수 없는 오류가 발생했습니다.",
   "72a2da9567734e5e": [
@@ -7093,6 +7075,11 @@
   "7785c646ab28ec28": "제공자 업데이트를 확인할 수 없습니다",
   "764dfb165791b02e": "업데이트 중…",
   "d3ce1a00115898a6": "모두 업데이트",
+  "7faef4c855715439": "Select branch",
+  "bfe18f29c61ef9fa": "Which branch should the pull request target?",
+  "ab83d51bc1549cbd": "The pull request merges your branch into the one you pick here. Leave it as the default branch or choose another.",
+  "7dbe66bdedc360cd": "The pull request cannot target the branch it comes from.",
+  "7ac4455553fe632a": "계속",
   "097873d204a07603": [
     [
       "term",
@@ -10291,7 +10278,6 @@
   "9ed416604a3e6a5f": "대화 기록은 유지됩니다. 파일은 현재 폴더에 남습니다.",
   "6837963e9a802a65": "현재 폴더",
   "cf13d3cec58613fb": "프로젝트 없음",
-  "7ac4455553fe632a": "계속",
   "dbdefddd97dbdbac": "스레드 이동",
   "2eb5dc55455e0d27": "(빈 응답)",
   "afe99176d9110617": "이 응답에서 포크",

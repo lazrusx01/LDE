@@ -3734,7 +3734,6 @@
     ]
   ],
   "5906e2d9c2a37c35": ["'", ["name"], "' превышает лимит вложений ", ["size"], "."],
-  "7a852a806bf97a90": "Не удалось связаться с этим окружением через T3 Connect с этим аккаунтом.",
   "2cab5cc58b8bf952": "Версии инструментов устройств не проверены.",
   "faf9a54c3da0cfa0": "Device Hub",
   "dd60f32ec278b01d": "Инструменты агента",
@@ -8041,23 +8040,6 @@
   "0bafdf01b3799538": "Закоммитить",
   "2d786f6466f42ba1": "Прервать",
   "809d74fd98dd8b0f": "Переключиться на feature-ветку и продолжить",
-  "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "04c8c830692c79a0": [
-    "Start the LDE server (",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "vp run start"
-    },
-    " or",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "lde"
-    },
-    ") on the host machine, then run the command above."
-  ],
   "ba27e7c4e7a7e907": "Не удалось открыть файл сочетаний клавиш",
   "36c667ef3056f8c7": "Неизвестная ошибка при открытии файла.",
   "72a2da9567734e5e": [
@@ -8258,6 +8240,11 @@
   "7785c646ab28ec28": "Не удалось проверить обновления провайдеров",
   "764dfb165791b02e": "Обновление…",
   "d3ce1a00115898a6": "Обновить все",
+  "7faef4c855715439": "Select branch",
+  "bfe18f29c61ef9fa": "Which branch should the pull request target?",
+  "ab83d51bc1549cbd": "The pull request merges your branch into the one you pick here. Leave it as the default branch or choose another.",
+  "7dbe66bdedc360cd": "The pull request cannot target the branch it comes from.",
+  "7ac4455553fe632a": "Продолжить",
   "097873d204a07603": [
     [
       "term",
@@ -11854,7 +11841,6 @@
   "9ed416604a3e6a5f": "История разговора сохранится в ветке. Файлы останутся в текущей папке.",
   "6837963e9a802a65": "Текущая папка",
   "cf13d3cec58613fb": "Без проекта",
-  "7ac4455553fe632a": "Продолжить",
   "dbdefddd97dbdbac": "Перенести тред",
   "2eb5dc55455e0d27": "(пустой ответ)",
   "afe99176d9110617": "Ответвить от этого ответа",

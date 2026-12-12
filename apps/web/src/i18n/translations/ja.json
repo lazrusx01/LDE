@@ -2861,7 +2861,6 @@
     ]
   ],
   "5906e2d9c2a37c35": ["「", ["name"], "」は添付ファイルの上限 ", ["size"], " を超えています。"],
-  "7a852a806bf97a90": "このアカウントでは T3 Connect 経由でその環境に到達できませんでした。",
   "2cab5cc58b8bf952": "デバイスツールのバージョンはまだ確認されていません。",
   "faf9a54c3da0cfa0": "デバイスハブ",
   "dd60f32ec278b01d": "エージェントツール",
@@ -7002,23 +7001,6 @@
   "0bafdf01b3799538": "コミット",
   "2d786f6466f42ba1": "中止",
   "809d74fd98dd8b0f": "機能ブランチをチェックアウトして続行",
-  "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "04c8c830692c79a0": [
-    "Start the LDE server (",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "vp run start"
-    },
-    " or",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "lde"
-    },
-    ") on the host machine, then run the command above."
-  ],
   "ba27e7c4e7a7e907": "キーボードショートカットのファイルを開けません",
   "36c667ef3056f8c7": "ファイルを開く際に不明なエラーが発生しました。",
   "72a2da9567734e5e": [
@@ -7188,6 +7170,11 @@
   "7785c646ab28ec28": "プロバイダーの更新を確認できませんでした",
   "764dfb165791b02e": "更新しています…",
   "d3ce1a00115898a6": "すべて更新",
+  "7faef4c855715439": "Select branch",
+  "bfe18f29c61ef9fa": "Which branch should the pull request target?",
+  "ab83d51bc1549cbd": "The pull request merges your branch into the one you pick here. Leave it as the default branch or choose another.",
+  "7dbe66bdedc360cd": "The pull request cannot target the branch it comes from.",
+  "7ac4455553fe632a": "続行",
   "097873d204a07603": [
     [
       "term",
@@ -10421,7 +10408,6 @@
   "9ed416604a3e6a5f": "会話履歴はスレッドに残ります。ファイルは現在のフォルダーに残ります。",
   "6837963e9a802a65": "現在のフォルダー",
   "cf13d3cec58613fb": "プロジェクトなし",
-  "7ac4455553fe632a": "続行",
   "dbdefddd97dbdbac": "スレッドを移動",
   "2eb5dc55455e0d27": "(空のレスポンス)",
   "afe99176d9110617": "この応答からフォーク",

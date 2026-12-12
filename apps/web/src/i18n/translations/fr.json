@@ -3184,7 +3184,6 @@
     ]
   ],
   "5906e2d9c2a37c35": ["« ", ["name"], " » dépasse la limite de ", ["size"], " par pièce jointe."],
-  "7a852a806bf97a90": "Impossible de joindre cet environnement via T3 Connect avec ce compte.",
   "2cab5cc58b8bf952": "Les versions des outils d’appareil n’ont pas été vérifiées.",
   "faf9a54c3da0cfa0": "Hub d’appareils",
   "dd60f32ec278b01d": "Outils de l’agent",
@@ -7396,23 +7395,6 @@
   "0bafdf01b3799538": "Commiter",
   "2d786f6466f42ba1": "Abandonner",
   "809d74fd98dd8b0f": "Basculer sur une branche de fonctionnalité et continuer",
-  "95737d0a8ffbd482": "Run in your LDE server terminal",
-  "04c8c830692c79a0": [
-    "Start the LDE server (",
-    {
-      "t": "code",
-      "i": 1,
-      "c": "vp run start"
-    },
-    " or",
-    " ",
-    {
-      "t": "code",
-      "i": 2,
-      "c": "lde"
-    },
-    ") on the host machine, then run the command above."
-  ],
   "ba27e7c4e7a7e907": "Impossible d’ouvrir le fichier des raccourcis clavier",
   "36c667ef3056f8c7": "Erreur inconnue à l’ouverture du fichier.",
   "72a2da9567734e5e": [
@@ -7593,6 +7575,11 @@
   "7785c646ab28ec28": "Impossible de vérifier les mises à jour des fournisseurs",
   "764dfb165791b02e": "Mise à jour…",
   "d3ce1a00115898a6": "Tout mettre à jour",
+  "7faef4c855715439": "Select branch",
+  "bfe18f29c61ef9fa": "Which branch should the pull request target?",
+  "ab83d51bc1549cbd": "The pull request merges your branch into the one you pick here. Leave it as the default branch or choose another.",
+  "7dbe66bdedc360cd": "The pull request cannot target the branch it comes from.",
+  "7ac4455553fe632a": "Continuer",
   "097873d204a07603": [
     [
       "term",
@@ -10990,7 +10977,6 @@
   "9ed416604a3e6a5f": "L’historique de la conversation est conservé. Les fichiers restent dans leur dossier actuel.",
   "6837963e9a802a65": "Dossier actuel",
   "cf13d3cec58613fb": "Aucun projet",
-  "7ac4455553fe632a": "Continuer",
   "dbdefddd97dbdbac": "Déplacer le fil",
   "2eb5dc55455e0d27": "(réponse vide)",
   "afe99176d9110617": "Créer un fork depuis cette réponse",
