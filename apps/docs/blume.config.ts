@@ -41,8 +41,8 @@ export default defineConfig({
     actions: [{ href: "https://github.com/lazrusx01/LDE/releases/latest", label: "Download" }],
   },
   feedback: false,
-  // apps/marketing serves the site-wide robots.txt.
-  seo: { robots: false },
-  // Served from apps/marketing's output at t3.codes/docs.
-  deployment: { site: "https://t3.codes", base: "/docs" },
+  // The docs are the whole site, so they serve their own robots.txt.
+  seo: { robots: true },
+  // Served from GitHub Pages at https://lazrusx01.github.io/LDE/.
+  deployment: { site: "https://lazrusx01.github.io", base: "/LDE" },
 });
