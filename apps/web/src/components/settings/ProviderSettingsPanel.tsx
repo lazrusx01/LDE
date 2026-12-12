@@ -32,6 +32,7 @@ import {
   resolveProjectProviderInstanceEnabled,
   resolveProviderInstanceEnabled,
 } from "@lde/contracts";
+import { OPENCODE_INSTALL_COMMANDS } from "@lde/client-runtime/api-providers";
 import { DEFAULT_UNIFIED_SETTINGS, type UnifiedSettings } from "@lde/contracts/settings";
 import {
   getBackgroundActivityPresetSettings,
@@ -1559,6 +1560,37 @@ function ProviderInstanceRow({
             onEnable={() => actions.enableInstance(instanceId, { ...instance, enabled: true })}
             displayName={driverOption?.label ?? liveProvider.displayName ?? String(driver)}
             hideAuthentication={Boolean(hideIdentitySection)}
+          />
+        ) : mode === "editor" &&
+          !readOnly &&
+          driver === "opencode" &&
+          liveProvider?.installed === false &&
+          providerConfigString(instance.config, "serverUrl") === null ? (
+          <SettingsRow
+            title={gt`OpenCode is not installed`}
+            description={
+              <div className="space-y-1.5">
+                <p>
+                  <T>
+                    Install OpenCode manually on <Var>{environmentLabel}</Var>. LDE will not install
+                    it automatically.
+                  </T>
+                </p>
+                <code className="block rounded-md bg-muted px-2 py-1 text-2xs [overflow-wrap:anywhere]">
+                  {OPENCODE_INSTALL_COMMANDS[1]}
+                </code>
+              </div>
+            }
+            control={
+              <a
+                className="text-sm text-primary underline underline-offset-4"
+                href="https://opencode.ai/docs/"
+                rel="noreferrer"
+                target="_blank"
+              >
+                <T>Installation instructions</T>
+              </a>
+            }
           />
         ) : mode === "editor" &&
           !hideIdentitySection &&

@@ -768,6 +768,10 @@
       "types": "./src/providerClients.ts",
       "default": "./src/providerClients.ts"
     },
+    "./api-providers": {
+      "types": "./src/apiProviders.ts",
+      "default": "./src/apiProviders.ts"
+    },
     "./provider-instance-ids": {
       "types": "./src/providerInstanceIds.ts",
       "default": "./src/providerInstanceIds.ts"

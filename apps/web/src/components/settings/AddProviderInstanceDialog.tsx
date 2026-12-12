@@ -21,8 +21,18 @@ import {
   type EnvironmentId,
   type ProviderInstanceConfig,
   type ProviderInstanceEnvironmentVariable,
+  type SecretReference,
   isManagedDriverAllowed,
 } from "@lde/contracts";
+import {
+  API_PROVIDER_PRESETS,
+  buildApiProviderEnvironment,
+  findApiProviderPreset,
+  parseApiProviderModelIds,
+  validateApiProviderDraft,
+  type ApiProviderDraft,
+  type ApiProviderDraftProblem,
+} from "@lde/client-runtime/api-providers";
 
 import {
   useEnvironmentSettings,
@@ -46,6 +56,9 @@ import { SettingsGroup } from "./SettingsGroup";
 import { SettingsRow } from "./settingsLayout";
 import { ProviderSettingsForm, deriveProviderSettingsFields } from "./ProviderSettingsForm";
 import { WizardPanel, WizardPopup, WizardHeader, WizardFooter } from "../ui/wizard";
+import { Label } from "../ui/label";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { Textarea } from "../ui/textarea";
 import {
   ADD_PROVIDER_WIZARD_STEPS,
   ACP_REGISTRY_WIZARD_STEPS,
@@ -63,11 +76,13 @@ import { resolveOfficialAcpRegistryIconUrl } from "./AcpRegistryIcon";
 import { AddManagedCodexAccountDialog } from "./CodexSetupSection";
 import { MultipleAccountsNote } from "./MultipleAccountsNote";
 import { ProviderEnvironmentSection } from "./ProviderInstanceCard";
-import { useSecretSources } from "./SecretSourceInput";
+import { SecretSourceInput, useSecretSources } from "./SecretSourceInput";
 
 const INSTANCE_ID_PATTERN = /^[a-zA-Z][a-zA-Z0-9_-]*$/;
 const DEFAULT_DRIVER_KIND = ProviderDriverKind.make("codex");
 const ACP_REGISTRY_DRIVER_KIND = ProviderDriverKind.make("acpRegistry");
+const OPENCODE_DRIVER_KIND = ProviderDriverKind.make("opencode");
+const NO_API_PROVIDER = "none";
 const DEFAULT_DRIVER_OPTION = providerClients.definitions[0]!;
 const DRIVER_OPTIONS = providerClients.definitions.filter(
   (option) => option.driverKind !== ACP_REGISTRY_DRIVER_KIND,
@@ -89,6 +104,10 @@ function validateInstanceId(
   }
   if (existing.has(id)) return resolve(msg`An instance named '${{ id }}' already exists.`);
   return null;
+}
+
+function apiProviderPresetLabel(preset: (typeof API_PROVIDER_PRESETS)[number], m: MessageResolver) {
+  return m(preset.label);
 }
 
 function ProviderOptionGrid({
@@ -199,6 +218,10 @@ export function AddProviderInstanceDialog({
   const [localEnvironment, setLocalEnvironment] = useState<
     ReadonlyArray<ProviderInstanceEnvironmentVariable>
   >([]);
+  const [apiProviderPresetId, setApiProviderPresetId] = useState(NO_API_PROVIDER);
+  const [apiProviderKey, setApiProviderKey] = useState<string | SecretReference>("");
+  const [apiProviderBaseUrl, setApiProviderBaseUrl] = useState("");
+  const [apiProviderModels, setApiProviderModels] = useState("");
   const [isManualAcpConfiguration, setIsManualAcpConfiguration] = useState(false);
   const [showMoreProviders, setShowMoreProviders] = useState(initialShowMoreProviders);
   const [configByDriver, setConfigByDriver] = useState<Record<string, Record<string, unknown>>>({});
@@ -248,6 +271,26 @@ export function AddProviderInstanceDialog({
   const previewLabel = label.trim() || gt`${{ provider: driverOption.label }} Workspace`;
 
   const configDraft = configByDriver[driver] ?? EMPTY_CONFIG_DRAFT;
+  const apiProviderPreset =
+    driver === OPENCODE_DRIVER_KIND && apiProviderPresetId !== NO_API_PROVIDER
+      ? findApiProviderPreset(apiProviderPresetId)
+      : undefined;
+  const apiProviderDraft: ApiProviderDraft | undefined = apiProviderPreset
+    ? {
+        preset: apiProviderPreset,
+        apiKey: apiProviderKey,
+        baseUrl: apiProviderBaseUrl,
+        models: parseApiProviderModelIds(apiProviderModels),
+        displayName: apiProviderPresetLabel(apiProviderPreset, m),
+      }
+    : undefined;
+  const apiProviderProblem: ApiProviderDraftProblem | null =
+    apiProviderDraft === undefined
+      ? null
+      : typeof configDraft.serverUrl === "string" && configDraft.serverUrl.trim().length > 0
+        ? "localServerRequired"
+        : validateApiProviderDraft(apiProviderDraft);
+  const apiProviderError = hasAttemptedSubmit ? apiProviderProblem : null;
   const isLocalAcp = isAcpRegistry && isManualAcpConfiguration && configDraft.source === "local";
   const localCommandPath =
     typeof configDraft.commandPath === "string" ? configDraft.commandPath.trim() : "";
@@ -287,6 +330,32 @@ export function AddProviderInstanceDialog({
       ...existing,
       [driver]: { ...(existing[driver] ?? defaultIdentity), ...update },
     }));
+  };
+  const selectApiProvider = (value: string) => {
+    const previousPreset = findApiProviderPreset(apiProviderPresetId);
+    const previousLabel = previousPreset ? apiProviderPresetLabel(previousPreset, m) : null;
+    const nextPreset = findApiProviderPreset(value);
+    setApiProviderPresetId(nextPreset?.id ?? NO_API_PROVIDER);
+    setApiProviderKey("");
+    setApiProviderBaseUrl(nextPreset?.kind === "compatible" ? nextPreset.baseUrl : "");
+    setApiProviderModels(
+      nextPreset?.kind === "compatible" ? nextPreset.suggestedModels.join("\n") : "",
+    );
+    setHasAttemptedSubmit(false);
+    setIdentityByDriver((existing) => {
+      const current = existing[driver] ?? defaultIdentity;
+      if (current.label !== driverOption.label && current.label !== previousLabel) {
+        return existing;
+      }
+      return {
+        ...existing,
+        [driver]: {
+          ...current,
+          label: nextPreset ? apiProviderPresetLabel(nextPreset, m) : driverOption.label,
+          instanceIdOverride: null,
+        },
+      };
+    });
   };
 
   const applyWizardNavigation = (navigation: WizardNavigation) => {
@@ -393,6 +462,7 @@ export function AddProviderInstanceDialog({
     if (isSaving || createdInstanceId) return;
     setHasAttemptedSubmit(true);
     if (instanceIdError !== null || (isAcpRegistry && acpSelectionError !== null)) return;
+    if (apiProviderProblem !== null) return;
 
     const config =
       driver === "codex"
@@ -407,6 +477,9 @@ export function AddProviderInstanceDialog({
       ...(label.trim().length > 0 ? { displayName: label.trim() } : {}),
       ...(normalizedAccentColor ? { accentColor: normalizedAccentColor } : {}),
       ...(hasConfig ? { config } : {}),
+      ...(apiProviderDraft !== undefined
+        ? { environment: buildApiProviderEnvironment(apiProviderDraft) }
+        : undefined),
       ...(isLocalAcp && localEnvironment.length > 0 ? { environment: localEnvironment } : {}),
     };
     const brandedId = ProviderInstanceId.make(instanceId);
@@ -760,6 +833,143 @@ export function AddProviderInstanceDialog({
                     }
                     environmentId={environmentId}
                   />
+                  {driver === OPENCODE_DRIVER_KIND ? (
+                    <div className="space-y-4 border-t border-border/70 pt-4">
+                      <div className="grid gap-1">
+                        <h3 className="text-sm font-medium text-foreground">
+                          <T>Bring your own API provider (optional)</T>
+                        </h3>
+                        <p className="text-xs text-muted-foreground">
+                          <T>
+                            Add one API provider to this OpenCode instance. API keys are stored as
+                            sensitive environment variables, not in the generated OpenCode config.
+                          </T>
+                        </p>
+                      </div>
+                      <div className="grid gap-1.5">
+                        <Label htmlFor="add-provider-api-preset">
+                          <T>API provider</T>
+                        </Label>
+                        <Select
+                          value={apiProviderPresetId}
+                          onValueChange={(value) => {
+                            if (typeof value === "string") selectApiProvider(value);
+                          }}
+                        >
+                          <SelectTrigger id="add-provider-api-preset" size="sm">
+                            <SelectValue>
+                              {apiProviderPreset
+                                ? apiProviderPresetLabel(apiProviderPreset, m)
+                                : gt`Skip API provider setup`}
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectPopup alignItemWithTrigger={false}>
+                            <SelectItem value={NO_API_PROVIDER}>
+                              <T>Skip API provider setup</T>
+                            </SelectItem>
+                            {API_PROVIDER_PRESETS.map((preset) => (
+                              <SelectItem key={preset.id} value={preset.id}>
+                                {apiProviderPresetLabel(preset, m)}
+                              </SelectItem>
+                            ))}
+                          </SelectPopup>
+                        </Select>
+                      </div>
+                      {apiProviderPreset && apiProviderDraft ? (
+                        <div className="grid gap-4">
+                          {apiProviderPreset.keyUrl ? (
+                            <a
+                              className="w-fit text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground"
+                              href={apiProviderPreset.keyUrl}
+                              rel="noreferrer"
+                              target="_blank"
+                            >
+                              <T>Get an API key</T>
+                            </a>
+                          ) : null}
+                          <div className="grid gap-1.5">
+                            <Label htmlFor="add-provider-api-key">
+                              {apiProviderPreset.kind === "compatible" &&
+                              !apiProviderPreset.keyRequired
+                                ? gt`API key (optional)`
+                                : gt`API key`}
+                            </Label>
+                            <SecretSourceInput
+                              id="add-provider-api-key"
+                              aria-label={gt`API key`}
+                              value={apiProviderKey}
+                              sources={secretSources}
+                              onChange={(event) => setApiProviderKey(event.target.value)}
+                              onSecretChange={(secret) => setApiProviderKey(secret ?? "")}
+                            />
+                          </div>
+                          {apiProviderPreset.kind === "compatible" ? (
+                            <>
+                              <div className="grid gap-1.5">
+                                <Label htmlFor="add-provider-api-base-url">
+                                  <T>Base URL</T>
+                                </Label>
+                                <Input
+                                  id="add-provider-api-base-url"
+                                  size="sm"
+                                  value={apiProviderBaseUrl}
+                                  onChange={(event) => setApiProviderBaseUrl(event.target.value)}
+                                  spellCheck={false}
+                                  aria-invalid={
+                                    apiProviderError === "baseUrlRequired" ||
+                                    apiProviderError === "baseUrlInvalid" ||
+                                    undefined
+                                  }
+                                />
+                              </div>
+                              <div className="grid gap-1.5">
+                                <Label htmlFor="add-provider-api-models">
+                                  <T>Model IDs</T>
+                                </Label>
+                                <Textarea
+                                  id="add-provider-api-models"
+                                  size="sm"
+                                  rows={3}
+                                  value={apiProviderModels}
+                                  onChange={(event) => setApiProviderModels(event.target.value)}
+                                  placeholder="model-id-1, model-id-2"
+                                  spellCheck={false}
+                                  aria-invalid={apiProviderError === "modelsRequired" || undefined}
+                                />
+                                <p className="text-2xs text-muted-foreground">
+                                  <T>Enter model IDs separated by commas or new lines.</T>
+                                </p>
+                              </div>
+                            </>
+                          ) : null}
+                          {apiProviderError ? (
+                            <p role="alert" className="text-xs text-destructive">
+                              {apiProviderError === "apiKeyRequired" ? (
+                                <T>Enter an API key or choose a secret source.</T>
+                              ) : apiProviderError === "baseUrlRequired" ? (
+                                <T>Base URL is required.</T>
+                              ) : apiProviderError === "baseUrlInvalid" ? (
+                                <T>Enter a valid HTTP or HTTPS base URL without credentials.</T>
+                              ) : apiProviderError === "modelsRequired" ? (
+                                <T>Enter at least one model ID.</T>
+                              ) : (
+                                <T>
+                                  API provider settings apply only when LDE starts OpenCode locally.
+                                  Configure the API provider on the external server instead.
+                                </T>
+                              )}
+                            </p>
+                          ) : null}
+                          <p className="text-2xs text-muted-foreground">
+                            <T>
+                              This works when LDE starts OpenCode locally. For an external OpenCode
+                              server, configure its API provider on that server.
+                            </T>
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </SettingsGroup>
               ) : !isAcpRegistry && wizardStep === 2 ? (
                 <div className="grid gap-2">
