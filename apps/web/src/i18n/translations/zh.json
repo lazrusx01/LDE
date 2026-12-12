@@ -2718,7 +2718,7 @@
   "805d4132c9755233": "尚未检查版本。请重新连接主机并检查版本。",
   "ee8f10f9673d9aa2": "有待处理的更新。所需工具将在下次使用时自动安装。主机需要网络访问；不会回退使用旧版安装。",
   "97ecf466ac79272d": "所需工具会在需要时自动安装。检查版本不会安装或启动任何内容。",
-  "6f99299bcc321604": "此环境的 T3 服务器为自身及其 SSH 主机选择设备工具版本。更新该服务器才能获得更新的工具版本；仅更新浏览器或移动应用不会更新远程服务器。",
+  "82a75707e890480e": "This environment's LDE server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
   "eb6ece736b73c30b": "没有可用于授权环境请求的 DPoP 签名器。",
   "1cc3606699b32265": "无法创建环境请求授权证明。",
   "80f2e896f90df81a": "环境未连接。",
@@ -3998,87 +3998,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "c3222fcf3ef78ea4": [
     [
       "status",
       "select",
       {
-        "completed": "已创建 T3 会话",
-        "declined": "已拒绝创建 T3 会话",
-        "failed": "创建 T3 会话失败",
-        "inProgress": "正在创建 T3 会话",
-        "other": "正在创建 T3 会话",
-        "stopped": "已停止创建 T3 会话"
+        "completed": "Created LDE threads",
+        "declined": "Declined to create LDE threads",
+        "failed": "Failed to create LDE threads",
+        "inProgress": "Creating LDE threads",
+        "other": "Creating LDE threads",
+        "stopped": "Stopped creating LDE threads"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "ec44267a04bc8912": [
     [
       "status",
       "select",
       {
-        "completed": "已启动 T3 会话",
-        "declined": "已拒绝启动 T3 会话",
-        "failed": "启动 T3 会话失败",
-        "inProgress": "正在启动 T3 会话",
-        "other": "正在启动 T3 会话",
-        "stopped": "已停止启动 T3 会话"
+        "completed": "Started a LDE thread",
+        "declined": "Declined to start a LDE thread",
+        "failed": "Failed to start a LDE thread",
+        "inProgress": "Starting a LDE thread",
+        "other": "Starting a LDE thread",
+        "stopped": "Stopped starting a LDE thread"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "7d86dfd26752233e": [
     [
       "status",
       "select",
       {
-        "completed": "已列出 T3 会话",
-        "declined": "已拒绝列出 T3 会话",
-        "failed": "列出 T3 会话失败",
-        "inProgress": "正在列出 T3 会话",
-        "other": "正在列出 T3 会话",
-        "stopped": "已停止列出 T3 会话"
+        "completed": "Listed LDE threads",
+        "declined": "Declined to list LDE threads",
+        "failed": "Failed to list LDE threads",
+        "inProgress": "Listing LDE threads",
+        "other": "Listing LDE threads",
+        "stopped": "Stopped listing LDE threads"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "dbe9db0b8ecc6ead": [
     [
       "status",
       "select",
       {
-        "completed": "已读取 T3 会话",
-        "declined": "已拒绝读取 T3 会话",
-        "failed": "读取 T3 会话失败",
-        "inProgress": "正在读取 T3 会话",
-        "other": "正在读取 T3 会话",
-        "stopped": "已停止读取 T3 会话"
+        "completed": "Read a LDE thread",
+        "declined": "Declined to read a LDE thread",
+        "failed": "Failed to read a LDE thread",
+        "inProgress": "Reading a LDE thread",
+        "other": "Reading a LDE thread",
+        "stopped": "Stopped reading a LDE thread"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "a2ef89fd2da1cd7a": [
     [
       "status",
       "select",
       {
-        "completed": "已发送到 T3 会话",
-        "declined": "已拒绝发送到 T3 会话",
-        "failed": "发送到 T3 会话失败",
-        "inProgress": "正在发送到 T3 会话",
-        "other": "正在发送到 T3 会话",
-        "stopped": "已停止发送到 T3 会话"
+        "completed": "Sent to a LDE thread",
+        "declined": "Declined to send to a LDE thread",
+        "failed": "Failed to send to a LDE thread",
+        "inProgress": "Sending to a LDE thread",
+        "other": "Sending to a LDE thread",
+        "stopped": "Stopped sending to a LDE thread"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "f840cb1684214aee": [
     [
       "status",
       "select",
       {
-        "completed": "已等待 T3 会话",
-        "declined": "已拒绝等待 T3 会话",
-        "failed": "等待 T3 会话失败",
-        "inProgress": "正在等待 T3 会话",
-        "other": "正在等待 T3 会话",
-        "stopped": "已停止等待 T3 会话"
+        "completed": "Waited for a LDE thread",
+        "declined": "Declined to wait for a LDE thread",
+        "failed": "Failed to wait for a LDE thread",
+        "inProgress": "Waiting for a LDE thread",
+        "other": "Waiting for a LDE thread",
+        "stopped": "Stopped waiting for a LDE thread"
       }
     ]
   ],
@@ -4110,17 +4110,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "2a8d26402494bbbc": [
     [
       "status",
       "select",
       {
-        "completed": "已请求中断 T3 会话",
-        "declined": "已拒绝中断 T3 会话",
-        "failed": "中断 T3 会话失败",
-        "inProgress": "正在中断 T3 会话",
-        "other": "正在中断 T3 会话",
-        "stopped": "已停止中断 T3 会话"
+        "completed": "Requested an interrupt of a LDE thread",
+        "declined": "Declined to interrupt a LDE thread",
+        "failed": "Failed to interrupt a LDE thread",
+        "inProgress": "Interrupting a LDE thread",
+        "other": "Interrupting a LDE thread",
+        "stopped": "Stopped interrupting a LDE thread"
       }
     ]
   ],
@@ -4768,17 +4768,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "3563cfb728684ec7": [
     [
       "status",
       "select",
       {
-        "completed": "已更新 T3 会话元数据",
-        "declined": "已拒绝更新 T3 会话元数据",
-        "failed": "更新 T3 会话元数据失败",
-        "inProgress": "正在更新 T3 会话元数据",
-        "other": "正在更新 T3 会话元数据",
-        "stopped": "已停止更新 T3 会话元数据"
+        "completed": "Updated LDE thread metadata",
+        "declined": "Declined to update LDE thread metadata",
+        "failed": "Failed to update LDE thread metadata",
+        "inProgress": "Updating LDE thread metadata",
+        "other": "Updating LDE thread metadata",
+        "stopped": "Stopped updating LDE thread metadata"
       }
     ]
   ],
@@ -5165,7 +5165,7 @@
   "dd4c9171aa1932db": "上下文已移交",
   "93518930036bf744": "会话已分叉",
   "680804065f42e3a9": "会话已创建",
-  "40a7e6fe2f6fce24": "给 T3 团队的反馈",
+  "d9a39428238bfab2": "Feedback for the LDE team",
   "fd895c390f33d87d": "移动此会话",
   "804788512db53b4b": ["关联 ", ["target"]],
   "3731506899160dae": "工具调用",
@@ -5326,15 +5326,15 @@
   "40c8e225eed10ca7": "更新定时任务",
   "0e50139ae52e8574": "删除定时任务",
   "426e688beafeafb5": "请求凭据",
-  "65c6ae1b8c479bd9": "创建 T3 会话",
-  "0bf893cf81f4d690": "启动 T3 会话",
-  "991645bf3b64de7e": "列出 T3 会话",
-  "fd3ad10da61be23e": "读取 T3 会话",
-  "a4ec28193a956093": "发送到 T3 会话",
-  "aff5dac41c1f2c66": "等待 T3 会话",
+  "eee53f7830cd4fec": "Create LDE threads",
+  "36e27e3c5f32c1f7": "Start a LDE thread",
+  "0a97fef448f193df": "List LDE threads",
+  "c7b0b6ffbbce6f8b": "Read a LDE thread",
+  "1909c1b34db6f245": "Send to a LDE thread",
+  "3a3993933ade92ea": "Wait for a LDE thread",
   "6c0f36e93d8e8707": "停止工作流",
   "ad9eee7524568002": "更新后台等待",
-  "19b48fcc52328f1a": "中断 T3 会话",
+  "285d5e9b1cfaa087": "Interrupt a LDE thread",
   "c2df5bdda884d8bc": "将会话移交给 Git 工作树",
   "d27ed5407327d529": "获取会话工作树状态",
   "fc504215ae399b8d": "获取预览浏览器状态",
@@ -5381,7 +5381,7 @@
   "b8f026420851a65e": "搜索会话内容",
   "5f92fd5ae0997594": "读取会话传输",
   "51dba0dc3fafe4af": "整理会话",
-  "aabc7679b1936396": "更新 T3 会话元数据",
+  "2d8ab81b563cb59c": "Update LDE thread metadata",
   "bfe15d7f26aa7012": "列出工作区分支",
   "509b376752a0aaac": "列出预览标签页",
   "289a225a6b746ff3": "关闭预览标签页",
@@ -8000,13 +8000,13 @@
   "5bbacca51fb6de81": ["无法准备 SSH 环境：", ["message"]],
   "7961921fa0027283": "SSH 环境没有签发配对凭据。",
   "5f186df546f1f73c": ["该主机连接到的是另一台机器 ", ["label"], "。请将其作为单独的环境添加。"],
-  "9982ce2cd5fedd13": [
+  "b93d4e214cbd61f8": [
     ["label"],
     " runs LDE ",
     ["serverVersion"],
     ", but this desktop is ",
     ["appVersion"],
-    ", and that server could not accept its pairing. Restart the T3 server on ",
+    ", and that server could not accept its pairing. Restart the LDE server on ",
     ["label"],
     " so it runs ",
     ["appVersion"],
@@ -9080,7 +9080,7 @@
   "2b36dc7c5be8ad4e": "下一个媒体",
   "49e543f73bb88d18": "请重新连接这个环境，然后再打开媒体。",
   "d6b607cda6d4b09c": "环境返回了无效的媒体 URL。",
-  "4e0710d19dfc2e7e": "将这份报告发送给 T3 团队？",
+  "31d5c2f9d59db010": "Send this report to the LDE team?",
   "87d0ae0723ba75d1": "只有这些内容会从你的机器发送出去。点击“发送”前，不会发送任何内容。",
   "bf19826f81484328": "包含对话",
   "ddb7e6f8ce99e657": "只有能在这台机器上运行智能体的人，才能发送或拒绝这份报告。",
@@ -14617,7 +14617,7 @@
   "20f3cb39c1f669d7": "无法停用 ACP 提供方",
   "47d6ece51d3ebbb2": "无法退出 ACP 智能体登录",
   "d625821545e3ae43": "原生运行实例",
-  "d92270ccb20ba9fd": "将智能体的原生运行实例导入 T3 会话并继续。",
+  "5b1ed1b7c27ffced": "Resume agent-owned conversations as LDE threads.",
   "e516960215bf709e": "请先添加项目，再导入运行实例。",
   "8b3cdd5bc557db66": "正在退出登录",
   "5271f62a8c9e39ef": "退出登录",
@@ -15732,7 +15732,7 @@
   "d489f6ab9a0ef0cd": "资源历史",
   "2f19f17367b3ab23": "刷新资源历史",
   "cb4cf9fd738f6d4d": "CPU 时间",
-  "4721d7f4ca1f7953": "所选时段内，T3 服务器根进程及其后代进程实际使用 CPU 的估算时长。仅在采样进程使用 CPU 时累加，旧样本会随时段移动而移出。",
+  "c84a062c3d2987e2": "Approximate active CPU time for the LDE server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.",
   "683c45c1912cd9de": "样本数",
   "c3b9d0afcb711282": "服务器保存在内存中的进程样本。仅在诊断页面打开时采样，服务器重启后清空。",
   "6fc1033f8bf7f4ed": "间隔",
@@ -17707,7 +17707,7 @@
       }
     ]
   ],
-  "356a351409aa54b5": [["label"], " 服务器"],
+  "4b73c4465050cf99": [["label"], " server"],
   "7c16da895b8f6c2a": "更新",
   "36fe056f9e13d36f": ["取消置顶 ", ["label"]],
   "b71568956ab7ff02": ["置顶 ", ["label"]],

@@ -2574,7 +2574,7 @@
   "27c4ea0622dd8d08": "Noch keine Umgebungen verbunden.",
   "20fb17df3ae85930": "Tippe auf +, um eine hinzuzufügen.",
   "30744965b7824336": "Aus",
-  "a0027242afc82925": "Agenten senden kein Feedback an das T3-Team.",
+  "5e3f0e2c54a569ad": "Agents send no feedback to the LDE team.",
   "67b629d0f2dcabdb": "Wenn ich darum bitte",
   "0c642bfe7530bfda": "Wenn du darum bittest, siehst du einen kurzen Bericht und sendest ihn, wenn du zustimmst.",
   "7649181bd2173f19": "Automatisch",
@@ -2587,7 +2587,7 @@
   "c7bf5f50c9f01bd4": "Lass Agenten auf einem Rechner auf deinen anderen Rechnern arbeiten und deren Agenten auf ihm. Schalte es für jeden Rechner ein. Solange es aus ist, startet nichts Neues über eine Verknüpfung; laufende Aufgaben werden beendet.",
   "eaa192350a5a77de": "Schneller Worktree-Checkout",
   "852caba091be79ab": "Auf einem Mac neue Worktrees aus einem im T3-Home-Ordner zwischengespeicherten Checkout klonen, statt jede Datei zu schreiben. Verwendet den normalen Git-Checkout, wenn das nicht geht. Beim Ausschalten wird der Cache gelöscht.",
-  "6bcab932555ed08c": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
+  "2cb3fe796a61681e": "Reports go to the LDE team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "e16a9dad2a2b646f": "Verbinde eine Umgebung, um ihre Betas auszuprobieren.",
   "115808deb6cce3ae": "Beta: Agenten-Feedback",
   "0679c5c182b11ff5": ["Beta: Agenten-Feedback · ", ["label"]],
@@ -7857,7 +7857,7 @@
   "805d4132c9755233": "Die Versionen wurden nicht geprüft. Verbinde den Host neu und prüfe die Versionen.",
   "ee8f10f9673d9aa2": "Update ausstehend. Die erforderlichen Tools werden bei der nächsten Verwendung automatisch installiert. Der Host braucht Netzwerkzugriff; eine ältere Installation wird nicht als Ersatz verwendet.",
   "97ecf466ac79272d": "Erforderliche Tools werden bei Bedarf automatisch installiert. Das Prüfen der Versionen installiert oder startet nichts.",
-  "6f99299bcc321604": "Der T3-Server dieser Umgebung wählt die Versionen der Geräte-Tools für sich und seine SSH-Hosts selbst. Aktualisiere diesen Server, um neuere Tool-Versionen zu erhalten; ein Update nur deines Browsers oder der mobilen App aktualisiert keinen Remote-Server.",
+  "82a75707e890480e": "This environment's LDE server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
   "eb6ece736b73c30b": "Kein DPoP-Signierer verfügbar, um die Anfrage an die Umgebung zu autorisieren.",
   "1cc3606699b32265": "Der Autorisierungsnachweis für die Anfrage an die Umgebung konnte nicht erstellt werden.",
   "b99d23b1147d1483": "Kein Relay-Autorisierungsdienst für die Anfrage an die Umgebung verfügbar.",
@@ -9201,87 +9201,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "c3222fcf3ef78ea4": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Threads erstellt",
-        "declined": "Erstellen von T3-Threads abgelehnt",
-        "failed": "T3-Threads konnten nicht erstellt werden",
-        "inProgress": "T3-Threads werden erstellt",
-        "other": "T3-Threads werden erstellt",
-        "stopped": "Erstellen von T3-Threads abgebrochen"
+        "completed": "Created LDE threads",
+        "declined": "Declined to create LDE threads",
+        "failed": "Failed to create LDE threads",
+        "inProgress": "Creating LDE threads",
+        "other": "Creating LDE threads",
+        "stopped": "Stopped creating LDE threads"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "ec44267a04bc8912": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Thread gestartet",
-        "declined": "Starten eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht gestartet werden",
-        "inProgress": "T3-Thread wird gestartet",
-        "other": "T3-Thread wird gestartet",
-        "stopped": "Starten eines T3-Threads abgebrochen"
+        "completed": "Started a LDE thread",
+        "declined": "Declined to start a LDE thread",
+        "failed": "Failed to start a LDE thread",
+        "inProgress": "Starting a LDE thread",
+        "other": "Starting a LDE thread",
+        "stopped": "Stopped starting a LDE thread"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "7d86dfd26752233e": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Threads aufgelistet",
-        "declined": "Auflisten von T3-Threads abgelehnt",
-        "failed": "T3-Threads konnten nicht aufgelistet werden",
-        "inProgress": "T3-Threads werden aufgelistet",
-        "other": "T3-Threads werden aufgelistet",
-        "stopped": "Auflisten von T3-Threads abgebrochen"
+        "completed": "Listed LDE threads",
+        "declined": "Declined to list LDE threads",
+        "failed": "Failed to list LDE threads",
+        "inProgress": "Listing LDE threads",
+        "other": "Listing LDE threads",
+        "stopped": "Stopped listing LDE threads"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "dbe9db0b8ecc6ead": [
     [
       "status",
       "select",
       {
-        "completed": "T3-Thread gelesen",
-        "declined": "Lesen eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht gelesen werden",
-        "inProgress": "T3-Thread wird gelesen",
-        "other": "T3-Thread wird gelesen",
-        "stopped": "Lesen eines T3-Threads abgebrochen"
+        "completed": "Read a LDE thread",
+        "declined": "Declined to read a LDE thread",
+        "failed": "Failed to read a LDE thread",
+        "inProgress": "Reading a LDE thread",
+        "other": "Reading a LDE thread",
+        "stopped": "Stopped reading a LDE thread"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "a2ef89fd2da1cd7a": [
     [
       "status",
       "select",
       {
-        "completed": "An einen T3-Thread gesendet",
-        "declined": "Senden an einen T3-Thread abgelehnt",
-        "failed": "Senden an einen T3-Thread fehlgeschlagen",
-        "inProgress": "Wird an einen T3-Thread gesendet",
-        "other": "Wird an einen T3-Thread gesendet",
-        "stopped": "Senden an einen T3-Thread abgebrochen"
+        "completed": "Sent to a LDE thread",
+        "declined": "Declined to send to a LDE thread",
+        "failed": "Failed to send to a LDE thread",
+        "inProgress": "Sending to a LDE thread",
+        "other": "Sending to a LDE thread",
+        "stopped": "Stopped sending to a LDE thread"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "f840cb1684214aee": [
     [
       "status",
       "select",
       {
-        "completed": "Auf einen T3-Thread gewartet",
-        "declined": "Warten auf einen T3-Thread abgelehnt",
-        "failed": "Warten auf einen T3-Thread fehlgeschlagen",
-        "inProgress": "Wartet auf einen T3-Thread",
-        "other": "Wartet auf einen T3-Thread",
-        "stopped": "Warten auf einen T3-Thread abgebrochen"
+        "completed": "Waited for a LDE thread",
+        "declined": "Declined to wait for a LDE thread",
+        "failed": "Failed to wait for a LDE thread",
+        "inProgress": "Waiting for a LDE thread",
+        "other": "Waiting for a LDE thread",
+        "stopped": "Stopped waiting for a LDE thread"
       }
     ]
   ],
@@ -9313,17 +9313,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "2a8d26402494bbbc": [
     [
       "status",
       "select",
       {
-        "completed": "Unterbrechung eines T3-Threads angefordert",
-        "declined": "Unterbrechen eines T3-Threads abgelehnt",
-        "failed": "T3-Thread konnte nicht unterbrochen werden",
-        "inProgress": "T3-Thread wird unterbrochen",
-        "other": "T3-Thread wird unterbrochen",
-        "stopped": "Unterbrechen eines T3-Threads abgebrochen"
+        "completed": "Requested an interrupt of a LDE thread",
+        "declined": "Declined to interrupt a LDE thread",
+        "failed": "Failed to interrupt a LDE thread",
+        "inProgress": "Interrupting a LDE thread",
+        "other": "Interrupting a LDE thread",
+        "stopped": "Stopped interrupting a LDE thread"
       }
     ]
   ],
@@ -9971,17 +9971,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "3563cfb728684ec7": [
     [
       "status",
       "select",
       {
-        "completed": "Metadaten des T3-Threads aktualisiert",
-        "declined": "Aktualisieren der Metadaten des T3-Threads abgelehnt",
-        "failed": "Metadaten des T3-Threads konnten nicht aktualisiert werden",
-        "inProgress": "Metadaten des T3-Threads werden aktualisiert",
-        "other": "Metadaten des T3-Threads werden aktualisiert",
-        "stopped": "Aktualisieren der Metadaten des T3-Threads abgebrochen"
+        "completed": "Updated LDE thread metadata",
+        "declined": "Declined to update LDE thread metadata",
+        "failed": "Failed to update LDE thread metadata",
+        "inProgress": "Updating LDE thread metadata",
+        "other": "Updating LDE thread metadata",
+        "stopped": "Stopped updating LDE thread metadata"
       }
     ]
   ],
@@ -10366,7 +10366,6 @@
   "dd4c9171aa1932db": "Kontext übergeben",
   "93518930036bf744": "Thread geforkt",
   "680804065f42e3a9": "Thread erstellt",
-  "40a7e6fe2f6fce24": "Feedback für das T3-Team",
   "804788512db53b4b": [["target"], " verknüpfen"],
   "3731506899160dae": "Tool-Aufruf",
   "91fd96002f12aebc": "Plan aktualisiert",
@@ -10512,15 +10511,15 @@
   "40c8e225eed10ca7": "Geplante Aufgabe aktualisieren",
   "0e50139ae52e8574": "Geplante Aufgabe löschen",
   "426e688beafeafb5": "Nach einem Geheimnis fragen",
-  "65c6ae1b8c479bd9": "T3-Threads erstellen",
-  "0bf893cf81f4d690": "T3-Thread starten",
-  "991645bf3b64de7e": "T3-Threads auflisten",
-  "fd3ad10da61be23e": "T3-Thread lesen",
-  "a4ec28193a956093": "An einen T3-Thread senden",
-  "aff5dac41c1f2c66": "Auf einen T3-Thread warten",
+  "eee53f7830cd4fec": "Create LDE threads",
+  "36e27e3c5f32c1f7": "Start a LDE thread",
+  "0a97fef448f193df": "List LDE threads",
+  "c7b0b6ffbbce6f8b": "Read a LDE thread",
+  "1909c1b34db6f245": "Send to a LDE thread",
+  "3a3993933ade92ea": "Wait for a LDE thread",
   "6c0f36e93d8e8707": "Workflow stoppen",
   "ad9eee7524568002": "Hintergrund-Wartevorgänge aktualisieren",
-  "19b48fcc52328f1a": "T3-Thread unterbrechen",
+  "285d5e9b1cfaa087": "Interrupt a LDE thread",
   "c2df5bdda884d8bc": "Thread an einen Git-Worktree übergeben",
   "d27ed5407327d529": "Worktree-Status des Threads abrufen",
   "fc504215ae399b8d": "Status des Vorschaubrowsers abrufen",
@@ -10567,7 +10566,7 @@
   "b8f026420851a65e": "Thread-Inhalte durchsuchen",
   "5f92fd5ae0997594": "Thread-Übertragungen lesen",
   "51dba0dc3fafe4af": "Thread organisieren",
-  "aabc7679b1936396": "Metadaten des T3-Threads aktualisieren",
+  "2d8ab81b563cb59c": "Update LDE thread metadata",
   "bfe15d7f26aa7012": "Branches des Arbeitsbereichs auflisten",
   "509b376752a0aaac": "Vorschau-Tabs auflisten",
   "289a225a6b746ff3": "Vorschau-Tab schließen",
@@ -12625,7 +12624,7 @@
   "c8c52fccfab3ed12": "Inaktive Tage",
   "bd1801b4c1402c9f": "Standards für automatisches Erledigen unterscheiden sich",
   "a39859173ceced06": "Laufende und überwachende Threads im Bereich „In Arbeit“ bündeln. Sie rücken in der Liste wieder nach oben, sobald sie dich brauchen. Solange das aktiv ist, werden aktive Threads nach Zeit sortiert und können nicht verschoben werden.",
-  "3a260203f2c67208": "Berichte gehen an das T3-Team. Ein von dir angeforderter Bericht wird dir zuerst in einer Karte mit einer Übersicht der letzten Runden angezeigt. Aktiviere dort „Unterhaltung mitsenden“, um die Nachrichten der Runden hinzuzufügen, um die es im Bericht geht.",
+  "a2f85b5b1601ae3a": "Reports go to the LDE team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "dd96626316161779": [["model"], " herunterladen?"],
   "99efdf5c165f63db": [
     ["environment"],

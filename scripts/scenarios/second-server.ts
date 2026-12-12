@@ -1,4 +1,4 @@
-// A second T3 server for scenarios that need another machine: its own T3 home, the replay
+// A second LDE server for scenarios that need another machine: its own T3 home, the replay
 // agent, and a pairing token for Settings > Connections > Add environment.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as HostProcess from "@t3tools/shared/HostProcess";

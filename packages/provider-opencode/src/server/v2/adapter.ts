@@ -465,7 +465,7 @@ const userMcpServerPrefix = Effect.fn("userMcpServerPrefix")(function* (threadId
 
 /**
  * The rules that keep T3's MCP servers to their own thread, after the mode's:
- * the last matching rule wins, so every thread's T3 server is denied and then
+ * the last matching rule wins, so every thread's LDE server is denied and then
  * this thread's own is allowed again, in every mode. A subagent's session
  * inherits the thread's.
  */

@@ -3170,7 +3170,7 @@
   "805d4132c9755233": "No se han comprobado las versiones. Vuelve a conectar el host y comprueba las versiones.",
   "ee8f10f9673d9aa2": "Actualización pendiente. Las herramientas requeridas se instalarán automáticamente la próxima vez que se usen. El host necesita acceso a la red; no se usa una instalación anterior como alternativa.",
   "97ecf466ac79272d": "Las herramientas requeridas se instalan automáticamente cuando hacen falta. Comprobar las versiones no instala ni inicia nada.",
-  "6f99299bcc321604": "El servidor T3 de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
+  "82a75707e890480e": "This environment's LDE server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
   "eb6ece736b73c30b": "No hay ningún firmante DPoP disponible para autorizar la solicitud al entorno.",
   "1cc3606699b32265": "No se pudo crear la prueba de autorización de la solicitud al entorno.",
   "80f2e896f90df81a": "El entorno no está conectado.",
@@ -4526,87 +4526,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "c3222fcf3ef78ea4": [
     [
       "status",
       "select",
       {
-        "completed": "Creó hilos de T3",
-        "declined": "Se rechazó crear hilos de T3",
-        "failed": "No se pudo crear hilos de T3",
-        "inProgress": "Creando hilos de T3",
-        "other": "Creando hilos de T3",
-        "stopped": "Se dejó de crear hilos de T3"
+        "completed": "Created LDE threads",
+        "declined": "Declined to create LDE threads",
+        "failed": "Failed to create LDE threads",
+        "inProgress": "Creating LDE threads",
+        "other": "Creating LDE threads",
+        "stopped": "Stopped creating LDE threads"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "ec44267a04bc8912": [
     [
       "status",
       "select",
       {
-        "completed": "Inició un hilo de T3",
-        "declined": "Se rechazó iniciar un hilo de T3",
-        "failed": "No se pudo iniciar un hilo de T3",
-        "inProgress": "Iniciando un hilo de T3",
-        "other": "Iniciando un hilo de T3",
-        "stopped": "Se dejó de iniciar un hilo de T3"
+        "completed": "Started a LDE thread",
+        "declined": "Declined to start a LDE thread",
+        "failed": "Failed to start a LDE thread",
+        "inProgress": "Starting a LDE thread",
+        "other": "Starting a LDE thread",
+        "stopped": "Stopped starting a LDE thread"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "7d86dfd26752233e": [
     [
       "status",
       "select",
       {
-        "completed": "Listó hilos de T3",
-        "declined": "Se rechazó listar hilos de T3",
-        "failed": "No se pudo listar hilos de T3",
-        "inProgress": "Listando hilos de T3",
-        "other": "Listando hilos de T3",
-        "stopped": "Se dejó de listar hilos de T3"
+        "completed": "Listed LDE threads",
+        "declined": "Declined to list LDE threads",
+        "failed": "Failed to list LDE threads",
+        "inProgress": "Listing LDE threads",
+        "other": "Listing LDE threads",
+        "stopped": "Stopped listing LDE threads"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "dbe9db0b8ecc6ead": [
     [
       "status",
       "select",
       {
-        "completed": "Leyó un hilo de T3",
-        "declined": "Se rechazó leer un hilo de T3",
-        "failed": "No se pudo leer un hilo de T3",
-        "inProgress": "Leyendo un hilo de T3",
-        "other": "Leyendo un hilo de T3",
-        "stopped": "Se dejó de leer un hilo de T3"
+        "completed": "Read a LDE thread",
+        "declined": "Declined to read a LDE thread",
+        "failed": "Failed to read a LDE thread",
+        "inProgress": "Reading a LDE thread",
+        "other": "Reading a LDE thread",
+        "stopped": "Stopped reading a LDE thread"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "a2ef89fd2da1cd7a": [
     [
       "status",
       "select",
       {
-        "completed": "Envió a un hilo de T3",
-        "declined": "Se rechazó enviar a un hilo de T3",
-        "failed": "No se pudo enviar a un hilo de T3",
-        "inProgress": "Enviando a un hilo de T3",
-        "other": "Enviando a un hilo de T3",
-        "stopped": "Se dejó de enviar a un hilo de T3"
+        "completed": "Sent to a LDE thread",
+        "declined": "Declined to send to a LDE thread",
+        "failed": "Failed to send to a LDE thread",
+        "inProgress": "Sending to a LDE thread",
+        "other": "Sending to a LDE thread",
+        "stopped": "Stopped sending to a LDE thread"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "f840cb1684214aee": [
     [
       "status",
       "select",
       {
-        "completed": "Esperó a un hilo de T3",
-        "declined": "Se rechazó esperar a un hilo de T3",
-        "failed": "No se pudo esperar a un hilo de T3",
-        "inProgress": "Esperando a un hilo de T3",
-        "other": "Esperando a un hilo de T3",
-        "stopped": "Se dejó de esperar a un hilo de T3"
+        "completed": "Waited for a LDE thread",
+        "declined": "Declined to wait for a LDE thread",
+        "failed": "Failed to wait for a LDE thread",
+        "inProgress": "Waiting for a LDE thread",
+        "other": "Waiting for a LDE thread",
+        "stopped": "Stopped waiting for a LDE thread"
       }
     ]
   ],
@@ -4638,17 +4638,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "2a8d26402494bbbc": [
     [
       "status",
       "select",
       {
-        "completed": "Solicitó interrumpir un hilo de T3",
-        "declined": "Se rechazó interrumpir un hilo de T3",
-        "failed": "No se pudo interrumpir un hilo de T3",
-        "inProgress": "Interrumpiendo un hilo de T3",
-        "other": "Interrumpiendo un hilo de T3",
-        "stopped": "Se dejó de interrumpir un hilo de T3"
+        "completed": "Requested an interrupt of a LDE thread",
+        "declined": "Declined to interrupt a LDE thread",
+        "failed": "Failed to interrupt a LDE thread",
+        "inProgress": "Interrupting a LDE thread",
+        "other": "Interrupting a LDE thread",
+        "stopped": "Stopped interrupting a LDE thread"
       }
     ]
   ],
@@ -5296,17 +5296,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "3563cfb728684ec7": [
     [
       "status",
       "select",
       {
-        "completed": "Actualizó los metadatos del hilo de T3",
-        "declined": "Se rechazó actualizar los metadatos del hilo de T3",
-        "failed": "No se pudo actualizar los metadatos del hilo de T3",
-        "inProgress": "Actualizando los metadatos del hilo de T3",
-        "other": "Actualizando los metadatos del hilo de T3",
-        "stopped": "Se dejó de actualizar los metadatos del hilo de T3"
+        "completed": "Updated LDE thread metadata",
+        "declined": "Declined to update LDE thread metadata",
+        "failed": "Failed to update LDE thread metadata",
+        "inProgress": "Updating LDE thread metadata",
+        "other": "Updating LDE thread metadata",
+        "stopped": "Stopped updating LDE thread metadata"
       }
     ]
   ],
@@ -5693,7 +5693,7 @@
   "dd4c9171aa1932db": "Contexto traspasado",
   "93518930036bf744": "Hilo bifurcado",
   "680804065f42e3a9": "Hilo creado",
-  "40a7e6fe2f6fce24": "Comentarios para el equipo de T3",
+  "d9a39428238bfab2": "Feedback for the LDE team",
   "fd895c390f33d87d": "Mover este hilo",
   "804788512db53b4b": ["Vincular ", ["target"]],
   "3731506899160dae": "Llamada a herramienta",
@@ -5855,15 +5855,15 @@
   "40c8e225eed10ca7": "Actualizar una tarea programada",
   "0e50139ae52e8574": "Eliminar una tarea programada",
   "426e688beafeafb5": "Pedir un secreto",
-  "65c6ae1b8c479bd9": "Crear hilos de T3",
-  "0bf893cf81f4d690": "Iniciar un hilo de T3",
-  "991645bf3b64de7e": "Listar hilos de T3",
-  "fd3ad10da61be23e": "Leer un hilo de T3",
-  "a4ec28193a956093": "Enviar a un hilo de T3",
-  "aff5dac41c1f2c66": "Esperar a un hilo de T3",
+  "eee53f7830cd4fec": "Create LDE threads",
+  "36e27e3c5f32c1f7": "Start a LDE thread",
+  "0a97fef448f193df": "List LDE threads",
+  "c7b0b6ffbbce6f8b": "Read a LDE thread",
+  "1909c1b34db6f245": "Send to a LDE thread",
+  "3a3993933ade92ea": "Wait for a LDE thread",
   "6c0f36e93d8e8707": "Detener un flujo de trabajo",
   "ad9eee7524568002": "Actualizar esperas en segundo plano",
-  "19b48fcc52328f1a": "Interrumpir un hilo de T3",
+  "285d5e9b1cfaa087": "Interrupt a LDE thread",
   "c2df5bdda884d8bc": "Traspasar el hilo a un worktree de git",
   "d27ed5407327d529": "Obtener el estado del worktree del hilo",
   "fc504215ae399b8d": "Obtener el estado del navegador de vista previa",
@@ -5910,7 +5910,7 @@
   "b8f026420851a65e": "Buscar en el contenido de los hilos",
   "5f92fd5ae0997594": "Leer las transferencias de hilos",
   "51dba0dc3fafe4af": "Organizar un hilo",
-  "aabc7679b1936396": "Actualizar los metadatos del hilo de T3",
+  "2d8ab81b563cb59c": "Update LDE thread metadata",
   "bfe15d7f26aa7012": "Listar ramas del espacio de trabajo",
   "509b376752a0aaac": "Listar pestañas de vista previa",
   "289a225a6b746ff3": "Cerrar una pestaña de vista previa",
@@ -8734,13 +8734,13 @@
     ["label"],
     ", otra máquina. Añádelo como un entorno propio."
   ],
-  "9982ce2cd5fedd13": [
+  "b93d4e214cbd61f8": [
     ["label"],
     " runs LDE ",
     ["serverVersion"],
     ", but this desktop is ",
     ["appVersion"],
-    ", and that server could not accept its pairing. Restart the T3 server on ",
+    ", and that server could not accept its pairing. Restart the LDE server on ",
     ["label"],
     " so it runs ",
     ["appVersion"],
@@ -9874,7 +9874,7 @@
   "2b36dc7c5be8ad4e": "Elemento siguiente",
   "49e543f73bb88d18": "Vuelve a conectarte a este entorno y abre de nuevo el contenido.",
   "d6b607cda6d4b09c": "El entorno devolvió una URL de contenido no válida.",
-  "4e0710d19dfc2e7e": "¿Enviar este informe al equipo de T3?",
+  "31d5c2f9d59db010": "Send this report to the LDE team?",
   "87d0ae0723ba75d1": "Esto es todo lo que sale de tu máquina. No se envía nada hasta que pulses Enviar.",
   "bf19826f81484328": "Incluir la conversación",
   "ddb7e6f8ce99e657": "Solo quien pueda ejecutar agentes en esta máquina puede enviarlo o rechazarlo.",
@@ -15757,7 +15757,7 @@
   "20f3cb39c1f669d7": "No se pudo desactivar el proveedor ACP",
   "47d6ece51d3ebbb2": "No se pudo cerrar sesión en el agente ACP",
   "d625821545e3ae43": "Sesiones nativas",
-  "d92270ccb20ba9fd": "Reanuda las conversaciones del agente como hilos de T3.",
+  "5b1ed1b7c27ffced": "Resume agent-owned conversations as LDE threads.",
   "e516960215bf709e": "Añade un proyecto antes de importar sesiones.",
   "8b3cdd5bc557db66": "Cerrando sesión",
   "5271f62a8c9e39ef": "Cerrar sesión",
@@ -16899,7 +16899,7 @@
   "d489f6ab9a0ef0cd": "Historial de recursos",
   "2f19f17367b3ab23": "Actualizar historial de recursos",
   "cb4cf9fd738f6d4d": "Tiempo de CPU",
-  "4721d7f4ca1f7953": "Tiempo de CPU activo aproximado del proceso raíz del servidor de T3 y sus descendientes en la ventana seleccionada. Solo aumenta mientras los procesos muestreados usan CPU, y las muestras antiguas salen a medida que avanza la ventana.",
+  "c84a062c3d2987e2": "Approximate active CPU time for the LDE server root process and its descendants during the selected window. It grows only while sampled processes use CPU and older samples leave as the window moves.",
   "683c45c1912cd9de": "Muestras",
   "c3b9d0afcb711282": "Muestras de procesos que el servidor guarda en memoria. El servidor solo toma muestras mientras el diagnóstico está abierto, y se reinician cuando el servidor se reinicia.",
   "6fc1033f8bf7f4ed": "Intervalo",
@@ -18986,7 +18986,7 @@
       }
     ]
   ],
-  "356a351409aa54b5": ["servidor ", ["label"]],
+  "4b73c4465050cf99": [["label"], " server"],
   "7c16da895b8f6c2a": "Actualizar",
   "36fe056f9e13d36f": ["Desfijar ", ["label"]],
   "b71568956ab7ff02": ["Fijar ", ["label"]],

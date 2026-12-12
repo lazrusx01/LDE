@@ -2738,7 +2738,7 @@
   "27c4ea0622dd8d08": "Nie połączono jeszcze żadnych środowisk.",
   "20fb17df3ae85930": "Tap + to add one.",
   "30744965b7824336": "Wyłączone",
-  "a0027242afc82925": "Agenci nie wysyłają feedbacku zespołowi T3.",
+  "5e3f0e2c54a569ad": "Agents send no feedback to the LDE team.",
   "67b629d0f2dcabdb": "Gdy zapytam",
   "0c642bfe7530bfda": "Gdy zapytasz, widzisz krótki raport i wysyłasz go po zatwierdzeniu.",
   "7649181bd2173f19": "Automatycznie",
@@ -2751,7 +2751,7 @@
   "c7bf5f50c9f01bd4": "Pozwól agentom na maszynie pracować na Twoich innych maszynach, a ich agentom na niej. Włącz to dla każdej maszyny. Gdy wyłączone, nic nowego nie startuje przez łącze; działające zadania się kończą.",
   "eaa192350a5a77de": "Szybki checkout worktree",
   "852caba091be79ab": "Na Macu klonuj nowe worktree z checkoutu zapisanego w pamięci podręcznej w folderze domowym T3 zamiast zapisywać każdy plik. Używa normalnego checkoutu Gita, gdy się nie da. Wyłączenie usuwa pamięć podręczną.",
-  "6bcab932555ed08c": "Raporty trafiają do zespołu T3. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
+  "2cb3fe796a61681e": "Reports go to the LDE team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "e16a9dad2a2b646f": "Connect an environment to try its betas.",
   "115808deb6cce3ae": "Beta: Feedback agentów",
   "0679c5c182b11ff5": ["Beta: Feedback agentów · ", ["label"]],
@@ -8601,7 +8601,7 @@
   "805d4132c9755233": "Wersje nie zostały sprawdzone. Połącz hosta ponownie i sprawdź wersje.",
   "ee8f10f9673d9aa2": "Aktualizacja oczekuje. Wymagane narzędzia zainstalują się automatycznie przy następnym użyciu. Host potrzebuje dostępu do sieci; starsza instalacja nie jest używana jako zapas.",
   "97ecf466ac79272d": "Wymagane narzędzia instalują się automatycznie w razie potrzeby. Sprawdzanie wersji niczego nie instaluje ani nie uruchamia.",
-  "6f99299bcc321604": "Serwer T3 tego środowiska wybiera wersje narzędzi urządzeń dla siebie i swoich hostów SSH. Zaktualizuj ten serwer, aby otrzymać nowsze wersje narzędzi; aktualizacja samej przeglądarki lub aplikacji mobilnej nie aktualizuje zdalnego serwera.",
+  "82a75707e890480e": "This environment's LDE server chooses device tool versions for itself and its SSH hosts. Update that server to receive newer tool versions; updating only your browser or mobile app does not update a remote server.",
   "eb6ece736b73c30b": "Brak podpisującego DPoP do autoryzacji żądania środowiska.",
   "1cc3606699b32265": "Nie udało się utworzyć dowodu autoryzacji żądania środowiska.",
   "b99d23b1147d1483": "Brak usługi autoryzacji relaya dla żądania środowiska.",
@@ -9967,87 +9967,87 @@
       }
     ]
   ],
-  "f07ed192005ff2e7": [
+  "c3222fcf3ef78ea4": [
     [
       "status",
       "select",
       {
-        "completed": "Utworzono wątki T3",
-        "declined": "Odmówiono utworzenia wątków T3",
-        "failed": "Nie udało się utworzyć wątków T3",
-        "inProgress": "Tworzenie wątków T3",
-        "other": "Tworzenie wątków T3",
-        "stopped": "Zatrzymano tworzenie wątków T3"
+        "completed": "Created LDE threads",
+        "declined": "Declined to create LDE threads",
+        "failed": "Failed to create LDE threads",
+        "inProgress": "Creating LDE threads",
+        "other": "Creating LDE threads",
+        "stopped": "Stopped creating LDE threads"
       }
     ]
   ],
-  "8cba2374c6af2325": [
+  "ec44267a04bc8912": [
     [
       "status",
       "select",
       {
-        "completed": "Uruchomiono wątek T3",
-        "declined": "Odmówiono uruchomienia wątku T3",
-        "failed": "Nie udało się uruchomić wątku T3",
-        "inProgress": "Uruchamianie wątku T3",
-        "other": "Uruchamianie wątku T3",
-        "stopped": "Zatrzymano uruchamianie wątku T3"
+        "completed": "Started a LDE thread",
+        "declined": "Declined to start a LDE thread",
+        "failed": "Failed to start a LDE thread",
+        "inProgress": "Starting a LDE thread",
+        "other": "Starting a LDE thread",
+        "stopped": "Stopped starting a LDE thread"
       }
     ]
   ],
-  "7143e444132a8d5a": [
+  "7d86dfd26752233e": [
     [
       "status",
       "select",
       {
-        "completed": "Wyświetlono listę wątków T3",
-        "declined": "Odmówiono wyświetlenia listy wątków T3",
-        "failed": "Nie udało się wyświetlić listy wątków T3",
-        "inProgress": "Wyświetlanie listy wątków T3",
-        "other": "Wyświetlanie listy wątków T3",
-        "stopped": "Zatrzymano wyświetlanie listy wątków T3"
+        "completed": "Listed LDE threads",
+        "declined": "Declined to list LDE threads",
+        "failed": "Failed to list LDE threads",
+        "inProgress": "Listing LDE threads",
+        "other": "Listing LDE threads",
+        "stopped": "Stopped listing LDE threads"
       }
     ]
   ],
-  "9361a5a94ab1a281": [
+  "dbe9db0b8ecc6ead": [
     [
       "status",
       "select",
       {
-        "completed": "Przeczytano wątek T3",
-        "declined": "Odmówiono przeczytania wątku T3",
-        "failed": "Nie udało się przeczytać wątku T3",
-        "inProgress": "Czytanie wątku T3",
-        "other": "Czytanie wątku T3",
-        "stopped": "Zatrzymano czytanie wątku T3"
+        "completed": "Read a LDE thread",
+        "declined": "Declined to read a LDE thread",
+        "failed": "Failed to read a LDE thread",
+        "inProgress": "Reading a LDE thread",
+        "other": "Reading a LDE thread",
+        "stopped": "Stopped reading a LDE thread"
       }
     ]
   ],
-  "6a0a61799496d235": [
+  "a2ef89fd2da1cd7a": [
     [
       "status",
       "select",
       {
-        "completed": "Wysłano do wątku T3",
-        "declined": "Odmówiono wysłania do wątku T3",
-        "failed": "Nie udało się wysłać do wątku T3",
-        "inProgress": "Wysyłanie do wątku T3",
-        "other": "Wysyłanie do wątku T3",
-        "stopped": "Zatrzymano wysyłanie do wątku T3"
+        "completed": "Sent to a LDE thread",
+        "declined": "Declined to send to a LDE thread",
+        "failed": "Failed to send to a LDE thread",
+        "inProgress": "Sending to a LDE thread",
+        "other": "Sending to a LDE thread",
+        "stopped": "Stopped sending to a LDE thread"
       }
     ]
   ],
-  "3632732db1ce1416": [
+  "f840cb1684214aee": [
     [
       "status",
       "select",
       {
-        "completed": "Oczekiwano na wątek T3",
-        "declined": "Odmówiono oczekiwania na wątek T3",
-        "failed": "Nie udało się doczekać na wątek T3",
-        "inProgress": "Oczekiwanie na wątek T3",
-        "other": "Oczekiwanie na wątek T3",
-        "stopped": "Zatrzymano oczekiwanie na wątek T3"
+        "completed": "Waited for a LDE thread",
+        "declined": "Declined to wait for a LDE thread",
+        "failed": "Failed to wait for a LDE thread",
+        "inProgress": "Waiting for a LDE thread",
+        "other": "Waiting for a LDE thread",
+        "stopped": "Stopped waiting for a LDE thread"
       }
     ]
   ],
@@ -10079,17 +10079,17 @@
       }
     ]
   ],
-  "0f51af35ebc9e0b0": [
+  "2a8d26402494bbbc": [
     [
       "status",
       "select",
       {
-        "completed": "Zażądano przerwania wątku T3",
-        "declined": "Odmówiono przerwania wątku T3",
-        "failed": "Nie udało się przerwać wątku T3",
-        "inProgress": "Przerywanie wątku T3",
-        "other": "Przerywanie wątku T3",
-        "stopped": "Zatrzymano przerywanie wątku T3"
+        "completed": "Requested an interrupt of a LDE thread",
+        "declined": "Declined to interrupt a LDE thread",
+        "failed": "Failed to interrupt a LDE thread",
+        "inProgress": "Interrupting a LDE thread",
+        "other": "Interrupting a LDE thread",
+        "stopped": "Stopped interrupting a LDE thread"
       }
     ]
   ],
@@ -10737,17 +10737,17 @@
       }
     ]
   ],
-  "8b317df13b514c87": [
+  "3563cfb728684ec7": [
     [
       "status",
       "select",
       {
-        "completed": "Zaktualizowano metadane wątku T3",
-        "declined": "Odmówiono zaktualizowania metadanych wątku T3",
-        "failed": "Nie udało się zaktualizować metadanych wątku T3",
-        "inProgress": "Aktualizowanie metadanych wątku T3",
-        "other": "Aktualizowanie metadanych wątku T3",
-        "stopped": "Zatrzymano aktualizowanie metadanych wątku T3"
+        "completed": "Updated LDE thread metadata",
+        "declined": "Declined to update LDE thread metadata",
+        "failed": "Failed to update LDE thread metadata",
+        "inProgress": "Updating LDE thread metadata",
+        "other": "Updating LDE thread metadata",
+        "stopped": "Stopped updating LDE thread metadata"
       }
     ]
   ],
@@ -11132,7 +11132,6 @@
   "dd4c9171aa1932db": "Kontekst przekazany",
   "93518930036bf744": "Wątek sforkowany",
   "680804065f42e3a9": "Utworzono wątek",
-  "40a7e6fe2f6fce24": "Informacja zwrotna dla zespołu T3",
   "804788512db53b4b": ["Podłącz ", ["target"]],
   "3731506899160dae": "Wywołanie narzędzia",
   "91fd96002f12aebc": "Plan zaktualizowany",
@@ -11278,15 +11277,15 @@
   "40c8e225eed10ca7": "Zaktualizuj zaplanowane zadanie",
   "0e50139ae52e8574": "Usuń zaplanowane zadanie",
   "426e688beafeafb5": "Poproś o sekret",
-  "65c6ae1b8c479bd9": "Utwórz wątki T3",
-  "0bf893cf81f4d690": "Uruchom wątek T3",
-  "991645bf3b64de7e": "Wyświetl listę wątków T3",
-  "fd3ad10da61be23e": "Przeczytaj wątek T3",
-  "a4ec28193a956093": "Wyślij do wątku T3",
-  "aff5dac41c1f2c66": "Czekaj na wątek T3",
+  "eee53f7830cd4fec": "Create LDE threads",
+  "36e27e3c5f32c1f7": "Start a LDE thread",
+  "0a97fef448f193df": "List LDE threads",
+  "c7b0b6ffbbce6f8b": "Read a LDE thread",
+  "1909c1b34db6f245": "Send to a LDE thread",
+  "3a3993933ade92ea": "Wait for a LDE thread",
   "6c0f36e93d8e8707": "Zatrzymaj workflowa",
   "ad9eee7524568002": "Zaktualizuj oczekiwania w tle",
-  "19b48fcc52328f1a": "Przerwij wątek T3",
+  "285d5e9b1cfaa087": "Interrupt a LDE thread",
   "c2df5bdda884d8bc": "Przekaż wątek do worktree gita",
   "d27ed5407327d529": "Pobierz status worktree wątku",
   "fc504215ae399b8d": "Pobierz status przeglądarki podglądu",
@@ -11333,7 +11332,7 @@
   "b8f026420851a65e": "Przeszukaj treść wątku",
   "5f92fd5ae0997594": "Przeczytaj transfery wątku",
   "51dba0dc3fafe4af": "Zorganizuj wątek",
-  "aabc7679b1936396": "Zaktualizuj metadane wątku T3",
+  "2d8ab81b563cb59c": "Update LDE thread metadata",
   "bfe15d7f26aa7012": "Wyświetl listę gałęzi obszaru roboczego",
   "509b376752a0aaac": "Wyświetl listę kart podglądu",
   "289a225a6b746ff3": "Zamknij kartę podglądu",
@@ -13644,7 +13643,7 @@
   "c8c52fccfab3ed12": "Dni bezczynności",
   "bd1801b4c1402c9f": "Domyślne automatyczne dokańczanie różni się",
   "a39859173ceced06": "Składaj wątki robocze i monitorujące do Sekcji roboczej. Wracają na górę listy, gdy Cię potrzebują. Gdy to jest włączone, aktywne wątki są uporządkowane według czasu i nie można ich przenosić.",
-  "3a260203f2c67208": "Raporty trafiają do zespołu T3. Raport, o który poprosisz, jest najpierw pokazywany Tobie w karcie, wraz ze zarysami ostatnich tur. Włącz tam Dołącz rozmowę, aby dodać wiadomości tur, których dotyczy raport.",
+  "a2f85b5b1601ae3a": "Reports go to the LDE team. A report you ask for is shown to you first in a card, with an outline of recent turns. Turn on Include the conversation there to add the messages of the turns the report is about.",
   "dd96626316161779": ["Pobrać ", ["model"], "?"],
   "99efdf5c165f63db": [
     ["environment"],

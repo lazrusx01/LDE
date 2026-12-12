@@ -604,29 +604,29 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Creating T3 threads",
-            completed: "Created T3 threads",
-            failed: "Failed to create T3 threads",
-            declined: "Declined to create T3 threads",
-            stopped: "Stopped creating T3 threads",
-            other: "Creating T3 threads",
+            inProgress: "Creating LDE threads",
+            completed: "Created LDE threads",
+            failed: "Failed to create LDE threads",
+            declined: "Declined to create LDE threads",
+            stopped: "Stopped creating LDE threads",
+            other: "Creating LDE threads",
           },
         )}`,
     },
   ],
   [
-    "Start\nStarting\nStarted\na T3 thread",
+    "Start\nStarting\nStarted\na LDE thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Starting a T3 thread",
-            completed: "Started a T3 thread",
-            failed: "Failed to start a T3 thread",
-            declined: "Declined to start a T3 thread",
-            stopped: "Stopped starting a T3 thread",
-            other: "Starting a T3 thread",
+            inProgress: "Starting a LDE thread",
+            completed: "Started a LDE thread",
+            failed: "Failed to start a LDE thread",
+            declined: "Declined to start a LDE thread",
+            stopped: "Stopped starting a LDE thread",
+            other: "Starting a LDE thread",
           },
         )}`,
     },
@@ -638,63 +638,63 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Listing T3 threads",
-            completed: "Listed T3 threads",
-            failed: "Failed to list T3 threads",
-            declined: "Declined to list T3 threads",
-            stopped: "Stopped listing T3 threads",
-            other: "Listing T3 threads",
+            inProgress: "Listing LDE threads",
+            completed: "Listed LDE threads",
+            failed: "Failed to list LDE threads",
+            declined: "Declined to list LDE threads",
+            stopped: "Stopped listing LDE threads",
+            other: "Listing LDE threads",
           },
         )}`,
     },
   ],
   [
-    "Read\nReading\nRead\na T3 thread",
+    "Read\nReading\nRead\na LDE thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Reading a T3 thread",
-            completed: "Read a T3 thread",
-            failed: "Failed to read a T3 thread",
-            declined: "Declined to read a T3 thread",
-            stopped: "Stopped reading a T3 thread",
-            other: "Reading a T3 thread",
+            inProgress: "Reading a LDE thread",
+            completed: "Read a LDE thread",
+            failed: "Failed to read a LDE thread",
+            declined: "Declined to read a LDE thread",
+            stopped: "Stopped reading a LDE thread",
+            other: "Reading a LDE thread",
           },
         )}`,
     },
   ],
   [
-    "Send\nSending\nSent\nto a T3 thread",
+    "Send\nSending\nSent\nto a LDE thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Sending to a T3 thread",
-            completed: "Sent to a T3 thread",
-            failed: "Failed to send to a T3 thread",
-            declined: "Declined to send to a T3 thread",
-            stopped: "Stopped sending to a T3 thread",
-            other: "Sending to a T3 thread",
+            inProgress: "Sending to a LDE thread",
+            completed: "Sent to a LDE thread",
+            failed: "Failed to send to a LDE thread",
+            declined: "Declined to send to a LDE thread",
+            stopped: "Stopped sending to a LDE thread",
+            other: "Sending to a LDE thread",
           },
         )}`,
     },
   ],
   [
-    "Wait\nWaiting\nWaited\nfor a T3 thread",
+    "Wait\nWaiting\nWaited\nfor a LDE thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Waiting for a T3 thread",
-            completed: "Waited for a T3 thread",
-            failed: "Failed to wait for a T3 thread",
-            declined: "Declined to wait for a T3 thread",
-            stopped: "Stopped waiting for a T3 thread",
-            other: "Waiting for a T3 thread",
+            inProgress: "Waiting for a LDE thread",
+            completed: "Waited for a LDE thread",
+            failed: "Failed to wait for a LDE thread",
+            declined: "Declined to wait for a LDE thread",
+            stopped: "Stopped waiting for a LDE thread",
+            other: "Waiting for a LDE thread",
           },
         )}`,
     },
@@ -734,18 +734,18 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Interrupt\nInterrupting\nRequested an interrupt of\na T3 thread",
+    "Interrupt\nInterrupting\nRequested an interrupt of\na LDE thread",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
           { status },
           {
-            inProgress: "Interrupting a T3 thread",
-            completed: "Requested an interrupt of a T3 thread",
-            failed: "Failed to interrupt a T3 thread",
-            declined: "Declined to interrupt a T3 thread",
-            stopped: "Stopped interrupting a T3 thread",
-            other: "Interrupting a T3 thread",
+            inProgress: "Interrupting a LDE thread",
+            completed: "Requested an interrupt of a LDE thread",
+            failed: "Failed to interrupt a LDE thread",
+            declined: "Declined to interrupt a LDE thread",
+            stopped: "Stopped interrupting a LDE thread",
+            other: "Interrupting a LDE thread",
           },
         )}`,
     },
@@ -1539,12 +1539,12 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
         msg`${select(
           { status },
           {
-            inProgress: "Updating T3 thread metadata",
-            completed: "Updated T3 thread metadata",
-            failed: "Failed to update T3 thread metadata",
-            declined: "Declined to update T3 thread metadata",
-            stopped: "Stopped updating T3 thread metadata",
-            other: "Updating T3 thread metadata",
+            inProgress: "Updating LDE thread metadata",
+            completed: "Updated LDE thread metadata",
+            failed: "Failed to update LDE thread metadata",
+            declined: "Declined to update LDE thread metadata",
+            stopped: "Stopped updating LDE thread metadata",
+            other: "Updating LDE thread metadata",
           },
         )}`,
     },

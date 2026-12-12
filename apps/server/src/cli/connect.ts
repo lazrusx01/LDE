@@ -381,7 +381,7 @@ export const waitForReachability = Effect.fn("cloud.cli.wait_for_reachability")(
   yield* Console.error(
     formatAlertBox(
       last === null
-        ? "✕ Could not check T3 Connect\n  The T3 server on this machine did not answer.\n  Fix: run `lde service status`, then `lde connect status`."
+        ? "✕ Could not check T3 Connect\n  The LDE server on this machine did not answer.\n  Fix: run `lde service status`, then `lde connect status`."
         : formatReachabilityFailure(last),
     ),
   );
