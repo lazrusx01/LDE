@@ -84,7 +84,6 @@ import { attachmentRelativePath } from "../../attachmentStore.ts";
 import { WorkflowAgentTranscriptReadObserver } from "../workflowAgentTranscript.ts";
 import * as ServerConfig from "../../config.ts";
 import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
-import { T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH } from "@t3tools/provider-core/server/orchestrationInstructions";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import { PreviewControlsToolkit } from "../../mcp/toolkits/previewControls/tools.ts";
 import { HtmlToolkit } from "../../mcp/toolkits/html/tools.ts";
@@ -735,77 +734,26 @@ describe("ClaudeAdapterV2 native protocol logging", () => {
 });
 
 describe("ClaudeAdapterV2 T3 tool instructions", () => {
-  const options = (input: {
-    readonly mcp: boolean;
-    readonly deviceToolsAvailable: boolean;
-    readonly agentFeedback?: "off" | "on-request" | "auto";
-  }) =>
-    ClaudeAdapterV2.makeClaudeQueryOptions({
-      modelSelection: {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
-        model: "claude-opus-5-5",
-      },
-      nativeThreadId: "native-thread-claude-devices",
-      resume: false,
-      cwd: "/workspace",
-      ...(input.mcp
-        ? { mcpServers: { lde: { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
-        : {}),
-      deviceToolsAvailable: input.deviceToolsAvailable,
-      agentFeedback: input.agentFeedback ?? "off",
-      environment: {},
-    });
-  const append = (input: Parameters<typeof options>[0]) =>
-    (options(input).systemPrompt as { readonly append?: string }).append ?? "";
-
-  it("gives a session with device access the device block and the ToolSearch line to load it", () => {
-    const text = append({ mcp: true, deviceToolsAvailable: true });
-    assert.include(text, T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH);
-    assert.include(text, "Use `delegate_task`");
-  });
-
-  it("gives native subagents the device block only in a session with device access", async () => {
-    // Subagents start from their task prompt, not the parent's system prompt.
-    const subagentContext = (input: Parameters<typeof options>[0]) =>
-      Promise.all(
-        (options(input).hooks?.SubagentStart ?? []).flatMap((matcher) =>
-          matcher.hooks.map((hook) =>
-            hook(
-              {
-                hook_event_name: "SubagentStart",
-                agent_id: "agent-1",
-                agent_type: "general-purpose",
-                session_id: "native-thread-claude-devices",
-                transcript_path: "/transcript.jsonl",
-                cwd: "/workspace",
-              },
-              undefined,
-              { signal: new AbortController().signal },
-            ),
-          ),
-        ),
-      );
-    assert.deepEqual(await subagentContext({ mcp: true, deviceToolsAvailable: true }), [
-      {
-        hookSpecificOutput: {
-          hookEventName: "SubagentStart",
-          additionalContext: T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
+  const append = (mcp: boolean) =>
+    (
+      ClaudeAdapterV2.makeClaudeQueryOptions({
+        modelSelection: {
+          instanceId: ProviderInstanceId.make("claudeAgent"),
+          model: "claude-opus-5-5",
         },
-      },
-    ]);
-    assert.deepEqual(await subagentContext({ mcp: true, deviceToolsAvailable: false }), []);
-    assert.deepEqual(await subagentContext({ mcp: false, deviceToolsAvailable: true }), []);
-    // A custom subagent can lack T3 tools even when this session has them.
-    assert.notInclude(
-      JSON.stringify(
-        await subagentContext({
-          mcp: true,
-          deviceToolsAvailable: true,
-          agentFeedback: "auto",
-        }),
-      ),
-      "lde_feedback",
-    );
+        nativeThreadId: "native-thread-claude-instructions",
+        resume: false,
+        cwd: "/workspace",
+        ...(mcp
+          ? { mcpServers: { lde: { type: "http" as const, url: "http://127.0.0.1/mcp" } } }
+          : {}),
+        environment: {},
+      }).systemPrompt as { readonly append?: string }
+    ).append ?? "";
+
+  it("gives a session with the T3 MCP server the orchestration block", () => {
+    assert.include(append(true), "Use `delegate_task`");
+    assert.notInclude(append(false), "Use `delegate_task`");
   });
 });
 

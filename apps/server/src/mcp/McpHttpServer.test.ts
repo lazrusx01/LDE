@@ -6,7 +6,6 @@ import { NodeHttpServer } from "@effect/platform-node";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import {
-  DeviceId,
   EnvironmentId,
   OrchestratorMcpEnvironmentTarget,
   OrchestratorMcpFailure,
@@ -47,7 +46,6 @@ import * as Sqlite from "../persistence/Sqlite.ts";
 import * as ManagedPolicy from "../policy/ManagedPolicy.ts";
 import * as PreviewManager from "../preview/Manager.ts";
 
-import * as DeviceService from "../device/DeviceService.ts";
 import * as GitManager from "../git/GitManager.ts";
 import * as PullRequestReviewGuideService from "../pullRequest/PullRequestReviewGuideService.ts";
 import * as PullRequestService from "../pullRequest/PullRequestService.ts";
@@ -1917,7 +1915,7 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
           providerInstanceId: ProviderInstanceId.make("copilot"),
         },
         client: undefined,
-        capabilities: new Set(["orchestration", "device"]),
+        capabilities: new Set(["orchestration"]),
         issuedAt: 1,
       });
       const scopes = new Map([
@@ -1964,9 +1962,6 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
         disabledTool,
       );
       const reads = McpToolAccess.reads(() => Effect.succeed({ ok: true }));
-      const pngBytes = new Uint8Array([
-        137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 1, 0, 0, 0, 1,
-      ]);
       const serverLayer = McpHttpServer.layerMcpTransport(
         Layer.mergeAll(
           McpHttpServer.toolkitRegistration(
@@ -1980,40 +1975,11 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
               disabled_secret: reads,
             }),
           ),
-          McpHttpServer.layerDeviceToolkit,
           McpHttpServer.layerToolSearch,
         ),
       ).pipe(
         Layer.provide(ServerSettings.layerTest()),
         Layer.provide(McpToolAccessTestkit.liveThreadsLayer),
-        Layer.provide(
-          Layer.mock(DeviceService.DeviceService)({
-            locateSession: () => Effect.succeedNone,
-            sessionsForThread: (tid) =>
-              Effect.succeed([
-                {
-                  threadId: tid,
-                  hostId: "local",
-                  deviceId: DeviceId.make("phone"),
-                  platform: "ios",
-                  openedAt: "2026-10-23T00:00:00Z",
-                },
-              ]),
-            screenshot: () =>
-              Effect.succeed({
-                device: {
-                  hostId: "local",
-                  id: DeviceId.make("phone"),
-                  platform: "ios" as const,
-                  name: "iPhone",
-                  version: "18.0",
-                  booted: true,
-                  physical: false,
-                },
-                png: pngBytes,
-              }),
-          }),
-        ),
         Layer.provide(Layer.mock(ProjectService.ProjectService)({})),
         Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-mcp-proxy-test-" })),
         Layer.provide(
@@ -2103,10 +2069,6 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
       expect(yield* proxying.listed).toEqual(["delegate_task", "tool_call", "tool_search"]);
       expect(yield* other.listed).toEqual([
         "delegate_task",
-        "device_close",
-        "device_list",
-        "device_open",
-        "device_screenshot",
         "oversized_budget_tool",
         "preview_open",
         "schedule_task",
@@ -2173,7 +2135,7 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
         },
       ]);
 
-      // tool_call invokes optional tools, preserves image content, blocks disabled/meta tools, and returns schema on bad args.
+      // tool_call invokes optional tools, blocks disabled/meta tools, and returns schema on bad args.
       expect(
         (yield* proxying.call("tool_call", { name: "schedule_task", arguments: {} })).result
           ?.structuredContent,
@@ -2183,13 +2145,6 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
         (yield* proxying.call("tool_call", { name: "delegate_task", arguments: {} })).result
           ?.structuredContent,
       ).toEqual({ ok: true });
-      const imageCall = yield* proxying.call("tool_call", {
-        name: "device_screenshot",
-        arguments: {},
-      });
-      expect(imageCall.result?.content).toEqual(
-        expect.arrayContaining([expect.objectContaining({ type: "image", mimeType: "image/png" })]),
-      );
       const blockedMeta = yield* proxying.call("tool_call", { name: "tool_call", arguments: {} });
       expect(blockedMeta.error?.message).toContain("Cannot invoke 'tool_call'");
       const blockedDisabled = yield* proxying.call("tool_call", {
@@ -2205,10 +2160,6 @@ it.effect("lists optional tools to a deferring client only after tool_search loa
       expect(badArgs.result?.content?.[0]?.text).toContain("Expected inputSchema:");
       expect(yield* other.listed).toEqual([
         "delegate_task",
-        "device_close",
-        "device_list",
-        "device_open",
-        "device_screenshot",
         "oversized_budget_tool",
         "preview_open",
         "schedule_task",

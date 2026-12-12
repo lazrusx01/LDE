@@ -1142,7 +1142,6 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
         const told = yield* Ref.make<{
           readonly agent: string;
           readonly orchestration: boolean;
-          readonly device: boolean;
           readonly backgroundWait: boolean;
           readonly runtime: string | undefined;
         } | null>(null);
@@ -2575,7 +2574,6 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
                 yield* Ref.set(told, {
                   agent: context.run.agentId,
                   orchestration: false,
-                  device: false,
                   backgroundWait: false,
                   runtime: undefined,
                 });
@@ -2974,10 +2972,8 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
         const resolveUserMessage = Effect.fnUntraced(function* (
           turnInput: ProviderAdapter.ProviderAdapterV2TurnInput,
           mcpServers: Record<string, McpServerConfig> | undefined,
-          hasDeviceTools: boolean,
           delivered: {
             readonly orchestration: boolean;
-            readonly device: boolean;
             readonly backgroundWait: boolean;
             readonly runtime: string | undefined;
           },
@@ -2998,9 +2994,7 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               resolveExtractedTextPath: host.resolveExtractedTextPath,
             }),
             hasT3Mcp: mcpServers !== undefined,
-            hasDeviceTools,
             orchestrationDelivered: delivered.orchestration,
-            deviceInstructionsDelivered: delivered.device,
             providerInstructions: CURSOR_BACKGROUND_WAIT_INSTRUCTIONS,
             providerInstructionsDelivered: delivered.backgroundWait,
           });
@@ -3091,7 +3085,6 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
                 ? known
                 : {
                     orchestration: turnInput.nativeThreadHasTurns ?? turnInput.runOrdinal > 1,
-                    device: false,
                     backgroundWait: false,
                     runtime: undefined,
                   };
@@ -3129,8 +3122,6 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               const mcpServers = blocked.has(T3_MCP_SERVER)
                 ? undefined
                 : cursorMcpServers(mcpSession);
-              const hasDeviceTools =
-                mcpServers !== undefined && mcpSession?.capabilities?.has("device") === true;
               // A replay resends the stopped request as written, T3 instructions included.
               const { message, prompt, runtimeInstructions } =
                 resume === "native"
@@ -3148,13 +3139,7 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
                         prompt: dropped!.text,
                         runtimeInstructions: dropped!.runtimeInstructions,
                       }
-                    : yield* resolveUserMessage(
-                        turnInput,
-                        mcpServers,
-                        hasDeviceTools,
-                        delivered,
-                        dropped?.text,
-                      );
+                    : yield* resolveUserMessage(turnInput, mcpServers, delivered, dropped?.text);
               const compacted = resume === undefined && prompt === undefined;
               // Every inline server goes only here, read again each turn: Cursor checks an agent's own
               // servers against team MCP policy on every run, even when a send replaces them.
@@ -3194,7 +3179,6 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
               return {
                 sdkRun,
                 mcpServers,
-                hasDeviceTools,
                 message,
                 prompt,
                 runtimeInstructions,
@@ -3204,49 +3188,41 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
             // The SDK names every blocked server at once, so one retry without them is enough.
             let noticeServers: ReadonlyArray<string> = [];
             const skipped = yield* Ref.get(blockedMcpServers);
-            const {
-              sdkRun,
-              mcpServers,
-              hasDeviceTools,
-              message,
-              prompt,
-              runtimeInstructions,
-              compacted,
-            } = yield* sendWithout(skipped).pipe(
-              Effect.catch((error) => {
-                const servers = CursorAgentSdk.blockedInlineMcpServers(error);
-                if (servers.length === 0) return Effect.fail(error);
-                const blocked = new Set([...skipped, ...servers]);
-                return Effect.logWarning("orchestration-v2.cursor-mcp-servers-blocked", {
-                  providerSessionId: input.providerSessionId,
-                  servers,
-                }).pipe(
-                  Effect.andThen(sendWithout(blocked)),
-                  // Kept only once a turn starts without them, so a failed retry still warns next time.
-                  Effect.tap(() =>
-                    Ref.set(blockedMcpServers, blocked).pipe(
-                      Effect.andThen(
-                        Effect.sync(() => {
-                          noticeServers = servers;
-                        }),
+            const { sdkRun, mcpServers, message, prompt, runtimeInstructions, compacted } =
+              yield* sendWithout(skipped).pipe(
+                Effect.catch((error) => {
+                  const servers = CursorAgentSdk.blockedInlineMcpServers(error);
+                  if (servers.length === 0) return Effect.fail(error);
+                  const blocked = new Set([...skipped, ...servers]);
+                  return Effect.logWarning("orchestration-v2.cursor-mcp-servers-blocked", {
+                    providerSessionId: input.providerSessionId,
+                    servers,
+                  }).pipe(
+                    Effect.andThen(sendWithout(blocked)),
+                    // Kept only once a turn starts without them, so a failed retry still warns next time.
+                    Effect.tap(() =>
+                      Ref.set(blockedMcpServers, blocked).pipe(
+                        Effect.andThen(
+                          Effect.sync(() => {
+                            noticeServers = servers;
+                          }),
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }),
-              Effect.ensuring(
-                Effect.suspend(() => {
-                  starting = false;
-                  return emitStartupPhase(undefined);
+                  );
                 }),
-              ),
-            );
+                Effect.ensuring(
+                  Effect.suspend(() => {
+                    starting = false;
+                    return emitStartupPhase(undefined);
+                  }),
+                ),
+              );
             // A resume sends no new instructions, and a native one still continues the stopped request.
             if (resume === undefined) {
               yield* Ref.set(told, {
                 agent: agent.nativeThreadId,
                 orchestration: !compacted && (delivered.orchestration || mcpServers !== undefined),
-                device: !compacted && hasDeviceTools,
                 backgroundWait:
                   !compacted && (delivered.backgroundWait || mcpServers !== undefined),
                 runtime: compacted ? undefined : delivered.runtime,
@@ -3802,7 +3778,6 @@ export const makeCursorAdapterV2 = Effect.fn("makeCursorAdapterV2")(function* (
                   Ref.set(told, {
                     agent,
                     orchestration: false,
-                    device: false,
                     backgroundWait: false,
                     runtime: undefined,
                   }),

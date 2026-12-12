@@ -1,4 +1,3 @@
-import { useAtomValue } from "@effect/atom-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { m } from "~/i18n/messages";
 import type { ScopedThreadRef } from "@t3tools/contracts";
@@ -36,17 +35,13 @@ import { toastManager } from "~/components/ui/toast";
 import { cn } from "~/lib/utils";
 import {
   type PreviewMiniPlayerSize,
-  type PreviewMiniPlayerSource,
   type PreviewMiniPlayerState,
   browserMiniPlayerSource,
   previewMiniPlayerSourceKey,
   usePreviewMiniPlayerStore,
 } from "~/previewMiniPlayerStore";
 import { useRightPanelStore } from "~/rightPanelStore";
-import { useDeviceState } from "~/state/device";
 
-import { deviceStreamScreenAtom } from "../device/deviceStreamScreen";
-import { DeviceStreamView } from "../device/DeviceStreamView";
 import { previewBridge } from "./previewBridge";
 import { PreviewUnreachable } from "./PreviewUnreachable";
 import { showPreviewPopup } from "./showPreviewPopup";
@@ -59,11 +54,8 @@ import {
   PREVIEW_MINI_PLAYER_CORNER_RADIUS,
   PREVIEW_MINI_PLAYER_WEBVIEW_Z_INDEX,
   type PreviewMiniPlayerFrame,
-  resolveDeviceMiniPlayerCornerRadius,
-  resolveDeviceMiniPlayerSourceSize,
 } from "./previewMiniPlayerLayout";
 import {
-  miniPlayerDeviceViewId,
   streamedSourceKey,
   useBrowserMiniPlayerSource,
   useHeldSourceSize,
@@ -94,18 +86,11 @@ const RESIZE_HANDLES: ReadonlyArray<{
 
 export function ThreadPreviewMiniPlayer({ threadRef, miniPlayer }: Props) {
   const { source } = miniPlayer;
-  return source.kind === "browser" ? (
+  return (
     <BrowserMiniPlayer
       key={source.tabId}
       threadRef={threadRef}
       tabId={source.tabId}
-      miniPlayer={miniPlayer}
-    />
-  ) : (
-    <DeviceMiniPlayer
-      key={previewMiniPlayerSourceKey(source)}
-      threadRef={threadRef}
-      source={source}
       miniPlayer={miniPlayer}
     />
   );
@@ -258,65 +243,6 @@ function BrowserMiniPlayer({ threadRef, tabId, miniPlayer }: Props & { readonly 
           </>
         )
       }
-    </MiniPlayerShell>
-  );
-}
-
-function DeviceMiniPlayer({
-  threadRef,
-  source,
-  miniPlayer,
-}: Props & { readonly source: Extract<PreviewMiniPlayerSource, { kind: "device" }> }) {
-  const gt = useGT();
-  const { state: deviceState } = useDeviceState(threadRef.environmentId);
-  const viewId = miniPlayerDeviceViewId(threadRef, source);
-  const screen = useAtomValue(deviceStreamScreenAtom(viewId));
-  const sourceSize = resolveDeviceMiniPlayerSourceSize(source.platform, screen);
-  const device = deviceState.devices.find(
-    (entry) => entry.hostId === source.hostId && entry.id === source.deviceId,
-  );
-  const host = deviceState.hosts.find((entry) => entry.id === source.hostId);
-  const hostLabel = host?.label ?? gt`Device host`;
-  const cornerRadius = (player: PreviewMiniPlayerSize) =>
-    resolveDeviceMiniPlayerCornerRadius(source.platform, player);
-
-  const openInPanel = () => {
-    usePreviewMiniPlayerStore.getState().close(threadRef);
-    useRightPanelStore.getState().openDevice(threadRef, {
-      hostId: source.hostId,
-      deviceId: source.deviceId,
-      platform: source.platform,
-      name: source.name,
-    });
-  };
-
-  return (
-    <MiniPlayerShell
-      threadRef={threadRef}
-      miniPlayer={miniPlayer}
-      sourceSize={sourceSize}
-      label={gt`Floating device preview`}
-      onOpenInPanel={openInPanel}
-      cornerRadius={cornerRadius}
-    >
-      {() => (
-        <div
-          className="pointer-events-auto absolute inset-0 overflow-hidden rounded-[inherit]"
-          style={{ zIndex: PREVIEW_MINI_PLAYER_WEBVIEW_Z_INDEX }}
-        >
-          <DeviceStreamView
-            environmentId={threadRef.environmentId}
-            platform={source.platform}
-            deviceId={source.deviceId}
-            hostId={source.hostId}
-            deviceName={device?.name ?? source.name}
-            deviceDescription={`${hostLabel} · ${device?.version ?? source.platform}`}
-            visible
-            viewId={viewId}
-            serveSimOnly={host?.kind === "simlock"}
-          />
-        </div>
-      )}
     </MiniPlayerShell>
   );
 }
