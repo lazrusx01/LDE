@@ -36,6 +36,22 @@ const ANTIGRAVITY_USAGE_MIN_VERSION = "1.5.22";
 const UPDATE_MESSAGE = `Update Antigravity to ${ANTIGRAVITY_USAGE_MIN_VERSION} or newer to see limits.`;
 const SIGN_IN_MESSAGE = "Sign in with Google to see Antigravity limits.";
 const FAILED_MESSAGE = "Could not read Antigravity limits. Refresh provider status to retry.";
+const NOT_ELIGIBLE_MESSAGE =
+  "Google has not verified this account for Antigravity. Open Antigravity with this account, finish the verification in your browser, or sign in with another personal Google account.";
+
+/** The CLI's own explanation, without links (they carry one-time sign-in tokens). */
+function cliFailureReason(stderr: string): string | undefined {
+  const line = stderr
+    .split("\n")
+    .map((entry) =>
+      entry
+        .replace(/^error:\s*/i, "")
+        .replace(/https?:\/\/\S+/g, "")
+        .trim(),
+    )
+    .find((entry) => entry.length > 0);
+  return line ? line.slice(0, 200) : undefined;
+}
 
 const UsageBucket = Schema.Struct({
   id: Schema.String,
@@ -206,11 +222,23 @@ export const makeAntigravityUsageProbe = Effect.fn("makeAntigravityUsageProbe")(
         message: UPDATE_MESSAGE,
       });
     }
+    if (/not eligible for Antigravity/i.test(stderr.text)) {
+      return makeUnavailableUsageLimits({
+        checkedAt,
+        reason: "probeFailed",
+        message: NOT_ELIGIBLE_MESSAGE,
+      });
+    }
+    const reason = cliFailureReason(stderr.text);
     return yield* Effect.logWarning("Antigravity usage read failed.", {
       exitCode: Number(exitCode),
     }).pipe(
       Effect.as(
-        makeUnavailableUsageLimits({ checkedAt, reason: "probeFailed", message: FAILED_MESSAGE }),
+        makeUnavailableUsageLimits({
+          checkedAt,
+          reason: "probeFailed",
+          message: reason ? `Could not read Antigravity limits: ${reason}` : FAILED_MESSAGE,
+        }),
       ),
     );
   });

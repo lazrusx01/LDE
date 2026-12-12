@@ -193,7 +193,20 @@ describe("Antigravity usage limits", () => {
       {
         name: "a failed read",
         script: "echo 'Error: network unreachable' >&2; exit 1",
-        expected: { reason: "probeFailed" },
+        expected: {
+          reason: "probeFailed",
+          message: expect.stringContaining("network unreachable"),
+        },
+      },
+      {
+        name: "an account Google has not verified",
+        script: `echo 'Error: Eligibility check failed: Your current account is not eligible for Antigravity.
+Please verify your account in your browser to continue:
+https://accounts.google.com/v3/signin/continue?plt=secret' >&2; exit 1`,
+        expected: {
+          reason: "probeFailed",
+          message: expect.stringContaining("not verified this account"),
+        },
       },
       {
         name: "an unexpected payload",
