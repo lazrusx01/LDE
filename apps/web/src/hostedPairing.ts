@@ -11,7 +11,13 @@ export interface HostedPairingRequest {
 type HostedAppChannel = "latest" | "nightly";
 
 export function configuredHostedAppUrl(): string {
-  return import.meta.env.VITE_HOSTED_APP_URL?.trim() || DEFAULT_HOSTED_APP_URL;
+  const configured = import.meta.env.VITE_HOSTED_APP_URL?.trim();
+  if (configured) return configured;
+  // Copied links open the web app served by this same host, since LDE has no hosted site.
+  if (typeof window !== "undefined" && /^https?:$/u.test(window.location.protocol)) {
+    return window.location.origin;
+  }
+  return DEFAULT_HOSTED_APP_URL;
 }
 
 function configuredBackendUrl(): string {
