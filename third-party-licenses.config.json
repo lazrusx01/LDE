@@ -1,7 +1,7 @@
 {
   "customNotices": [
     {
-      "bundles": ["desktop", "mobile"],
+      "bundles": ["desktop"],
       "license": "MIT",
       "name": "Apple Speech engine (adapted from @react-native-ai/apple)",
       "sourceUrl": "https://github.com/callstackincubator/ai",
@@ -16,7 +16,7 @@
       ]
     },
     {
-      "bundles": ["desktop", "mobile", "web"],
+      "bundles": ["desktop", "web"],
       "license": "MIT",
       "name": "GitHub gemoji alias data",
       "sourceUrl": "https://github.com/github/gemoji/blob/fadaeaf1f1a9be82b321316a6c5502e43138b2f6/db/emoji.json",
@@ -104,7 +104,7 @@
     },
     {
       "bundles": ["device-tools"],
-      "includeInBundles": ["mobile", "web"],
+      "includeInBundles": ["web"],
       "license": "MIT",
       "name": "agent-device",
       "sourceUrl": "https://github.com/callstack/agent-device",
@@ -117,7 +117,7 @@
     },
     {
       "bundles": ["device-tools"],
-      "includeInBundles": ["mobile", "web"],
+      "includeInBundles": ["web"],
       "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
       "name": "expo-device-hub",
       "sourceUrl": "https://github.com/expo/expo-device-hub",
@@ -139,7 +139,7 @@
       ]
     },
     {
-      "bundles": ["android", "assets", "ios", "mobile", "web"],
+      "bundles": ["assets", "web"],
       "license": "MIT",
       "name": "libghostty-vt",
       "noticeFile": "native/libghostty-vt/LICENSE",
@@ -153,63 +153,19 @@
       "sourceUrl": "https://github.com/ryanoasis/nerd-fonts"
     },
     {
-      "bundles": ["android", "assets", "mobile"],
+      "bundles": ["assets"],
       "license": "Apache-2.0",
       "name": "MesloLGS NF",
       "sourceUrl": "https://github.com/romkatv/powerlevel10k-media",
       "generatedNotices": [
         {
           "licenseId": "Apache-2.0",
-          "copyrights": ["Copyright 2009, 2010, 2013 Andr\u00e9 Berg"]
+          "copyrights": ["Copyright 2009, 2010, 2013 André Berg"]
         }
       ]
     },
     {
-      "bundles": ["mobile"],
-      "license": "MIT",
-      "name": "react-native-uitextview",
-      "noticeFile": "apps/mobile/modules/t3-source-text/LICENSE",
-      "sourceUrl": "https://github.com/bluesky-social/react-native-uitextview",
-      "version": "2.2.0"
-    },
-    {
-      "bundles": ["mobile"],
-      "license": "MIT",
-      "name": "Expo text editor implementation",
-      "noticeFile": "apps/mobile/modules/t3-composer-editor/LICENSE",
-      "sourceUrl": "https://github.com/expo/expo"
-    },
-    {
-      "bundles": ["ios", "android", "mobile"],
-      "license": "Apache-2.0",
-      "name": "wasm2c runtime (WABT)",
-      "version": "1.0.42",
-      "noticeFile": "apps/mobile/modules/t3-highlights/Vendor/wasm2c/LICENSE",
-      "sourceUrl": "https://github.com/WebAssembly/wabt/tree/1.0.42/wasm2c"
-    },
-    {
-      "bundles": ["ios", "android", "mobile"],
-      "license": "MIT",
-      "name": "SIMD Everywhere",
-      "version": "0.8.2",
-      "noticeFile": "apps/mobile/modules/t3-highlights/Vendor/simde/LICENSE",
-      "sourceUrl": "https://github.com/simd-everywhere/simde/tree/v0.8.2"
-    },
-    {
-      "bundles": ["ios", "android", "mobile"],
-      "license": "MIT",
-      "name": "RaTeX",
-      "version": "0.1.15",
-      "sourceUrl": "https://github.com/erweixin/RaTeX/tree/v0.1.15",
-      "generatedNotices": [
-        {
-          "licenseId": "MIT",
-          "copyrights": ["Copyright (c) erweixin"]
-        }
-      ]
-    },
-    {
-      "bundles": ["ios", "android", "mobile", "web", "desktop"],
+      "bundles": ["web", "desktop"],
       "license": "MIT",
       "name": "micromark-extension-llm-math",
       "version": "3.1.0",
@@ -222,7 +178,7 @@
       ]
     },
     {
-      "bundles": ["ios", "android", "mobile", "web", "desktop"],
+      "bundles": ["web", "desktop"],
       "license": "OFL-1.1",
       "name": "KaTeX mathematical fonts",
       "sourceUrl": "https://github.com/KaTeX/KaTeX",
@@ -574,14 +530,6 @@
         "licenseId": "MIT",
         "copyrights": ["Copyright (c) 2026 React Navigation Contributors"]
       }
-    },
-    {
-      "name": "@expo/sdk-runtime-versions",
-      "noticeFile": "apps/mobile/modules/t3-composer-editor/LICENSE"
-    },
-    {
-      "name": "@expo/ws-tunnel",
-      "noticeFile": "apps/mobile/modules/t3-composer-editor/LICENSE"
     },
     {
       "name": "stream-buffers",

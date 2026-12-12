@@ -10,7 +10,7 @@ but its renderer follows the same boundary.
 - **Server (`apps/server`).** Owns provider processes, terminals, Git, checkpoints, durable state,
   and project files.
 - **Client runtime (`packages/client-runtime`).** Owns shared connection management and domain
-  state across web, desktop, and mobile so reconnect and multi-environment behavior do not diverge.
+  state across web and desktop so reconnect and multi-environment behavior do not diverge.
   Clients supply platform services and UI. See [connection runtime](./09_connection-runtime.md) and
   [remote environments](./05_remote.md).
 - **Contracts (`packages/contracts`).** The typed wire boundary between independently versioned

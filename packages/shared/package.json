@@ -60,10 +60,6 @@
       "types": "./src/themeCss.ts",
       "import": "./src/themeCss.ts"
     },
-    "./mobileTheme": {
-      "types": "./src/mobileTheme.ts",
-      "import": "./src/mobileTheme.ts"
-    },
     "./themePreview": {
       "types": "./src/themePreview.ts",
       "import": "./src/themePreview.ts"
@@ -83,10 +79,6 @@
     "./projectMonogram": {
       "types": "./src/projectMonogram.ts",
       "import": "./src/projectMonogram.ts"
-    },
-    "./mobileSourceMaps": {
-      "types": "./src/mobileSourceMaps.ts",
-      "import": "./src/mobileSourceMaps.ts"
     },
     "./model": {
       "types": "./src/model.ts",

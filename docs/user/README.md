@@ -43,7 +43,7 @@ LDE is an open-source control plane for coding agents. It gives the coding agent
 
 ### Getting started
 
-- [Install LDE](./install.md) — Desktop app, `t3` CLI, mobile app, WSL, and provider setup.
+- [Install LDE](./install.md) — Desktop app, `lde` CLI, WSL, and provider setup.
 - [Welcome page](./welcome-page.md) — First-run setup and importing existing Claude, Codex, and Pi sessions.
 - [FAQ](./faq.md) — Common questions on pricing, subscriptions, privacy, limits, and troubleshooting.
 - [Threads from older LDE versions](./thread-migration.md) — V1 → V2 database migration and recovery backups.
@@ -97,11 +97,10 @@ LDE is an open-source control plane for coding agents. It gives the coding agent
 - [fx](./providers-fx.md) — fx backends, effort, skills, and permissions.
 - [ACP providers](./providers-acp.md) — ACP Registry agents and local ACP commands.
 
-### Remote, mobile & integrations
+### Remote access & integrations
 
 - [Remote access](./remote-access.md) — T3 Connect, LAN/Tailscale pairing, desktop SSH, multi-route failover, load balancing, and linked environments.
 - [T3 Connect troubleshooting](./t3-connect-troubleshooting.md) — Diagnosing tunnel, port 7844, DNS, clock, and account errors.
-- [Mobile notifications](./mobile-notifications.md) — Push alerts, iOS Live Activities/widgets, and Android Live Updates.
 - [Guest links](./guest-links.md) — Sharing a live thread with a teammate in their browser (no account needed).
 - [Outside agents](./outside-agents.md) — Connecting Claude Code, Codex, ChatGPT, or bots to LDE over MCP, plus `lde thread` host scripting.
 - [Secrets](./secrets.md) — 1Password CLI references and private in-thread agent secret cards.
@@ -115,7 +114,7 @@ LDE is an open-source control plane for coding agents. It gives the coding agent
 - [Usage and limits](./usage.md) — Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
 - [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `lde trace`.
 - [CLI reference (`t3`)](./cli.md) — Complete overview of `t3` subcommands.
-- [Product usage data and diagnostics](./telemetry.md) — Telemetry opt-outs, agent feedback, mobile diagnostics, and OTLP export.
+- [Product usage data and diagnostics](./telemetry.md) — Telemetry opt-outs, agent feedback and OTLP export.
 - [Triage an issue](./triage.md) — Letting an agent investigate a LDE bug and draft an issue.
 - [Managed policy](./managed-policy.md) — Machine-wide enterprise configuration via JSON, macOS profiles, and Windows GPO/registry.
 - [Open source licenses](./open-source-licenses.md) — Viewing third-party license notices in the app.
