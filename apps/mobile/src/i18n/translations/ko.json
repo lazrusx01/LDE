@@ -6960,9 +6960,10 @@
   "5ec39810fe974f5c": ["T3 Connect에서 ", ["host"], "의 터널에 연결할 수 없습니다"],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    "에서 설정 > 공유 및 액세스를 확인하거나 `t3 connect status`를 실행하세요."
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -6977,12 +6978,12 @@
     ["host"],
     "에 이미 연결된 기기에서 설정 > 공유 및 액세스를 열고 이 기기를 승인하세요."
   ],
-  "f3e316ff9ac84c8f": [
-    "또는 ",
-    ["host"],
-    "에서 `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "`를 실행하세요."
+    "` on ",
+    ["host"],
+    "."
   ],
   "8220471ee48effb2": ["Update LDE on ", ["host"], "."],
   "1bac9f2b328d0f1a": [
@@ -7019,7 +7020,7 @@
   "332ca756c1c1eb2f": ["Make sure LDE is running on ", ["host"], "."],
   "908211dc25baaa25": "다시 시도하세요. 계속 실패하면 진단 정보를 복사하세요.",
   "febd60fc49e52e52": [["host"], " 터널"],
-  "77cf0dd437e97fc8": [["host"], "의 T3 Code"],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "원인",
   "142615b813f083e3": "HTTP 상태",
   "5097e97ca9105f0b": "시도 횟수",
@@ -10754,9 +10755,10 @@
   "ce40c21be0818962": "추적 ID를 복사합니다",
   "c084c4ddc415080e": ["추적 ID ", ["traceId"], " 복사"],
   "5cfe84c84ebab779": [["environment"], "에 연결"],
-  "063bcb497a48e505": [
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    "의 설정 → 공유 및 액세스에서 또는 `t3 auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "QR 코드 스캔",
   "b39cfcc77695cca9": "또는 직접 입력",

@@ -2765,10 +2765,10 @@
   "5ec39810fe974f5c": ["T3 Connect n’a pas pu joindre le tunnel de ", ["host"]],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
-    "Sur ",
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    ", vérifiez Paramètres > Partage et accès ou exécutez `t3 connect status`."
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -2785,10 +2785,10 @@
     ["host"],
     ", ouvrez Paramètres > Partage et accès et approuvez cet appareil."
   ],
-  "f3e316ff9ac84c8f": [
-    "Ou exécutez `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "` sur ",
+    "` on ",
     ["host"],
     "."
   ],
@@ -2837,7 +2837,7 @@
   "908211dc25baaa25": "Réessayez. Si l’échec persiste, copiez les diagnostics.",
   "d794ec1b0592d85a": "Cet appareil",
   "febd60fc49e52e52": ["Tunnel de ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code sur ", ["host"]],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "Cause",
   "142615b813f083e3": "Statut HTTP",
   "5097e97ca9105f0b": "Tentatives",
@@ -9426,13 +9426,13 @@
   ],
   "c54cc9c75db9dc58": "N’approuvez qu’une connexion que vous venez de lancer.",
   "e9f4b93c4ec30453": "Code de connexion",
-  "ef7f697b1db3957e": [
+  "15d6fed8df93d935": [
     "Get one from Use LDE in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "lde auth pairing create"
     },
     " on this machine."
   ],
@@ -12038,7 +12038,7 @@
   "c246e33dafd359cc": "Ajouter",
   "6e9c8c936d00accd": "Demande d’autorisation",
   "574d77de110f6229": "Ce lien de connexion est incomplet",
-  "44a4ac4b96c80f53": "Il manque la demande d’autorisation dans le lien. Relancez `t3 connect` dans votre terminal et ouvrez l’URL qui vient d’être affichée.",
+  "e8ec2408377aa474": "The link is missing its authorization request. Re-run `lde connect` in your terminal and open the freshly printed URL.",
   "07f8d431b51259fc": "Autorisation dans le navigateur",
   "4875506ed308b0d1": "Connexion de votre terminal",
   "1bde34f41322fad2": "Redirection pour autoriser T3 Connect pour votre CLI…",
@@ -15894,10 +15894,10 @@
   "5cfe84c84ebab779": ["Se connecter à ", ["environment"]],
   "92d06a062c5b5236": "Ajouter un environnement",
   "57523972fdd8efe5": "Appairez à nouveau cette machine via une autre adresse, comme son nom Tailscale. Elle rejoint les routes existantes au lieu d’ajouter une deuxième machine.",
-  "063bcb497a48e505": [
-    "Créez un code d’appairage sur ",
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    ", dans ses Paramètres → Partage et accès ou avec `t3 auth pairing create`, puis saisissez-le ici."
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "b8202934a70c3f04": "Appairez un autre environnement à ce client.",
   "6376c778fad07067": "Saisissez un hôte de backend et un code d’appairage.",
@@ -17860,7 +17860,7 @@
     ["target"],
     " en accès complet et récupère donc le code d’appairage. Aucun code à coller."
   ],
-  "d7417ba9f3a49bf5": "Depuis Partage et accès sur cette machine, ou t3 pair",
+  "2b8f0d9541a8fb32": "From Sharing & access there, or lde pair",
   "6cb06b0b48367329": ["Associer aussi ", ["target"], " en retour à ", ["source"]],
   "0af6c0790a164197": [
     "Les agents de ",
@@ -19123,8 +19123,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect est activé, mais les autres appareils ne peuvent pas joindre cet environnement.",
   "62af7bbbac72b205": "T3 Connect est activé. L’accessibilité n’a pas encore été vérifiée.",
   "fecead165d17a845": "T3 Connect est désynchronisé. Cet environnement est associé uniquement pour publier l’activité des agents, les autres appareils ne peuvent donc pas se connecter. Activez T3 Connect pour le réparer.",
-  "96c9afd98d0a44c0": "Cet environnement a été retiré de T3 Connect. Lancez `t3 connect link` sur l’hôte pour l’associer à nouveau.",
-  "b5365c8ada05cca9": "Run `t3 connect link` on the host, then restart LDE there.",
+  "e6e2cf4689eea541": "This environment was removed from T3 Connect. Run `lde connect link` on the host to link it again.",
+  "e9efce2bcf02908e": "Run `lde connect link` on the host, then restart LDE there.",
   "6e2e0ba1e1976ebf": "Connectez-vous pour envoyer l’activité vers les notifications mobiles et les Live Activities.",
   "ca17332d83eb1bd3": "Envoie l’activité vers les notifications mobiles et les Live Activities sans T3 Connect.",
   "d7034d415686736e": "Publier l’activité des agents sur les clients mobiles",
@@ -21697,16 +21697,16 @@
   "8e35418e7d8df684": "tunnel géré cloud autres appareils tunnels distants limite t3 chat",
   "cbd886a9eb4918dc": "URL MCP",
   "7d0153532b939385": "agents externes chatgpt claude codex hébergé bot oauth serveur adresse copier",
-  "837fdf5088c8882a": "t3 connect appareils approuver refuser confiance révoquer code d’appairage sécurité compte",
+  "de4c3b662c93b73d": "lde connect devices approve deny trust revoke pairing code security account",
   "8ff171e5aaff7018": "Conserver les webhooks hors ligne",
-  "60669bf712200346": "webhook automatisations file d’attente hors ligne boîte aux lettres t3 connect",
+  "d0574115a77f722e": "webhook automations offline queue mailbox lde connect",
   "2871d7ead7da3488": "mobile notifications push live activities tunnel cloud",
   "918229b38ab2c831": "Tunnel d’aperçu",
   "f3ad6fb1c4a347e5": "localhost loopback redirection de ports ouvrir sur cet appareil onglets navigateur diffusion sécurité port forwarding",
   "8acb8a0a4ec572b0": "wifi dhcp dynamic ip auto revoke disconnect network change security pairing",
   "c9830652a255727f": "connexions serveur backend local accès distant autorisations administratives portée liens d’appairage code qr clients autorisés sessions révoquer point de terminaison",
   "7a08bf5ecf7df3eb": "associer pair autre machine vps agents y travaillent transfert code d’appairage",
-  "e20f0878193be8ee": "ajouter appairer backend hôte code ssh config agent tunnel enregistré t3 connect",
+  "485836a6685a4dd5": "add pair backend host code ssh config agent tunnel saved lde connect",
   "4bfcc5874edbfbc4": "Répartition de charge",
   "71d313d6073a3f20": "automatique machine environnement ressources cpu mémoire capacité préférence poids projets partagés",
   "27c0cd860622936f": "Partage des pull requests",

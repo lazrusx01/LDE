@@ -3339,10 +3339,10 @@
   "5ec39810fe974f5c": ["T3 Connect не может связаться с туннелем ", ["host"]],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
-    "На ",
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    " проверьте «Настройки > Общий доступ» или выполните `t3 connect status`."
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -3359,10 +3359,10 @@
     ["host"],
     ", откройте «Настройки > Общий доступ» и подтвердите это устройство."
   ],
-  "f3e316ff9ac84c8f": [
-    "Или выполните `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "` на ",
+    "` on ",
     ["host"],
     "."
   ],
@@ -3411,7 +3411,7 @@
   "908211dc25baaa25": "Повторите попытку. Если ошибка повторяется, скопируйте диагностику.",
   "d794ec1b0592d85a": "Это устройство",
   "febd60fc49e52e52": ["Туннель ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code на ", ["host"]],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "Причина",
   "142615b813f083e3": "Статус HTTP",
   "5097e97ca9105f0b": "Попытки",
@@ -10244,13 +10244,13 @@
   ],
   "c54cc9c75db9dc58": "Подтверждайте только тот вход, который вы только что начали.",
   "e9f4b93c4ec30453": "Код входа",
-  "ef7f697b1db3957e": [
+  "15d6fed8df93d935": [
     "Get one from Use LDE in another app (MCP), Settings → Sharing & access, or",
     " ",
     {
       "t": "code",
       "i": 1,
-      "c": "t3 auth pairing create"
+      "c": "lde auth pairing create"
     },
     " on this machine."
   ],
@@ -12938,7 +12938,7 @@
   "c246e33dafd359cc": "Добавить",
   "6e9c8c936d00accd": "Запрос авторизации",
   "574d77de110f6229": "Ссылка для подключения неполная",
-  "44a4ac4b96c80f53": "В ссылке нет запроса авторизации. Снова выполните `t3 connect` в терминале и откройте новый URL.",
+  "e8ec2408377aa474": "The link is missing its authorization request. Re-run `lde connect` in your terminal and open the freshly printed URL.",
   "07f8d431b51259fc": "Авторизация в браузере",
   "4875506ed308b0d1": "Подключение терминала",
   "1bde34f41322fad2": "Переход к авторизации T3 Connect для CLI…",
@@ -16960,10 +16960,10 @@
   "5cfe84c84ebab779": ["Подключиться к ", ["environment"]],
   "92d06a062c5b5236": "Добавить окружение",
   "57523972fdd8efe5": "Выполните сопряжение с этой машиной заново по другому адресу, например по имени в Tailscale. Он добавится к существующим маршрутам, а не создаст вторую машину.",
-  "063bcb497a48e505": [
-    "Создайте код сопряжения на ",
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    " в разделе «Настройки → Общий доступ» или командой `t3 auth pairing create` и введите его здесь."
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "b8202934a70c3f04": "Выполните сопряжение этого клиента с другим окружением.",
   "6376c778fad07067": "Введите хост бэкенда и код сопряжения.",
@@ -18999,7 +18999,7 @@
     ["target"],
     " с полным доступом и поэтому получает код сопряжения. Вставлять код не нужно."
   ],
-  "d7417ba9f3a49bf5": "Из раздела «Общий доступ» там или через t3 pair",
+  "2b8f0d9541a8fb32": "From Sharing & access there, or lde pair",
   "6cb06b0b48367329": ["Также привязать ", ["target"], " в ответ к ", ["source"]],
   "0af6c0790a164197": ["Тогда агенты на ", ["target"], " смогут работать и на ", ["source"], "."],
   "390b19792f7b1601": [
@@ -20269,8 +20269,8 @@
   "ab9e1df2e5b6ad0b": "T3 Connect включён, но другие устройства не могут достучаться до этого окружения.",
   "62af7bbbac72b205": "T3 Connect включён. Доступность ещё не проверена.",
   "fecead165d17a845": "T3 Connect рассинхронизирован. Это окружение привязано только для публикации активности агентов, поэтому другие устройства не могут подключиться. Включите T3 Connect, чтобы это исправить.",
-  "96c9afd98d0a44c0": "Это окружение удалено из T3 Connect. Выполните `t3 connect link` на хосте, чтобы привязать его снова.",
-  "b5365c8ada05cca9": "Run `t3 connect link` on the host, then restart LDE there.",
+  "e6e2cf4689eea541": "This environment was removed from T3 Connect. Run `lde connect link` on the host to link it again.",
+  "e9efce2bcf02908e": "Run `lde connect link` on the host, then restart LDE there.",
   "6e2e0ba1e1976ebf": "Войдите, чтобы отправлять активность в мобильные уведомления и Live Activities.",
   "ca17332d83eb1bd3": "Отправлять активность в мобильные уведомления и Live Activities без T3 Connect.",
   "d7034d415686736e": "Публиковать активность агентов в мобильные клиенты",
@@ -22898,16 +22898,16 @@
   "8e35418e7d8df684": "управляемый туннель облако другие устройства удалённые туннели лимит t3 chat",
   "cbd886a9eb4918dc": "URL MCP",
   "7d0153532b939385": "внешние агенты chatgpt claude codex размещённый бот oauth сервер адрес копировать",
-  "837fdf5088c8882a": "t3 connect устройства одобрить отклонить доверять отозвать код сопряжения безопасность аккаунт",
+  "de4c3b662c93b73d": "lde connect devices approve deny trust revoke pairing code security account",
   "8ff171e5aaff7018": "Удерживать вебхуки в офлайне",
-  "60669bf712200346": "вебхук автоматизации офлайн очередь почтовый ящик t3 connect",
+  "d0574115a77f722e": "webhook automations offline queue mailbox lde connect",
   "2871d7ead7da3488": "мобильные push-уведомления live activities облако туннель",
   "918229b38ab2c831": "Туннель предпросмотра",
   "f3ad6fb1c4a347e5": "localhost loopback перенаправление портов открыть на этом устройстве вкладки браузер трансляция безопасность port forwarding",
   "8acb8a0a4ec572b0": "wifi dhcp dynamic ip auto revoke disconnect network change security pairing",
   "c9830652a255727f": "подключения сервер бэкенд локальный удалённый доступ административные разрешения область ссылки сопряжения qr-код авторизованные клиенты сеансы отозвать конечная точка",
   "7a08bf5ecf7df3eb": "привязать другой компьютер vps агенты работают там передача код сопряжения",
-  "e20f0878193be8ee": "добавить сопряжение бэкенд хост код ssh конфигурация агент туннель сохранённые t3 connect",
+  "485836a6685a4dd5": "add pair backend host code ssh config agent tunnel saved lde connect",
   "4bfcc5874edbfbc4": "Балансировка нагрузки",
   "71d313d6073a3f20": "автоматически компьютер окружение ресурсы cpu память мощность предпочтение вес общие проекты",
   "27c0cd860622936f": "Общий доступ к пул-реквестам",

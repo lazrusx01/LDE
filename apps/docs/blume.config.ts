@@ -30,16 +30,15 @@ function sidebarFromReadme() {
 }
 
 export default defineConfig({
-  title: "T3 Code Docs",
-  description:
-    "How to install, use, and run T3 Code, the open-source control plane for coding agents.",
-  logo: { image: "/logo.svg", text: "Code", href: "https://t3.codes" },
-  github: { owner: "pingdotgg", repo: "t3code", dir: "apps/docs" },
+  title: "LDE Docs",
+  description: "How to install, use, and run LDE, the open-source control plane for coding agents.",
+  logo: { image: "/logo.svg", text: "LDE", href: "https://github.com/lazrusx01/LDE" },
+  github: { owner: "lazrusx01", repo: "LDE", dir: "apps/docs" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
   navigation: {
     sidebar: sidebarFromReadme(),
-    actions: [{ href: "https://t3.codes/download", label: "Download" }],
+    actions: [{ href: "https://github.com/lazrusx01/LDE/releases/latest", label: "Download" }],
   },
   feedback: false,
   // apps/marketing serves the site-wide robots.txt.

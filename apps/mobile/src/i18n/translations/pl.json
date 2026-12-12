@@ -8177,10 +8177,10 @@
   "5ec39810fe974f5c": ["T3 Connect nie mógł połączyć się z tunelem ", ["host"]],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
-    "Na ",
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `t3 connect status`."
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -8197,10 +8197,10 @@
     ["host"],
     " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź to urządzenie."
   ],
-  "f3e316ff9ac84c8f": [
-    "Albo uruchom `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "` na ",
+    "` on ",
     ["host"],
     "."
   ],
@@ -8248,7 +8248,7 @@
   "332ca756c1c1eb2f": ["Make sure LDE is running on ", ["host"], "."],
   "908211dc25baaa25": "Spróbuj ponownie. Jeśli problem się powtarza, skopiuj diagnostykę.",
   "febd60fc49e52e52": ["Tunel ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code na ", ["host"]],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "Przyczyna",
   "142615b813f083e3": "Status HTTP",
   "5097e97ca9105f0b": "Próby",
@@ -12428,10 +12428,10 @@
   "ce40c21be0818962": "Kopiuje identyfikator trace'a",
   "c084c4ddc415080e": ["Skopiuj identyfikator trace'a ", ["traceId"]],
   "5cfe84c84ebab779": ["Połącz z ", ["environment"]],
-  "063bcb497a48e505": [
-    "Utwórz kod parowania na ",
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `t3 auth pairing create`, i wpisz go tutaj."
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Zeskanuj kod QR",
   "b39cfcc77695cca9": "Albo wpisz go",

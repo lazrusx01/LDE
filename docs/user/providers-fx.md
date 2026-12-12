@@ -1,6 +1,6 @@
 # fx
 
-Run [fx](https://fx.sh) in T3 Code using the fx login and backends configured on your server machine. Requires **fx 0.0.13+** (macOS 15+ for releases after 0.0.13).
+Run [fx](https://fx.sh) in LDE using the fx login and backends configured on your server machine. Requires **fx 0.0.13+** (macOS 15+ for releases after 0.0.13).
 
 ## Set up and update
 
@@ -30,7 +30,7 @@ All fx instances on a machine share that machine's fx login.
 | **Full access** | Runs all actions without asking (requires **fx 0.0.14+**; refresh provider after upgrading). |
 
 - **Auto-accept edits** is not supported (falls back to Supervised). Changing modes reloads the fx session.
-- On fx 0.0.14+, setting a mode in T3 Code also updates fx's saved default permission mode.
+- On fx 0.0.14+, setting a mode in LDE also updates fx's saved default permission mode.
 - Steering into a running turn stops that turn and answers the new message in the same session.
 
 ## Sub-agents and limitations

@@ -7437,10 +7437,10 @@
   "5ec39810fe974f5c": ["T3 Connect no pudo acceder al túnel de ", ["host"]],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
-    "En ",
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -7457,10 +7457,10 @@
     ["host"],
     ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."
   ],
-  "f3e316ff9ac84c8f": [
-    "O ejecuta `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "` en ",
+    "` on ",
     ["host"],
     "."
   ],
@@ -7504,7 +7504,7 @@
   "332ca756c1c1eb2f": ["Make sure LDE is running on ", ["host"], "."],
   "908211dc25baaa25": "Vuelve a intentarlo. Si sigue fallando, copia el diagnóstico.",
   "febd60fc49e52e52": ["Túnel de ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code en ", ["host"]],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "Causa",
   "142615b813f083e3": "Estado HTTP",
   "5097e97ca9105f0b": "Intentos",
@@ -11436,10 +11436,10 @@
   "ce40c21be0818962": "Copia el ID de traza",
   "c084c4ddc415080e": ["Copiar ID de traza ", ["traceId"]],
   "5cfe84c84ebab779": ["Conectar con ", ["environment"]],
-  "063bcb497a48e505": [
-    "Crea un código de emparejamiento en ",
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Escanear código QR",
   "b39cfcc77695cca9": "O introdúcelo",

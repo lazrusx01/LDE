@@ -6798,10 +6798,10 @@
   "5ec39810fe974f5c": ["T3 Connect 无法访问 ", ["host"], " 的隧道"],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
-    "请在 ",
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    " 上查看“设置 > 共享与访问”，或运行 `t3 connect status`。"
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -6814,12 +6814,12 @@
     " 的设备。"
   ],
   "da67210520c11ad7": ["在已连接到 ", ["host"], " 的设备上，打开“设置 > 共享与访问”，批准此设备。"],
-  "f3e316ff9ac84c8f": [
-    "或在 ",
-    ["host"],
-    " 上运行 `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "`。"
+    "` on ",
+    ["host"],
+    "."
   ],
   "8220471ee48effb2": ["Update LDE on ", ["host"], "."],
   "1bac9f2b328d0f1a": ["请在此设备和 ", ["host"], " 上开启自动日期与时间，然后重试。"],
@@ -6852,7 +6852,7 @@
   "332ca756c1c1eb2f": ["Make sure LDE is running on ", ["host"], "."],
   "908211dc25baaa25": "请重试。如果仍然失败，请复制诊断信息。",
   "febd60fc49e52e52": [["host"], " 的隧道"],
-  "77cf0dd437e97fc8": [["host"], " 上的 T3 Code"],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "原因",
   "142615b813f083e3": "HTTP 状态",
   "5097e97ca9105f0b": "尝试次数",
@@ -10467,10 +10467,10 @@
   "ce40c21be0818962": "复制追踪 ID",
   "c084c4ddc415080e": ["复制追踪 ID ", ["traceId"]],
   "5cfe84c84ebab779": ["连接到 ", ["environment"]],
-  "063bcb497a48e505": [
-    "在 ",
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    " 的设置 → 共享与访问中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "扫描二维码",
   "b39cfcc77695cca9": "或手动输入",

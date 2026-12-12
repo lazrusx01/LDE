@@ -39,25 +39,25 @@
   "bc597594c50d7dd7": "LDE will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "d0dd433c5460154a": "Falling back to the Windows backend so LDE can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "988085eff2dfbd1a": "Another LDE server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "8613e6e24b71d2c3": [
+  "1e0f5e027ebdf174": "Another LDE server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `lde update`. If the older launcher cannot update, run `lde service uninstall` and optionally reinstall with `lde service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's T3 home to each command. Then reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "d17cd62ed12b6d7c": [
     "The LDE background service is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). Stop it with `lde service uninstall`, passing `--base-dir` with this T3 home, and reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "5cc498858ddf980c": [
+  "8e5921728baaccf8": [
     "The LDE background service is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Stop it with `t3 service uninstall`, passing `--base-dir` with this T3 home, and reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). Stop it with `lde service uninstall`, passing `--base-dir` with this T3 home, and reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "b69c2eadb3d76661": [
-    "Another LDE server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+  "c5d487fdf0b3831c": [
+    "Another LDE server (for example `lde serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -65,8 +65,8 @@
     ["version"],
     "). If an LDE app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen LDE. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "642408893af96d60": [
-    "Another LDE server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
+  "3d10a5c59f080d5c": [
+    "Another LDE server (for example `lde serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],

@@ -22,7 +22,7 @@ Open the **Remote access** control in the sidebar or go to **Settings → Sharin
 On a Linux server or headless host, install Tailscale, enable MagicDNS and HTTPS certificates in your tailnet DNS settings, and start LDE with:
 
 ```sh
-t3 serve --tailscale-serve
+lde serve --tailscale-serve
 ```
 
-Then run `t3 pair --tailscale` to display a Tailscale pairing link and QR code.
+Then run `lde pair --tailscale` to display a Tailscale pairing link and QR code.

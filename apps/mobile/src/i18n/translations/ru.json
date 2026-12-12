@@ -8156,10 +8156,10 @@
   "5ec39810fe974f5c": ["T3 Connect не может связаться с туннелем ", ["host"]],
   "3bbf9d91ffc07220": ["LDE on ", ["host"], " did not accept this device"],
   "9e9691b89d1f8460": ["LDE on ", ["host"], " did not answer"],
-  "bb54c41bcdcd711b": [
-    "На ",
+  "fb1fa3aed8dcd359": [
+    "On ",
     ["host"],
-    " проверьте «Настройки > Общий доступ» или выполните `t3 connect status`."
+    ", check Settings > Sharing & access or run `lde connect status`."
   ],
   "8d5b6d67f254f3f3": "Connect this device to the internet. LDE reconnects on its own.",
   "938ef4bb077b29c0": "Wait a moment. LDE retries on its own.",
@@ -8176,10 +8176,10 @@
     ["host"],
     ", откройте «Настройки > Общий доступ» и подтвердите это устройство."
   ],
-  "f3e316ff9ac84c8f": [
-    "Или выполните `t3 auth connect-device approve ",
+  "ee88b64380ec65ec": [
+    "Or run `lde auth connect-device approve ",
     ["code"],
-    "` на ",
+    "` on ",
     ["host"],
     "."
   ],
@@ -8227,7 +8227,7 @@
   "332ca756c1c1eb2f": ["Make sure LDE is running on ", ["host"], "."],
   "908211dc25baaa25": "Повторите попытку. Если ошибка повторяется, скопируйте диагностику.",
   "febd60fc49e52e52": ["Туннель ", ["host"]],
-  "77cf0dd437e97fc8": ["T3 Code на ", ["host"]],
+  "22b126b20d1f5b80": ["LDE on ", ["host"]],
   "19525502f7f9d83d": "Причина",
   "142615b813f083e3": "Статус HTTP",
   "5097e97ca9105f0b": "Попытки",
@@ -12258,10 +12258,10 @@
   "ce40c21be0818962": "Копирует ID трассировки",
   "c084c4ddc415080e": ["Копировать ID трассировки ", ["traceId"]],
   "5cfe84c84ebab779": ["Подключиться к ", ["environment"]],
-  "063bcb497a48e505": [
-    "Создайте код сопряжения на ",
+  "146793b2656ba751": [
+    "Create a pairing code on ",
     ["environment"],
-    " в разделе «Настройки → Общий доступ» или командой `t3 auth pairing create` и введите его здесь."
+    ", in its Settings → Sharing & access or with `lde auth pairing create`, and enter it here."
   ],
   "7faad0b047fe4aa9": "Сканировать QR-код",
   "b39cfcc77695cca9": "Или введите его",
