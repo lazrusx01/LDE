@@ -5,8 +5,8 @@ import {
   type RuntimeMode,
   type TeamMemberRole,
   type TeamTargetSelection,
-} from "@t3tools/contracts";
-import { exhaustedUsageWindow } from "@t3tools/shared/usageLimits";
+} from "@lde/contracts";
+import { exhaustedUsageWindow } from "@lde/shared/usageLimits";
 import * as Cause from "effect/Cause";
 
 import { useNowMinute } from "../../hooks/useNowMinute";

@@ -1,7 +1,7 @@
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { thrownErrorMessage } from "@lde/client-runtime/errors";
 import { m as resolveMessage } from "~/i18n/messages";
-import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
-import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@t3tools/shared/authScopeOptions";
+import { managedCapabilityDenial } from "@lde/client-runtime/contract-labels";
+import { AUTH_SCOPE_OPTIONS as PAIRING_SCOPE_OPTIONS } from "@lde/shared/authScopeOptions";
 import { PlusIcon, QrCodeIcon } from "lucide-react";
 import { type ReactNode, memo, useId, useRef, useState } from "react";
 import { T, useGT, useMessages, plural, part } from "gt-react";
@@ -10,7 +10,6 @@ import {
   AuthDiagnosticsReadScope,
   AuthOrchestrationReadScope,
   AuthFilesystemReadScope,
-  AuthRelayConfigureScope,
   AuthStandardClientScopes,
   AuthTerminalOperateScope,
   AuthTerminalReadScope,
@@ -19,11 +18,11 @@ import {
   type AuthPairingCredentialResult,
   type AdvertisedEndpoint,
   type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@lde/client-runtime/state/runtime";
 
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useClientSettings } from "../../hooks/useSettings";
@@ -583,7 +582,6 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
   ]);
   const selectedScopes = pairingScopes.filter((scope) => delegatableScopes.includes(scope));
   const terminalSelected = selectedScopes.includes(AuthTerminalOperateScope);
-  const relayAdminSelected = selectedScopes.includes(AuthRelayConfigureScope);
   const [isCreatingPairingLink, setIsCreatingPairingLink] = useState(false);
 
   const handlePairingDialogOpenChange = (open: boolean) => {
@@ -767,11 +765,6 @@ export const AuthorizedClientsHeaderAction = memo(function AuthorizedClientsHead
                         {terminalSelected && scope === AuthTerminalOperateScope ? (
                           <span className="block text-xs text-warning">
                             {gt`Terminal commands can read or change files within the server account’s permissions.`}
-                          </span>
-                        ) : null}
-                        {relayAdminSelected && scope === AuthRelayConfigureScope ? (
-                          <span className="block text-xs text-warning">
-                            {gt`This client can change who can issue pairing credentials.`}
                           </span>
                         ) : null}
                       </span>

@@ -1,6 +1,6 @@
-import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
+import { DEFAULT_HOSTED_APP_URL } from "@lde/shared/hostedApp";
 
-import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@t3tools/shared/remote";
+import { getPairingTokenFromUrl, setPairingTokenOnUrl } from "@lde/shared/remote";
 
 export interface HostedPairingRequest {
   readonly host: string;

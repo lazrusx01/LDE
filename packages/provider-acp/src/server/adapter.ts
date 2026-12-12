@@ -37,16 +37,16 @@ import {
   isRuntimeModeAbove,
   parseGoalCommand,
   type TurnTokenUsage,
-} from "@t3tools/contracts";
-import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
-import { AgentScope, AgentScopeThreadId } from "@t3tools/shared/AgentScope";
-import { parseGrepOutput } from "@t3tools/shared/grepOutput";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { HTML_RENDER_TOOL_NAME } from "@t3tools/shared/htmlRender";
-import { modelSelectionsEqual, trimMessageText } from "@t3tools/shared/model";
-import { looksLikeInterimNarration } from "@t3tools/shared/orchestrationV2Timeline";
-import { type SelfInvocation, selfInvocationArgs } from "@t3tools/shared/nodeRuntime";
-import { resolveT3McpToolId } from "@t3tools/shared/t3McpToolPresentation";
+} from "@lde/contracts";
+import { imageMimeTypeFromBytes } from "@lde/shared/image";
+import { AgentScope, AgentScopeThreadId } from "@lde/shared/AgentScope";
+import { parseGrepOutput } from "@lde/shared/grepOutput";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { HTML_RENDER_TOOL_NAME } from "@lde/shared/htmlRender";
+import { modelSelectionsEqual, trimMessageText } from "@lde/shared/model";
+import { looksLikeInterimNarration } from "@lde/shared/orchestrationV2Timeline";
+import { type SelfInvocation, selfInvocationArgs } from "@lde/shared/nodeRuntime";
+import { resolveT3McpToolId } from "@lde/shared/t3McpToolPresentation";
 import {
   compactDynamicToolOutput,
   compactT3McpToolOutput,
@@ -54,8 +54,8 @@ import {
   mcpToolResultOutput,
   omitToolOutputImageData,
   toolOutputImages,
-} from "@t3tools/shared/toolOutput";
-import { SpawnExecutableResolution } from "@t3tools/shared/shell";
+} from "@lde/shared/toolOutput";
+import { SpawnExecutableResolution } from "@lde/shared/shell";
 import { FILE_HEADERS_ONLY, formatPatch, structuredPatch } from "diff";
 import * as Cause from "effect/Cause";
 import * as Clock from "effect/Clock";
@@ -86,13 +86,13 @@ import {
   formatReadToolLabel,
   formatSearchToolLabel,
   searchToolLabelParts,
-} from "@t3tools/shared/toolActivity";
-import { viewedImagePreviewPath } from "@t3tools/shared/mediaPreview";
-import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+} from "@lde/shared/toolActivity";
+import { viewedImagePreviewPath } from "@lde/shared/mediaPreview";
+import * as ProviderHost from "@lde/provider-core/server/ProviderHost";
 import { makeAcpMcpOverAcpBridge, type AcpMcpOverAcpBridge } from "./mcpOverAcpBridge.ts";
-import { mcpToolPresentation } from "@t3tools/provider-core/server/mcpToolPresentation";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as McpProviderSession from "@t3tools/provider-core/server/mcpSession";
+import { mcpToolPresentation } from "@lde/provider-core/server/mcpToolPresentation";
+import * as McpProviderSessions from "@lde/provider-core/server/McpProviderSessions";
+import * as McpProviderSession from "@lde/provider-core/server/mcpSession";
 import {
   applyAcpAgentTerminalUpdate,
   MAX_AGENT_TERMINAL_OUTPUT_CHARS,
@@ -146,30 +146,27 @@ import * as AcpSessionRuntime from "./AcpSessionRuntime.ts";
 import {
   t3AcpPromptWithInstructions,
   type T3AcpInstructionState,
-} from "@t3tools/provider-core/server/orchestrationInstructions";
-import { buildRuntimeInstructions } from "@t3tools/provider-core/server/runtimeInstructions";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import type * as ProviderContinuationRequests from "@t3tools/provider-core/server/ProviderContinuationRequests";
+} from "@lde/provider-core/server/orchestrationInstructions";
+import { buildRuntimeInstructions } from "@lde/provider-core/server/runtimeInstructions";
+import * as IdAllocator from "@lde/provider-core/server/IdAllocator";
+import type * as ProviderContinuationRequests from "@lde/provider-core/server/ProviderContinuationRequests";
 import {
   type BackgroundWork,
   type BackgroundWorkReport,
   backgroundWorkNotification,
-} from "@t3tools/provider-core/server/notification";
-import {
-  makeProviderFailure,
-  makeProviderRetryTurnItem,
-} from "@t3tools/provider-core/server/failure";
-import { acpSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
+} from "@lde/provider-core/server/notification";
+import { makeProviderFailure, makeProviderRetryTurnItem } from "@lde/provider-core/server/failure";
+import { acpSelectionTransition } from "@lde/provider-core/server/selectionTransition";
 import {
   isProviderNativeImageAttachment,
   providerMessageTextWithAttachmentPaths,
-} from "@t3tools/provider-core/server/attachmentPrompt";
+} from "@lde/provider-core/server/attachmentPrompt";
 import {
   makeSubagentChildThread,
   makeSubagentConversationArtifacts,
   subagentThreadTitle,
-} from "@t3tools/provider-core/server/subagentProjection";
-import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+} from "@lde/provider-core/server/subagentProjection";
+import * as ProviderAdapter from "@lde/provider-core/server/ProviderAdapter";
 
 export const ACP_PROTOCOL = "acp.ndjson-jsonrpc" as const;
 
@@ -1347,7 +1344,7 @@ export function acpMcpContext(
       // from its shell can find its LDE thread. Claude and Codex sessions set
       // the same variable (PortScanner.AGENT_THREAD_ENV; a string literal here
       // because this package cannot reach apps/server).
-      T3CODE_THREAD_ID: session.threadId,
+      LDE_THREAD_ID: session.threadId,
       T3_ACP_MCP_ENDPOINT: session.endpoint,
       T3_ACP_MCP_AUTHORIZATION: session.authorizationHeader,
       T3_ACP_MCP_NODE: self.command,

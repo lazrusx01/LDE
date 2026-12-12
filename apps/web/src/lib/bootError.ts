@@ -1,4 +1,4 @@
-import type { DesktopBridge, DesktopUpdateState } from "@t3tools/contracts";
+import type { DesktopBridge, DesktopUpdateState } from "@lde/contracts";
 
 const FALLBACK_TRIAGE_COMMAND = "npx lde triage";
 const LAST_FAILURE_KEY = "lde:boot-failed-at";

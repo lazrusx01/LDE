@@ -5,11 +5,11 @@ import {
   DEFAULT_SERVER_SETTINGS,
   ProviderInstanceId,
   type ServerProvider,
-} from "@t3tools/contracts";
-import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
-import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
-import * as ProviderEventLoggers from "@t3tools/provider-core/server/ProviderEventLoggers";
-import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
+} from "@lde/contracts";
+import * as IdAllocator from "@lde/provider-core/server/IdAllocator";
+import * as McpProviderSessions from "@lde/provider-core/server/McpProviderSessions";
+import * as ProviderEventLoggers from "@lde/provider-core/server/ProviderEventLoggers";
+import * as TestProviderHost from "@lde/provider-testing/TestProviderHost";
 import { AcpRegistrySettings } from "../settings.ts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";

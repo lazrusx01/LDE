@@ -1,7 +1,3 @@
-import {
-  RelayEnvironmentEndpointUnavailableError,
-  type RelayProtectedError,
-} from "@t3tools/contracts/relay";
 import { describe, expect, it } from "@effect/vitest";
 
 import {
@@ -10,18 +6,15 @@ import {
   shouldSuggestTailscaleForHost,
 } from "./diagnosis.ts";
 import { BearerConnectionProfile } from "./catalog.ts";
-import { mapManagedRelayError } from "./errors.ts";
 import {
   AVAILABLE_CONNECTION_STATE,
   BearerConnectionTarget,
   ConnectionTransientError,
-  RelayConnectionTarget,
   type ConnectionAttemptError,
   type SupervisorConnectionState,
 } from "./model.ts";
 import * as Option from "effect/Option";
-import { EnvironmentId } from "@t3tools/contracts";
-import { ManagedRelayRequestFailedError } from "../relay/managedRelay.ts";
+import { EnvironmentId } from "@lde/contracts";
 
 const backoff = (lastFailure: ConnectionAttemptError): SupervisorConnectionState => ({
   ...AVAILABLE_CONNECTION_STATE,
@@ -33,77 +26,27 @@ const backoff = (lastFailure: ConnectionAttemptError): SupervisorConnectionState
   retryAt: Date.UTC(2026, 9, 19, 12, 0, 30),
 });
 
-const fromRelay = (relayError: RelayProtectedError) =>
-  mapManagedRelayError(
-    new ManagedRelayRequestFailedError({
-      action: "connect relay environment",
-      cause: relayError,
-      relayError,
-    }),
-  );
-
-const unavailable = (endpointFailure: "tunnel_down" | "origin_unreachable") =>
-  fromRelay(
-    new RelayEnvironmentEndpointUnavailableError({
-      code: "environment_endpoint_unavailable",
-      reason: "endpoint_request_failed",
-      endpointFailure,
-      endpointStatus: endpointFailure === "tunnel_down" ? 530 : 502,
-      traceId: "trace-1",
-    }),
-  );
-
-const diagnose = (state: SupervisorConnectionState, via: "relay" | "direct" = "relay") =>
-  presentConnectionDiagnosis({ hostLabel: "Mac mini", state, via });
-
-const results = (state: SupervisorConnectionState, via?: "relay" | "direct") =>
-  diagnose(state, via)?.hops.map((hop) => `${hop.hop}:${hop.result}`);
+const diagnose = (state: SupervisorConnectionState) =>
+  presentConnectionDiagnosis({ hostLabel: "Mac mini", state });
 
 describe("presentConnectionDiagnosis", () => {
-  it("tells a working tunnel apart from LDE not answering", () => {
-    expect(diagnose(backoff(unavailable("origin_unreachable")))?.headline).toBe(
-      "Tunnel works, but LDE on Mac mini did not answer",
-    );
-    expect(results(backoff(unavailable("origin_unreachable")), "direct")).toEqual([
+  it("names the server when it does not answer", () => {
+    const failure = new ConnectionTransientError({
+      reason: "network",
+      hop: "server",
+      detail: "Failed to fetch",
+    });
+    const diagnosis = diagnose(backoff(failure));
+    expect(diagnosis?.headline).toBe("LDE on Mac mini did not answer");
+    expect(diagnosis?.hops.map((hop) => `${hop.hop}:${hop.result}`)).toEqual([
       "device:ok",
-      "relay:ok",
-      "tunnel:ok",
       "server:failed",
     ]);
   });
 
-  it("stops at T3 Connect when this device cannot reach the relay", () => {
-    const failure = mapManagedRelayError(
-      new ManagedRelayRequestFailedError({
-        action: "connect relay environment",
-        transportFailed: true,
-        cause: new TypeError("Failed to fetch"),
-      }),
-    );
-    expect(diagnose(backoff(failure))?.headline).toBe("This device can't reach T3 Connect");
-    expect(results(backoff(failure))).toEqual([
-      "device:ok",
-      "relay:failed",
-      "tunnel:unchecked",
-      "server:unchecked",
-    ]);
-  });
-
-  it("uses the relay health check before any connect attempt fails", () => {
-    const diagnosis = presentConnectionDiagnosis({
-      hostLabel: "Mac mini",
-      state: AVAILABLE_CONNECTION_STATE,
-      via: "relay",
-      relayStatus: { status: "offline", endpointFailure: "tunnel_down", endpointStatus: 530 },
-    });
-    expect(diagnosis?.headline).toBe("Mac mini's tunnel is offline");
-    const origin = presentConnectionDiagnosis({
-      hostLabel: "Mac mini",
-      state: AVAILABLE_CONNECTION_STATE,
-      via: "direct",
-      relayStatus: { status: "offline", endpointFailure: "origin_unreachable" },
-    });
-    expect(origin?.hops.map((hop) => hop.hop)).toEqual(["device", "relay", "tunnel", "server"]);
+  it("stops at this device when it is offline", () => {
+    const diagnosis = diagnose({ ...AVAILABLE_CONNECTION_STATE, network: "offline" });
+    expect(diagnosis?.headline).toBe("This device is offline");
   });
 
   it("suggests Tailscale only for non-offline LAN/Tailnet connection failures and private hosts", () => {
@@ -127,7 +70,6 @@ describe("presentConnectionDiagnosis", () => {
     };
     const networkFailure = new ConnectionTransientError({
       reason: "network",
-      via: "direct",
       detail: "Network request failed",
     });
 
@@ -138,23 +80,6 @@ describe("presentConnectionDiagnosis", () => {
       shouldSuggestTailscaleForFailure({
         entry: lanEntry,
         state: { ...backoff(networkFailure), phase: "offline", network: "offline" },
-      }),
-    ).toBe(false);
-    expect(
-      shouldSuggestTailscaleForFailure({
-        entry: {
-          ...lanEntry,
-          alternateRoutes: [
-            {
-              target: new RelayConnectionTarget({
-                environmentId: EnvironmentId.make("env-1"),
-                label: "Desktop",
-              }),
-              profile: Option.none(),
-            },
-          ],
-        },
-        state: backoff(networkFailure),
       }),
     ).toBe(false);
 

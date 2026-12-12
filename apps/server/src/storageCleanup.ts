@@ -7,7 +7,7 @@ import {
   OrchestrationV2ProviderSessionJson,
   StorageCleanupReportEntry,
   trimAsciiWhitespace,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Base64Url from "effect/encoding/Base64Url";
 import * as Schema from "effect/Schema";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -20,11 +20,11 @@ import type {
   StorageCleanupReport,
   TaskFolder,
   ThreadId,
-} from "@t3tools/contracts";
-import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
-import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
-import { resolveWorktreeT3Home } from "@t3tools/shared/devHome";
-import { makeDrainableWorker } from "@t3tools/shared/DrainableWorker";
+} from "@lde/contracts";
+import { writeFileStringAtomically } from "@lde/shared/atomicWrite";
+import { resolveWorktreeCleanup } from "@lde/shared/projectSettings";
+import { resolveWorktreeT3Home } from "@lde/shared/devHome";
+import { makeDrainableWorker } from "@lde/shared/DrainableWorker";
 import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import * as Layer from "effect/Layer";
@@ -67,9 +67,9 @@ import { isNonRepositoryGitStderr } from "./vcs/GitVcsDriverCore.ts";
 import { isLinkedWorktree, removeLinkedWorktree } from "./vcs/worktreeRemoval.ts";
 import * as TaskFolders from "./workspace/TaskFolders.ts";
 import { withWorkspaceLease } from "./workspace/workspaceLease.ts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
-import { isNetworkPath, isWslSharePath } from "@t3tools/shared/path";
+import * as HostProcess from "@lde/shared/HostProcess";
+import * as NodeSqliteClient from "@lde/shared/nodeSqliteClient";
+import { isNetworkPath, isWslSharePath } from "@lde/shared/path";
 
 const decodeCleanupThread = Schema.decodeUnknownEffect(
   Schema.fromJsonString(OrchestrationV2AppThreadJson),

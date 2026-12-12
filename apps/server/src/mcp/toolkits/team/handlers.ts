@@ -1,4 +1,4 @@
-import { OrchestratorMcpFailure, type TeamDetail } from "@t3tools/contracts";
+import { OrchestratorMcpFailure, type TeamDetail } from "@lde/contracts";
 import * as Effect from "effect/Effect";
 
 import * as ThreadManagementService from "../../../orchestration-v2/ThreadManagementService.ts";

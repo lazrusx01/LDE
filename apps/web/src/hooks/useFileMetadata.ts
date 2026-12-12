@@ -3,20 +3,20 @@ import {
   FILESYSTEM_METADATA_PATH_MAX_LENGTH,
   type EnvironmentId,
   type ScopedThreadRef,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   joinPath,
   parseFileUrlHref,
   resolvePathLinkTarget,
   splitFilePathPosition,
-} from "@t3tools/shared/fileLinks";
+} from "@lde/shared/fileLinks";
 import {
   isAbsolutePath,
   isNetworkPath,
   isWindowsAbsolutePath,
   normalizeFileMetadataPath,
-} from "@t3tools/shared/path";
-import { safeDecodeURIComponent } from "@t3tools/shared/markdownLinks";
+} from "@lde/shared/path";
+import { safeDecodeURIComponent } from "@lde/shared/markdownLinks";
 import { useContext } from "react";
 
 import { useEnvironmentScope } from "../state/session";

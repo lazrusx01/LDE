@@ -8,9 +8,9 @@ import type {
   IssueScopeRef,
   IssueTrackerSummary,
   SourceControlProviderKind,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+import { splitsSurrogatePair } from "@lde/shared/assistantCitations";
 import { mergeIssueListPage } from "./state/issues.ts";
 import { sourceControlClients } from "./sourceControlClients.ts";
 import type { EnvironmentProject } from "./state/shell.ts";
@@ -227,7 +227,7 @@ export function continueIssuePage(
 }
 
 /** Newest first by the date the trackers were asked to sort on, so merged rows keep that order. */
-export function issueOrder(sort: IssueListSort) {
+function issueOrder(sort: IssueListSort) {
   const date = (issue: IssueListEntry) =>
     Date.parse(sort === "created" ? issue.createdAt : issue.updatedAt);
   return (left: IssueListEntry, right: IssueListEntry) => date(right) - date(left);

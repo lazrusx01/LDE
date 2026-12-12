@@ -5,8 +5,8 @@ import {
   type EnvironmentId,
   type ScopedProjectRef,
   type SidebarProjectGroupingMode,
-} from "@t3tools/contracts";
-import type { ClientSettings } from "@t3tools/contracts/settings";
+} from "@lde/contracts";
+import type { ClientSettings } from "@lde/contracts/settings";
 
 import type { EnvironmentProject } from "./models.ts";
 import { normalizeProjectPathForComparison, preferredPathSeparator } from "./projects.ts";
@@ -75,7 +75,7 @@ function deriveRepositoryRelativeProjectPath(
 }
 
 /** The project's workspace root is its repository's git top-level, not a sub-folder. */
-export function isRepositoryRootProject(
+function isRepositoryRootProject(
   project: Pick<EnvironmentProject, "workspaceRoot" | "repositoryIdentity">,
 ): boolean {
   return deriveRepositoryRelativeProjectPath(project) === "";
@@ -298,7 +298,7 @@ function singleGroupRenameTitle(
   return renamedTitles.length === 1 ? renamedTitles[0]! : null;
 }
 
-export function deriveProjectGroupLabel(input: {
+function deriveProjectGroupLabel(input: {
   readonly groupKey: string;
   readonly representative: Pick<EnvironmentProject, "title" | "repositoryIdentity">;
   readonly members: ReadonlyArray<

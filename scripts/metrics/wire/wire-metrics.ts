@@ -4,7 +4,7 @@
 
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { fromJsonStringPretty } from "@t3tools/shared/schemaJson";
+import { fromJsonStringPretty } from "@lde/shared/schemaJson";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -128,8 +128,8 @@ const runCommand = Command.make(
             label: "server wire benchmark",
             testFile: SERVER_BENCHMARK_TEST,
             extraEnv: {
-              T3CODE_WIRE_BENCHMARK_RESULT_PATH: serverJsonPath,
-              T3CODE_WIRE_BENCHMARK_REPORT_PATH: serverMdPath,
+              LDE_WIRE_BENCHMARK_RESULT_PATH: serverJsonPath,
+              LDE_WIRE_BENCHMARK_REPORT_PATH: serverMdPath,
             },
           });
           if (code !== 0) failed = true;
@@ -148,8 +148,8 @@ const runCommand = Command.make(
             label: "client wire efficiency benchmark",
             testFile: CLIENT_BENCHMARK_TEST,
             extraEnv: {
-              T3CODE_CLIENT_WIRE_BENCHMARK_RESULT_PATH: clientJsonPath,
-              T3CODE_CLIENT_WIRE_BENCHMARK_REPORT_PATH: clientMdPath,
+              LDE_CLIENT_WIRE_BENCHMARK_RESULT_PATH: clientJsonPath,
+              LDE_CLIENT_WIRE_BENCHMARK_REPORT_PATH: clientMdPath,
             },
           });
           if (code !== 0) failed = true;

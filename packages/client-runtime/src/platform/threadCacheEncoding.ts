@@ -2,11 +2,11 @@ import {
   OrchestrationV2ProjectedTurnItemJson,
   OrchestrationV2ThreadProjectionJson,
   OrchestrationV2TurnItemJson,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   omitLocalVisibleTurnItems,
   restoreLocalVisibleTurnItems,
-} from "@t3tools/shared/orchestrationV2BoundedSnapshot";
+} from "@lde/shared/orchestrationV2BoundedSnapshot";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -20,7 +20,7 @@ import {
 
 // Keep the full format for web/desktop; older clients discard compact records. 8 can hold
 // deferred-turn folds, which a client that reads only 6 would open as work-only folds.
-export const COMPACT_THREAD_CACHE_SCHEMA_VERSION = 8 as const;
+const COMPACT_THREAD_CACHE_SCHEMA_VERSION = 8 as const;
 
 /**
  * A thread followed live keeps every item it streams, so its projection can grow

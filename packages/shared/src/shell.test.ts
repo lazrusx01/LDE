@@ -1,8 +1,8 @@
 // @effect-diagnostics nodeBuiltinImport:off -- The synchronous shell probe runs real commands with isolated config files.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { it as effectIt } from "@effect/vitest";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { DesktopHostTelemetryMessage } from "@t3tools/contracts";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { DesktopHostTelemetryMessage } from "@lde/contracts";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -77,12 +77,12 @@ describe("readEnvironmentFromLoginShell", () => {
       ) => string
     >(() =>
       [
-        "__T3CODE_ENV_PATH_START__",
+        "__LDE_ENV_PATH_START__",
         "/a:/b",
-        "__T3CODE_ENV_PATH_END__",
-        "__T3CODE_ENV_SSH_AUTH_SOCK_START__",
+        "__LDE_ENV_PATH_END__",
+        "__LDE_ENV_SSH_AUTH_SOCK_START__",
         "/tmp/secretive.sock",
-        "__T3CODE_ENV_SSH_AUTH_SOCK_END__",
+        "__LDE_ENV_SSH_AUTH_SOCK_END__",
       ].join("\n"),
     );
 
@@ -132,7 +132,7 @@ describe("readEnvironmentFromWindowsShell", () => {
         ) => string
       >(
         () =>
-          "__T3CODE_ENV_PATH_START__\nC:\\Users\\testuser\\AppData\\Roaming\\npm\n__T3CODE_ENV_PATH_END__\n",
+          "__LDE_ENV_PATH_START__\nC:\\Users\\testuser\\AppData\\Roaming\\npm\n__LDE_ENV_PATH_END__\n",
       );
 
       expect(
@@ -163,7 +163,7 @@ describe("readEnvironmentFromWindowsShell", () => {
         ) => string
       >(
         () =>
-          "__T3CODE_ENV_FNM_DIR_START__\r\nC:\\Users\\testuser\\AppData\\Roaming\\fnm\r\n__T3CODE_ENV_FNM_DIR_END__\r\n",
+          "__LDE_ENV_FNM_DIR_START__\r\nC:\\Users\\testuser\\AppData\\Roaming\\fnm\r\n__LDE_ENV_FNM_DIR_END__\r\n",
       );
 
       expect(
@@ -180,7 +180,7 @@ describe("readEnvironmentFromWindowsShell", () => {
     "reads a non-ASCII value from the real shell",
     () =>
       Effect.gen(function* () {
-        const name = "T3CODE_TEST_NON_ASCII_PATH";
+        const name = "LDE_TEST_NON_ASCII_PATH";
         const value = "C:\\Users\\Jürgen\\Grüße";
         vi.stubEnv(name, value);
         try {
@@ -203,7 +203,7 @@ describe("readEnvironmentFromWindowsShell", () => {
         if (file === "pwsh.exe") {
           throw new Error("spawn pwsh.exe ENOENT");
         }
-        return "__T3CODE_ENV_PATH_START__\nC:\\Tools\n__T3CODE_ENV_PATH_END__\n";
+        return "__LDE_ENV_PATH_START__\nC:\\Tools\n__LDE_ENV_PATH_END__\n";
       });
 
       expect(

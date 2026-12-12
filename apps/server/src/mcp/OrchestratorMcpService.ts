@@ -67,13 +67,13 @@ import {
   latestProviderTurnForAttempt,
   resolveProjectProviderInstanceEnabled,
   SECRET_REQUEST_UNSAVED_NOTE,
-} from "@t3tools/contracts";
-import { getProviderOptionCurrentValue, withLegacyUltracodeEffort } from "@t3tools/shared/model";
-import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
-import { runRanAfter } from "@t3tools/shared/orchestrationV2ThreadError";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { formatThreadLink } from "@t3tools/shared/threadLinks";
-import { threadPullRequestUpdatedAtMs } from "@t3tools/shared/threadPullRequests";
+} from "@lde/contracts";
+import { getProviderOptionCurrentValue, withLegacyUltracodeEffort } from "@lde/shared/model";
+import { backgroundWorkHoldsCompletion } from "@lde/shared/orchestrationV2PendingBackgroundWork";
+import { runRanAfter } from "@lde/shared/orchestrationV2ThreadError";
+import { resolveProjectSettings } from "@lde/shared/projectSettings";
+import { formatThreadLink } from "@lde/shared/threadLinks";
+import { threadPullRequestUpdatedAtMs } from "@lde/shared/threadPullRequests";
 import {
   normalizeThreadPullRequestKey,
   visibleThreadPullRequests,
@@ -99,7 +99,7 @@ import {
   delegatedTaskProgress,
   delegatedTaskReportRuns,
   monitorUpdateRunIds,
-} from "@t3tools/provider-core/server/subagentProjection";
+} from "@lde/provider-core/server/subagentProjection";
 import {
   DispatchModeLimit,
   type DispatchModeRefusal,

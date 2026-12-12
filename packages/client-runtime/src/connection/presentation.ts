@@ -1,5 +1,5 @@
-import type { ServerConfig } from "@t3tools/contracts";
-import { isLocalLoopbackHost } from "@t3tools/shared/hostClassification";
+import type { ServerConfig } from "@lde/contracts";
+import { isLocalLoopbackHost } from "@lde/shared/hostClassification";
 import * as Option from "effect/Option";
 import { mFallback, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
@@ -28,7 +28,6 @@ export interface EnvironmentConnectionPresentation {
    * Set while reconnecting because the host has not approved this device yet. `error` then
    * says where to approve it and shows the code, and is not a failure.
    */
-  readonly awaitingApproval?: true;
 }
 
 /**
@@ -59,16 +58,6 @@ function failureError(
 export function presentConnectionState(
   state: SupervisorConnectionState,
 ): EnvironmentConnectionPresentation {
-  if (
-    (state.phase === "connecting" || state.phase === "backoff") &&
-    state.lastFailure?.reason === "approval-pending"
-  ) {
-    return {
-      phase: "reconnecting",
-      ...failureError(state.lastFailure),
-      awaitingApproval: true,
-    };
-  }
   switch (state.phase) {
     case "available":
       return { phase: "available", error: null, traceId: null };
@@ -118,9 +107,6 @@ export function connectionStatusText(
     case "connecting":
       return resolve(msg("Connecting..."));
     case "reconnecting":
-      if (connection.awaitingApproval) {
-        return error ?? resolve(msg("Waiting for approval on the host"));
-      }
       return error
         ? resolve(msg`Failed to connect. Reconnecting... Reason: ${{ error }}`)
         : resolve(msg("Reconnecting..."));
@@ -139,9 +125,6 @@ export function connectionStatusTitle(
   connection: EnvironmentConnectionPresentation,
   resolve: M = mFallback,
 ): string {
-  if (connection.awaitingApproval) {
-    return resolve(msg("Waiting for approval"));
-  }
   if (connection.phase === "reconnecting" && connection.error) {
     return resolve(msg("Failed to connect. Reconnecting..."));
   }
@@ -149,17 +132,13 @@ export function connectionStatusTitle(
 }
 
 /**
- * The T3 Connect address wins whenever it is known: it works for agents anywhere, while the
- * connected route is often a LAN or loopback address. SSH routes ride a local forward that
- * disappears with the client, so they have no stable address.
+ * The address an agent reaches this environment's MCP server on. SSH routes ride a local forward
+ * that disappears with the client, so they have no stable address.
  */
 export function environmentMcpUrl(input: {
   readonly entry: ConnectionCatalogEntry;
-  readonly relayHttpBaseUrl?: string | undefined;
   readonly connectedTarget?: ConnectionTarget | null | undefined;
 }): string | null {
-  const relayMcpUrl = input.relayHttpBaseUrl ? mcpUrlFromBase(input.relayHttpBaseUrl) : null;
-  if (relayMcpUrl !== null) return relayMcpUrl;
   const connectedRouteId = input.connectedTarget ? connectionRouteId(input.connectedTarget) : null;
   const routes = connectionRoutes(input.entry);
   const connectedRoute = routes.find(
@@ -206,8 +185,6 @@ export function connectionCatalogDisplayUrl(entry: ConnectionCatalogEntry): stri
   switch (entry.target._tag) {
     case "PrimaryConnectionTarget":
       return entry.target.httpBaseUrl;
-    case "RelayConnectionTarget":
-      return null;
     case "BearerConnectionTarget":
       return Option.isSome(entry.profile) && entry.profile.value._tag === "BearerConnectionProfile"
         ? entry.profile.value.httpBaseUrl

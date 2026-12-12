@@ -1,11 +1,6 @@
-import type {
-  EnvironmentId,
-  ProjectId,
-  PullRequestRef,
-  RepositoryIdentity,
-} from "@t3tools/contracts";
-import { canonicalRepositoryPath } from "@t3tools/shared/git";
-import type { ChangeRequestLink } from "@t3tools/source-control-core/shared/definition";
+import type { EnvironmentId, ProjectId, PullRequestRef, RepositoryIdentity } from "@lde/contracts";
+import { canonicalRepositoryPath } from "@lde/shared/git";
+import type { ChangeRequestLink } from "@lde/source-control-core/shared/definition";
 
 import { sourceControlClients } from "./sourceControlClients.ts";
 

@@ -1,7 +1,7 @@
-import { SourceControlProviderKind } from "@t3tools/contracts";
+import { SourceControlProviderKind } from "@lde/contracts";
 import { it as effectIt } from "@effect/vitest";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { PullRequestAnswerHandlers } from "@t3tools/client-runtime/state/pull-requests";
+import type { EnvironmentProject } from "@lde/client-runtime/state/shell";
+import type { PullRequestAnswerHandlers } from "@lde/client-runtime/state/pull-requests";
 import {
   EnvironmentId,
   ProjectId,
@@ -10,7 +10,7 @@ import {
   type PullRequestListInput,
   type PullRequestListResult,
   type PullRequestSummary,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -32,9 +32,8 @@ vi.mock("@effect/atom-react", async (importOriginal) => ({
   },
 }));
 vi.mock("../rpc/atomRegistry", () => ({ appAtomRegistry: registry }));
-vi.mock("@t3tools/client-runtime/state/pull-requests", async (importOriginal) => {
-  const actual =
-    await importOriginal<typeof import("@t3tools/client-runtime/state/pull-requests")>();
+vi.mock("@lde/client-runtime/state/pull-requests", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@lde/client-runtime/state/pull-requests")>();
   return {
     ...actual,
     createPullRequestEnvironmentAtoms: (
@@ -356,9 +355,7 @@ describe("pull request list answers across a reload", () => {
       remote,
       Atom.make(
         AsyncResult.failure(
-          Cause.fail(
-            new Error("Relay could not reach the environment endpoint (endpoint_request_failed)."),
-          ),
+          Cause.fail(new Error("The environment endpoint could not be reached.")),
         ),
       ),
     );
@@ -371,7 +368,7 @@ describe("pull request list answers across a reload", () => {
     expect(view.data?.entries.map((row) => [row.environmentId, row.number])).toEqual([[local, 1]]);
     expect(view.error).toEqual({
       environmentId: remote,
-      message: "Relay could not reach the environment endpoint (endpoint_request_failed).",
+      message: "The environment endpoint could not be reached.",
     });
   });
 });

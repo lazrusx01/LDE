@@ -40,10 +40,10 @@ import {
   type VcsStatusInput,
   type VcsStatusResult,
   type WorktreeSubmodules,
-} from "@t3tools/contracts";
-import { isMissingExecutable } from "@t3tools/source-control-core/server/discovery";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { quoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
+} from "@lde/contracts";
+import { isMissingExecutable } from "@lde/source-control-core/server/discovery";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { quoteGitPatchPath } from "@lde/shared/gitPatchPath";
 import {
   makeGitVcsDriverCore,
   PATCH_RENDER_PREFIX_ARGS,

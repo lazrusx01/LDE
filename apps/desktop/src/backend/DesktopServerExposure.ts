@@ -1,7 +1,7 @@
 import {
   createAdvertisedEndpoint,
   type CreateAdvertisedEndpointInput,
-} from "@t3tools/shared/advertisedEndpoint";
+} from "@lde/shared/advertisedEndpoint";
 import {
   DesktopServerExposureModeSchema,
   type AdvertisedEndpoint,
@@ -9,10 +9,10 @@ import {
   type DesktopServerExposureMode,
   type DesktopServerExposureState,
   type TailscaleSetupState,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as NodeOS from "node:os";
 
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@lde/shared/HostProcess";
 import {
   buildTailscaleHttpsBaseUrl,
   deriveTailscaleSetupStatus,
@@ -20,7 +20,7 @@ import {
   probeTailscaleStatus,
   readTailscaleOperatorUser,
   toTailscaleHostPlatform,
-} from "@t3tools/tailscale";
+} from "@lde/tailscale";
 import * as Cache from "effect/Cache";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
@@ -311,7 +311,7 @@ export class DesktopServerExposure extends Context.Service<
       readonly refresh?: boolean;
     }) => Effect.Effect<TailscaleSetupState>;
   }
->()("@t3tools/desktop/backend/DesktopServerExposure") {}
+>()("@lde/desktop/backend/DesktopServerExposure") {}
 
 interface RuntimeState {
   readonly requestedMode: DesktopServerExposureMode;

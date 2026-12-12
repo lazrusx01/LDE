@@ -1,9 +1,9 @@
-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+import { errorDisplayMessage } from "@lde/client-runtime/errors";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, ResolvedKeybindingsConfig } from "@t3tools/contracts";
+} from "@lde/client-runtime/state/runtime";
+import type { EnvironmentId, ResolvedKeybindingsConfig } from "@lde/contracts";
 import { msg } from "gt-react";
 import type { KeyboardEvent } from "react";
 

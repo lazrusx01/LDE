@@ -1,6 +1,6 @@
-import { OrchestratorMcpFailure, type ProjectId } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+import { OrchestratorMcpFailure, type ProjectId } from "@lde/contracts";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { resolveProjectSettings } from "@lde/shared/projectSettings";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";

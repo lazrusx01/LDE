@@ -7,12 +7,12 @@ import {
   RefreshCwIcon,
   SmartphoneIcon,
 } from "lucide-react";
-import type { AdvertisedEndpoint, TailscaleSetupState } from "@t3tools/contracts";
+import type { AdvertisedEndpoint, TailscaleSetupState } from "@lde/contracts";
 import {
   TAILSCALE_ADMIN_DNS_URL,
   TAILSCALE_MOBILE_STORE_URLS,
   tailscaleDownloadUrlForPlatform,
-} from "@t3tools/shared/tailscaleLinks";
+} from "@lde/shared/tailscaleLinks";
 
 import { ensureLocalApi } from "~/localApi";
 import { cn } from "~/lib/utils";

@@ -1,7 +1,7 @@
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";
-import type { ManagedUpdatesPolicy } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import type { ManagedUpdatesPolicy } from "@lde/contracts";
+import * as HostProcess from "@lde/shared/HostProcess";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
@@ -642,7 +642,7 @@ it.layer(NodeServices.layer)("lde update checks the database before switching", 
       Effect.provideService(HostProcess.Environment, {
         PATH: "",
         GH_TOKEN: "gh-secret",
-        T3CODE_RELEASE_BASE_URL: "https://mirror.example.com/t3code",
+        LDE_RELEASE_BASE_URL: "https://mirror.example.com/t3code",
       }),
     ),
   );

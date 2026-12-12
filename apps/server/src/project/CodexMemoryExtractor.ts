@@ -15,12 +15,12 @@ import {
   resolveProviderInstanceEnabled,
   type IsoDateTime,
   type ProviderInstanceConfig,
-} from "@t3tools/contracts";
-import { parseOriginUrlFromGitConfig } from "@t3tools/shared/git";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { normalizeProjectPathForComparison } from "@t3tools/shared/path";
-import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
-import { repositoryPathFromRemoteUrl } from "@t3tools/source-control-core/server/SourceControlProvider";
+} from "@lde/contracts";
+import { parseOriginUrlFromGitConfig } from "@lde/shared/git";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { normalizeProjectPathForComparison } from "@lde/shared/path";
+import { expandHomePath } from "@lde/provider-core/server/pathExpansion";
+import { repositoryPathFromRemoteUrl } from "@lde/source-control-core/server/SourceControlProvider";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -304,7 +304,7 @@ export function mergeExtractedMemoryItems(input: {
   return [...preserved, ...freshExtracted];
 }
 
-export function buildExtractedProjectMemory(input: {
+function buildExtractedProjectMemory(input: {
   readonly sessions: ReadonlyArray<ExtractedCodexSession>;
   readonly nowIso: IsoDateTime;
 }): CodexProjectMemoryExtraction {

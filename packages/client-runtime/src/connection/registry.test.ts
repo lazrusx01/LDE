@@ -2,10 +2,9 @@ import {
   type DesktopSshEnvironmentTarget,
   EnvironmentId,
   type OrchestrationV2ShellSnapshot,
-  ORCHESTRATION_PROTOCOL_VERSION,
   type ServerConfig,
   type ServerConfigStreamEvent,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -20,7 +19,6 @@ import * as Tracer from "effect/Tracer";
 import * as TestClock from "effect/testing/TestClock";
 
 import * as ClientCapabilities from "../platform/capabilities.ts";
-import * as TokenStore from "../authorization/tokenStore.ts";
 import {
   BearerConnectionCredential,
   BearerConnectionProfile,
@@ -29,7 +27,6 @@ import {
   type ConnectionRegistration,
   type ConnectionRoute,
   PrimaryConnectionRegistration,
-  RelayConnectionRegistration,
   SshConnectionProfile,
   type ConnectionCredential,
   type ConnectionProfile,
@@ -38,13 +35,12 @@ import * as Connectivity from "./connectivity.ts";
 import * as ConnectionCredentialStore from "./credentialStore.ts";
 import * as ConnectionDriver from "./driver.ts";
 import type { RouteCheck } from "./driver.ts";
-import { connectionRouteId, connectionRouteKind, connectionRoutes } from "./routes.ts";
+import { connectionRouteId, connectionRouteKind } from "./routes.ts";
 import {
   ConnectionTransientError,
   ConnectionBlockedError,
   BearerConnectionTarget,
   PrimaryConnectionTarget,
-  RelayConnectionTarget,
   SshConnectionTarget,
   type ConnectionTarget,
   type PreparedConnection,
@@ -61,9 +57,6 @@ import {
 import * as RpcSession from "../rpc/session.ts";
 import * as EnvironmentSupervisor from "./supervisor.ts";
 import * as ConnectionWakeups from "./wakeups.ts";
-import { adoptDiscoveredEnvironments, watchDiscoveredCompatibility } from "./layer.ts";
-import * as RelayEnvironmentDiscovery from "../relay/discovery.ts";
-import type { RelayEnvironmentStatusResponse } from "@t3tools/contracts/relay";
 import { v2ShellSnapshot } from "../state/orchestrationV2TestFixtures.ts";
 
 const TARGET = new PrimaryConnectionTarget({
@@ -88,14 +81,30 @@ const PREPARED: PreparedConnection = {
   target: TARGET,
 };
 
-const RELAY_TARGET = new RelayConnectionTarget({
-  environmentId: EnvironmentId.make("environment-relay"),
-  label: "Relay environment",
+const REMOTE_TARGET = new BearerConnectionTarget({
+  environmentId: EnvironmentId.make("environment-remote"),
+  label: "Remote environment",
+  connectionId: "remote-connection",
 });
-const SECOND_RELAY_TARGET = new RelayConnectionTarget({
-  environmentId: EnvironmentId.make("environment-relay-2"),
-  label: "Second relay environment",
+const SECOND_REMOTE_TARGET = new BearerConnectionTarget({
+  environmentId: EnvironmentId.make("environment-remote-2"),
+  label: "Second remote environment",
+  connectionId: "remote-connection-2",
 });
+const remoteProfile = (target: BearerConnectionTarget) =>
+  new BearerConnectionProfile({
+    connectionId: target.connectionId,
+    environmentId: target.environmentId,
+    label: target.label,
+    httpBaseUrl: `https://${target.connectionId}.example.test`,
+    wsBaseUrl: `wss://${target.connectionId}.example.test`,
+  });
+const remoteRegistration = (target: BearerConnectionTarget) =>
+  new BearerConnectionRegistration({
+    target,
+    profile: remoteProfile(target),
+    credential: new BearerConnectionCredential({ token: "remote-token" }),
+  });
 
 const BEARER_TARGET = new BearerConnectionTarget({
   environmentId: EnvironmentId.make("environment-bearer"),
@@ -176,27 +185,19 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
   const sessions = yield* Ref.make<ReadonlyArray<SessionControl>>([]);
   const releasedSessions = yield* Ref.make(0);
   const storedProfiles = yield* Ref.make(
-    new Map(initialProfiles.map((profile) => [profile.connectionId, profile])),
+    new Map(
+      [remoteProfile(REMOTE_TARGET), remoteProfile(SECOND_REMOTE_TARGET), ...initialProfiles].map(
+        (profile) => [profile.connectionId, profile],
+      ),
+    ),
   );
   const profileReadCount = yield* Ref.make(0);
-  const storedCredentials = yield* Ref.make(new Map(initialCredentials));
-  const storedRemoteTokens = yield* Ref.make(
-    new Map([
-      [
-        SSH_CONNECTION.environmentId,
-        new TokenStore.RemoteDpopAccessToken({
-          environmentId: SSH_CONNECTION.environmentId,
-          label: SSH_CONNECTION.label,
-          endpoint: {
-            httpBaseUrl: "https://ssh.example.test",
-            wsBaseUrl: "wss://ssh.example.test",
-            providerKind: "cloudflare_tunnel",
-          },
-          accessToken: "cached-token",
-          expiresAtEpochMs: Number.MAX_SAFE_INTEGER,
-          dpopThumbprint: "thumbprint",
-        }),
-      ],
+  const remoteCredential = new BearerConnectionCredential({ token: "remote-token" });
+  const storedCredentials = yield* Ref.make(
+    new Map<string, ConnectionCredential>([
+      [REMOTE_TARGET.connectionId, remoteCredential],
+      [SECOND_REMOTE_TARGET.connectionId, remoteCredential],
+      ...initialCredentials,
     ]),
   );
   const disconnectedSshTargets = yield* Ref.make<ReadonlyArray<DesktopSshEnvironmentTarget>>([]);
@@ -204,31 +205,22 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
   const storedDisabled = yield* Ref.make<ReadonlySet<EnvironmentId>>(
     new Set(options?.initialDisabled ?? []),
   );
-  const storedRemoved = yield* Ref.make<ReadonlySet<EnvironmentId>>(new Set());
   const storedPinned = yield* Ref.make<ReadonlySet<EnvironmentId>>(
     new Set(options?.initialPinned ?? []),
   );
   const targetStore = Persistence.ConnectionTargetStore.of({
     list: Ref.get(storedTargets),
     listDisabled: Ref.get(storedDisabled).pipe(Effect.map((ids) => [...ids])),
-    listRemoved: Ref.get(storedRemoved).pipe(Effect.map((ids) => [...ids])),
     listPinned: Ref.get(storedPinned).pipe(Effect.map((ids) => [...ids])),
   });
   const registrationStore = Persistence.ConnectionRegistrationStore.of({
     register: (registration, routes) =>
       Effect.gen(function* () {
         yield* options?.beforeRegistrationRegister?.(registration) ?? Effect.void;
-        yield* Ref.update(storedRemoved, (current) => {
-          const next = new Set(current);
-          next.delete(registration.target.environmentId);
-          return next;
-        });
         yield* Ref.update(storedTargets, (current) =>
           replaceRoutes(current, registration.target.environmentId, routes),
         );
         switch (registration._tag) {
-          case "RelayConnectionRegistration":
-            return;
           case "BearerConnectionRegistration":
           case "SshConnectionRegistration":
             yield* Ref.update(storedProfiles, (current) => {
@@ -253,7 +245,6 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
     remove: (environmentId, removeOptions) =>
       Effect.gen(function* () {
         yield* options?.beforeRegistrationRemove?.(environmentId) ?? Effect.void;
-        yield* Ref.update(storedRemoved, (current) => new Set(current).add(environmentId));
         const removed = (yield* Ref.get(storedTargets)).filter(
           (target) => target.environmentId === environmentId,
         );
@@ -274,11 +265,6 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
             });
           }
         }
-        yield* Ref.update(storedRemoteTokens, (current) => {
-          const next = new Map(current);
-          next.delete(environmentId);
-          return next;
-        });
         if (!removeOptions?.preservePin) {
           yield* Ref.update(storedPinned, (current) => {
             const next = new Set(current);
@@ -297,7 +283,6 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
         }
         return next;
       }),
-    forgetRemoved: Ref.set(storedRemoved, new Set()),
     setPinned: (environmentId, pinned) =>
       Ref.update(storedPinned, (current) => {
         const next = new Set(current);
@@ -394,24 +379,6 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
         return next;
       }),
   });
-  const tokenStore = TokenStore.RemoteDpopAccessTokenStore.of({
-    get: (environmentId) =>
-      Ref.get(storedRemoteTokens).pipe(
-        Effect.map((current) => Option.fromUndefinedOr(current.get(environmentId))),
-      ),
-    put: (token) =>
-      Ref.update(storedRemoteTokens, (current) => {
-        const next = new Map(current);
-        next.set(token.environmentId, token);
-        return next;
-      }),
-    remove: (environmentId) =>
-      Ref.update(storedRemoteTokens, (current) => {
-        const next = new Map(current);
-        next.delete(environmentId);
-        return next;
-      }),
-  });
   const sshGateway = ClientCapabilities.SshEnvironmentGateway.of({
     provision: () => Effect.die(new Error("SSH provisioning is not used.")),
     prepare: () => Effect.die(new Error("SSH preparation is not used.")),
@@ -501,7 +468,6 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
         Layer.succeed(Persistence.ConnectionRegistrationStore, registrationStore),
         Layer.succeed(ConnectionProfileStore.ConnectionProfileStore, profileStore),
         Layer.succeed(ConnectionCredentialStore.ConnectionCredentialStore, credentialStore),
-        Layer.succeed(TokenStore.RemoteDpopAccessTokenStore, tokenStore),
         Layer.succeed(ClientCapabilities.SshEnvironmentGateway, sshGateway),
         Layer.succeed(Connectivity.Connectivity, connectivity),
         Layer.succeed(
@@ -526,7 +492,6 @@ const makeHarness = Effect.fn("TestEnvironmentRegistry.makeHarness")(function* (
     storedProfiles,
     profileReadCount,
     storedCredentials,
-    storedRemoteTokens,
     storedDisabled,
     storedPinned,
     disconnectedSshTargets,
@@ -690,247 +655,6 @@ describe("EnvironmentRegistry", () => {
     }),
   );
 
-  it.effect("a fresh health check reconnects a relay environment with a learned route", () =>
-    Effect.gen(function* () {
-      const { environmentId, label } = RELAY_TARGET;
-      const connectionId = `learned:${environmentId}:https://fixture.tail1234.ts.net`;
-      const learned = new BearerConnectionTarget({ environmentId, label, connectionId });
-      const profile = new BearerConnectionProfile({
-        environmentId,
-        label,
-        connectionId,
-        httpBaseUrl: "https://fixture.tail1234.ts.net/",
-        wsBaseUrl: "wss://fixture.tail1234.ts.net/",
-        learned: true,
-        authorization: "t3-connect",
-      });
-      const rejection = yield* Ref.make<ConnectionBlockedError | undefined>(
-        new ConnectionBlockedError({
-          reason: "unsupported",
-          detail: "This client requires a newer server.",
-        }),
-      );
-      const harness = yield* makeHarness([learned, RELAY_TARGET], [profile], [], {
-        beforePrepareRoute: () => Ref.get(rejection),
-      });
-      yield* Effect.gen(function* () {
-        const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
-        yield* registry.start;
-        yield* awaitConnectionState(
-          registry,
-          environmentId,
-          (state) => !state.desired && state.phase === "available",
-        );
-
-        yield* Ref.set(rejection, undefined);
-        const endpoint = {
-          httpBaseUrl: "https://relay.example.test",
-          wsBaseUrl: "wss://relay.example.test",
-          providerKind: "manual" as const,
-        };
-        const checkedAt = "2026-09-15T00:00:00Z";
-        const status: RelayEnvironmentStatusResponse = {
-          environmentId,
-          endpoint,
-          status: "online",
-          checkedAt,
-          descriptor: {
-            environmentId,
-            label,
-            platform: { os: "linux", arch: "x64" },
-            serverVersion: "1.0.0",
-            orchestrationProtocolVersion: ORCHESTRATION_PROTOCOL_VERSION,
-            capabilities: { repositoryIdentity: true },
-          },
-        };
-        yield* watchDiscoveredCompatibility().pipe(
-          Effect.provideService(
-            RelayEnvironmentDiscovery.RelayEnvironmentDiscovery,
-            RelayEnvironmentDiscovery.RelayEnvironmentDiscovery.of({
-              state:
-                yield* SubscriptionRef.make<RelayEnvironmentDiscovery.RelayEnvironmentDiscoveryState>(
-                  {
-                    ...RelayEnvironmentDiscovery.EMPTY_RELAY_ENVIRONMENT_DISCOVERY_STATE,
-                    environments: new Map([
-                      [
-                        environmentId,
-                        {
-                          environment: { environmentId, label, endpoint, linkedAt: checkedAt },
-                          availability: "online",
-                          status: Option.some(status),
-                          error: Option.none(),
-                        },
-                      ],
-                    ]),
-                  },
-                ),
-              refresh: Effect.void,
-            }),
-          ),
-          Effect.forkScoped,
-        );
-        yield* awaitConnectionState(
-          registry,
-          environmentId,
-          (state) => state.phase === "connected",
-        );
-        expect(
-          (yield* SubscriptionRef.get(registry.entries)).get(environmentId)?.unsupportedReason,
-        ).toBeUndefined();
-      }).pipe(Effect.provide(harness.layer), Effect.scoped);
-    }),
-  );
-
-  it.effect(
-    "saves the account's environments, and a removed one stays removed until sign-out",
-    () =>
-      Effect.gen(function* () {
-        const harness = yield* makeHarness(
-          [BEARER_TARGET],
-          [BEARER_PROFILE],
-          [[BEARER_TARGET.connectionId, BEARER_CREDENTIAL]],
-        );
-        yield* Effect.gen(function* () {
-          const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
-          const first = RELAY_TARGET.environmentId;
-          const second = SECOND_RELAY_TARGET.environmentId;
-          const discovered = (
-            environmentId: EnvironmentId,
-            availability: RelayEnvironmentDiscovery.RelayEnvironmentAvailability = "online",
-          ) =>
-            [
-              environmentId,
-              {
-                environment: {
-                  environmentId,
-                  label: environmentId,
-                  endpoint: {
-                    httpBaseUrl: "https://relay.example.test",
-                    wsBaseUrl: "wss://relay.example.test",
-                    providerKind: "manual" as const,
-                  },
-                  linkedAt: "2026-09-15T00:00:00Z",
-                },
-                availability,
-                status: Option.none(),
-                error: Option.none(),
-              },
-            ] as const;
-          const state =
-            yield* SubscriptionRef.make<RelayEnvironmentDiscovery.RelayEnvironmentDiscoveryState>(
-              RelayEnvironmentDiscovery.EMPTY_RELAY_ENVIRONMENT_DISCOVERY_STATE,
-            );
-          const list = (...environments: ReadonlyArray<ReturnType<typeof discovered>>) =>
-            SubscriptionRef.set(state, {
-              ...RelayEnvironmentDiscovery.EMPTY_RELAY_ENVIRONMENT_DISCOVERY_STATE,
-              refreshing: true,
-            }).pipe(
-              Effect.andThen(
-                SubscriptionRef.set(state, {
-                  ...RelayEnvironmentDiscovery.EMPTY_RELAY_ENVIRONMENT_DISCOVERY_STATE,
-                  listed: true,
-                  environments: new Map(environments),
-                }),
-              ),
-            );
-          const saved = (environmentId: EnvironmentId) =>
-            SubscriptionRef.changes(registry.entries).pipe(
-              Stream.filter((entries) => entries.has(environmentId)),
-              Stream.runHead,
-            );
-          const entry = (environmentId: EnvironmentId) =>
-            SubscriptionRef.get(registry.entries).pipe(
-              Effect.map((entries) => entries.get(environmentId)),
-            );
-          const subscribed = yield* Deferred.make<void>();
-          yield* adoptDiscoveredEnvironments().pipe(
-            Effect.provideService(
-              RelayEnvironmentDiscovery.RelayEnvironmentDiscovery,
-              RelayEnvironmentDiscovery.RelayEnvironmentDiscovery.of({
-                state,
-                refresh: Deferred.succeed(subscribed, undefined),
-              }),
-            ),
-            Effect.forkScoped,
-          );
-          yield* Deferred.await(subscribed);
-
-          yield* list(
-            discovered(BEARER_TARGET.environmentId),
-            discovered(second, "checking"),
-            discovered(first),
-          );
-          yield* saved(first);
-          expect((yield* entry(first))?.target).toEqual(
-            new RelayConnectionTarget({ environmentId: first, label: first }),
-          );
-          // A machine saved over another route gets no T3 Connect route, and an unchecked one waits.
-          expect(connectionRoutes((yield* entry(BEARER_TARGET.environmentId))!)).toHaveLength(1);
-          expect(yield* entry(second)).toBeUndefined();
-
-          yield* registry.remove(first);
-          yield* list(discovered(first), discovered(second));
-          yield* saved(second);
-          expect(yield* entry(first)).toBeUndefined();
-
-          yield* registry.removeRelayEnvironments();
-          // The listing from before the sign-out is still in memory and must not save again.
-          yield* SubscriptionRef.update(state, (current) => ({ ...current }));
-          yield* list(discovered(first));
-          yield* saved(first);
-          expect(yield* entry(second)).toBeUndefined();
-        }).pipe(Effect.provide(harness.layer), Effect.scoped);
-      }),
-  );
-
-  it.effect.each([false])(
-    "a switched-off environment stays off after compatibility clears (learned route: %s)",
-    (learned) =>
-      Effect.gen(function* () {
-        const environmentId = BEARER_TARGET.environmentId;
-        const relay = new RelayConnectionTarget({ ...RELAY_TARGET, environmentId });
-        const profile = new BearerConnectionProfile({
-          ...BEARER_PROFILE,
-          learned: true,
-          authorization: "t3-connect",
-        });
-        const harness = yield* makeHarness(
-          learned ? [relay, BEARER_TARGET] : [relay],
-          learned ? [profile] : [],
-          [],
-          { initialDisabled: [environmentId] },
-        );
-        yield* Effect.gen(function* () {
-          const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
-          yield* registry.start;
-          const error = new ConnectionBlockedError({
-            reason: "unsupported",
-            detail: "Use a compatible client.",
-          });
-          yield* registry.setCompatibility(environmentId, error);
-          const entry = (yield* SubscriptionRef.get(registry.entries)).get(environmentId);
-          expect(entry).toMatchObject({ enabled: false, unsupportedReason: error.message });
-          expect(yield* Effect.flip(registry.setEnabled(environmentId, true))).toMatchObject({
-            reason: "unsupported",
-          });
-          expect(yield* Ref.get(harness.sessions)).toHaveLength(0);
-          yield* registry.setCompatibility(environmentId, null);
-          expect((yield* SubscriptionRef.get(registry.entries)).get(environmentId)?.enabled).toBe(
-            false,
-          );
-          expect(yield* registry.state(environmentId)).toMatchObject({ desired: false });
-          expect(yield* Ref.get(harness.storedDisabled)).toEqual(new Set([environmentId]));
-          expect(yield* Ref.get(harness.sessions)).toHaveLength(0);
-          yield* registry.setEnabled(environmentId, true);
-          yield* awaitConnectionState(
-            registry,
-            environmentId,
-            (state) => state.phase === "connected",
-          );
-        }).pipe(Effect.provide(harness.layer));
-      }),
-  );
-
   it.effect("protocol rejection preserves enablement through recovery and relaunch", () =>
     Effect.gen(function* () {
       const error = new ConnectionBlockedError({
@@ -938,7 +662,7 @@ describe("EnvironmentRegistry", () => {
         detail: "Use a compatible client.",
       });
       const rejection = yield* Ref.make<ConnectionBlockedError | undefined>(error);
-      const harness = yield* makeHarness([RELAY_TARGET], [], [], {
+      const harness = yield* makeHarness([REMOTE_TARGET], [], [], {
         beforePrepareRoute: () => Ref.get(rejection),
       });
       yield* Effect.gen(function* () {
@@ -946,34 +670,34 @@ describe("EnvironmentRegistry", () => {
         yield* registry.start;
         yield* SubscriptionRef.changes(registry.entries).pipe(
           Stream.filter(
-            (entries) => entries.get(RELAY_TARGET.environmentId)?.unsupportedReason !== undefined,
+            (entries) => entries.get(REMOTE_TARGET.environmentId)?.unsupportedReason !== undefined,
           ),
           Stream.take(1),
           Stream.runDrain,
         );
         expect(yield* Ref.get(harness.storedDisabled)).toEqual(new Set());
         expect(
-          (yield* SubscriptionRef.get(registry.entries)).get(RELAY_TARGET.environmentId),
+          (yield* SubscriptionRef.get(registry.entries)).get(REMOTE_TARGET.environmentId),
         ).toMatchObject({ enabled: true, unsupportedReason: error.message });
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => !state.desired && state.phase === "available",
         );
         expect(yield* Ref.get(harness.sessions)).toHaveLength(0);
 
         yield* Ref.set(rejection, undefined);
-        yield* registry.setCompatibility(RELAY_TARGET.environmentId, null);
+        yield* registry.setCompatibility(REMOTE_TARGET.environmentId, null);
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "connected",
         );
         expect(yield* Ref.get(harness.sessions)).toHaveLength(1);
-        yield* registry.setCompatibility(RELAY_TARGET.environmentId, error);
+        yield* registry.setCompatibility(REMOTE_TARGET.environmentId, error);
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => !state.desired && state.phase === "available",
         );
         expect(yield* Ref.get(harness.releasedSessions)).toBe(1);
@@ -982,14 +706,14 @@ describe("EnvironmentRegistry", () => {
       yield* Effect.gen(function* () {
         const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
         const entry = (yield* SubscriptionRef.get(registry.entries)).get(
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
         );
         expect(entry?.enabled).toBe(true);
         expect(entry?.unsupportedReason).toBeUndefined();
         yield* registry.start;
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "connected",
         );
       }).pipe(Effect.provide(harness.layer), Effect.scoped);
@@ -1007,9 +731,10 @@ describe("EnvironmentRegistry", () => {
         detail: "Update the server to use this client.",
         serverUpdateRequired: true,
       });
-      const relay = new RelayConnectionTarget({
+      const relay = new BearerConnectionTarget({
         environmentId,
         label: "Relay route",
+        connectionId: "remote-connection",
       });
       const attempts = yield* Ref.make(0);
       const retryStarted = yield* Deferred.make<void>();
@@ -1078,41 +803,43 @@ describe("EnvironmentRegistry", () => {
 
   it.effect("switching an environment off disconnects it and persists the flag", () =>
     Effect.gen(function* () {
-      const harness = yield* makeHarness([RELAY_TARGET]);
+      const harness = yield* makeHarness([REMOTE_TARGET]);
 
       yield* Effect.gen(function* () {
         const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
         yield* registry.start;
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "connected",
         );
 
-        yield* registry.setEnabled(RELAY_TARGET.environmentId, false);
+        yield* registry.setEnabled(REMOTE_TARGET.environmentId, false);
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "available",
         );
 
         const entry = (yield* SubscriptionRef.get(registry.entries)).get(
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
         );
         expect(entry?.enabled).toBe(false);
-        expect((yield* Ref.get(harness.storedDisabled)).has(RELAY_TARGET.environmentId)).toBe(true);
-        expect(hasRoutes(yield* Ref.get(harness.storedTargets), RELAY_TARGET.environmentId)).toBe(
+        expect((yield* Ref.get(harness.storedDisabled)).has(REMOTE_TARGET.environmentId)).toBe(
+          true,
+        );
+        expect(hasRoutes(yield* Ref.get(harness.storedTargets), REMOTE_TARGET.environmentId)).toBe(
           true,
         );
         expect(yield* Ref.get(harness.releasedSessions)).toBe(1);
 
-        yield* registry.setEnabled(RELAY_TARGET.environmentId, true);
+        yield* registry.setEnabled(REMOTE_TARGET.environmentId, true);
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "connected",
         );
-        expect((yield* Ref.get(harness.storedDisabled)).has(RELAY_TARGET.environmentId)).toBe(
+        expect((yield* Ref.get(harness.storedDisabled)).has(REMOTE_TARGET.environmentId)).toBe(
           false,
         );
       }).pipe(Effect.provide(harness.layer));
@@ -1121,22 +848,20 @@ describe("EnvironmentRegistry", () => {
 
   it.effect("re-registering a switched-off environment keeps it off", () =>
     Effect.gen(function* () {
-      const harness = yield* makeHarness([RELAY_TARGET], [], [], {
-        initialDisabled: [RELAY_TARGET.environmentId],
+      const harness = yield* makeHarness([REMOTE_TARGET], [], [], {
+        initialDisabled: [REMOTE_TARGET.environmentId],
       });
 
       yield* Effect.gen(function* () {
         const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
         yield* registry.start;
         yield* registry.register(
-          new RelayConnectionRegistration({
-            target: new RelayConnectionTarget({ ...RELAY_TARGET, label: "Renamed" }),
-          }),
+          remoteRegistration(new BearerConnectionTarget({ ...REMOTE_TARGET, label: "Renamed" })),
         );
         yield* Effect.yieldNow;
 
         const entry = (yield* SubscriptionRef.get(registry.entries)).get(
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
         );
         expect(entry?.target.label).toBe("Renamed");
         expect(entry?.enabled).toBe(false);
@@ -1147,11 +872,11 @@ describe("EnvironmentRegistry", () => {
 
   it.effect("moves durable streams to a replacement supervisor", () =>
     Effect.gen(function* () {
-      const replacement = new RelayConnectionTarget({
-        environmentId: RELAY_TARGET.environmentId,
-        label: "Replacement relay environment",
+      const replacement = new BearerConnectionTarget({
+        ...REMOTE_TARGET,
+        label: "Replacement remote environment",
       });
-      const harness = yield* makeHarness([RELAY_TARGET]);
+      const harness = yield* makeHarness([REMOTE_TARGET]);
 
       yield* Effect.gen(function* () {
         const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
@@ -1161,14 +886,14 @@ describe("EnvironmentRegistry", () => {
         yield* registry.start;
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "connected",
         );
 
         const subscription = yield* Effect.forkChild(
           registry
             .followStream(
-              RELAY_TARGET.environmentId,
+              REMOTE_TARGET.environmentId,
               Stream.unwrap(
                 EnvironmentSupervisor.EnvironmentSupervisor.pipe(
                   Effect.map((supervisor) =>
@@ -1192,26 +917,28 @@ describe("EnvironmentRegistry", () => {
         );
 
         yield* Deferred.await(firstObserved).pipe(Effect.timeout("1 second"));
-        yield* registry.register(new RelayConnectionRegistration({ target: replacement }));
+        yield* registry.register(remoteRegistration(replacement));
         yield* Deferred.await(secondObserved).pipe(Effect.timeout("1 second"));
         yield* Fiber.interrupt(subscription);
 
-        expect(yield* Ref.get(labels)).toEqual([RELAY_TARGET.label, replacement.label]);
+        expect(yield* Ref.get(labels)).toEqual([REMOTE_TARGET.label, replacement.label]);
       }).pipe(Effect.provide(harness.layer), Effect.scoped);
     }),
   );
 
   it.effect("keeps durable streams on the same supervisor across in-place catalog updates", () =>
     Effect.gen(function* () {
-      const environmentId = RELAY_TARGET.environmentId;
-      const harness = yield* makeHarness([RELAY_TARGET], [], [], {
+      const environmentId = REMOTE_TARGET.environmentId;
+      const harness = yield* makeHarness([REMOTE_TARGET], [], [], {
         configEvents: Stream.fromEffect(
           Effect.sleep("1 second").pipe(
             Effect.as({
               version: 1,
               type: "snapshot",
               config: {
-                directEndpoints: [{ kind: "lan", httpBaseUrl: "http://192.168.1.10:3773/" }],
+                directEndpoints: [
+                  { kind: "tailnet", httpBaseUrl: "https://desk.tail1234.ts.net/" },
+                ],
               } as unknown as ServerConfig,
             } satisfies ServerConfigStreamEvent),
           ),
@@ -1276,9 +1003,9 @@ describe("EnvironmentRegistry", () => {
         expect(yield* Ref.get(started)).toHaveLength(1);
 
         yield* registry.register(
-          new RelayConnectionRegistration({
-            target: new RelayConnectionTarget({ ...RELAY_TARGET, label: "Replacement" }),
-          }),
+          remoteRegistration(
+            new BearerConnectionTarget({ ...REMOTE_TARGET, label: "Replacement" }),
+          ),
         );
         yield* Deferred.await(replaced);
         const supervisors = yield* Ref.get(started);
@@ -1337,10 +1064,10 @@ describe("EnvironmentRegistry", () => {
         );
 
         yield* Deferred.await(initialObserved);
-        yield* registry.register(new RelayConnectionRegistration({ target: RELAY_TARGET }));
+        yield* registry.register(remoteRegistration(REMOTE_TARGET));
         yield* awaitConnectionState(
           registry,
-          RELAY_TARGET.environmentId,
+          REMOTE_TARGET.environmentId,
           (state) => state.phase === "connected",
         );
         yield* registry.register(
@@ -1358,35 +1085,6 @@ describe("EnvironmentRegistry", () => {
           replacementCredential.token,
         ]);
         expect(yield* Ref.get(followedSupervisors)).toBe(2);
-      }).pipe(Effect.provide(harness.layer), Effect.scoped);
-    }),
-  );
-
-  it.effect("removes all relay-owned data without touching non-cloud connections", () =>
-    Effect.gen(function* () {
-      const harness = yield* makeHarness(
-        [RELAY_TARGET, SECOND_RELAY_TARGET, BEARER_TARGET],
-        [BEARER_PROFILE],
-        [[BEARER_TARGET.connectionId, BEARER_CREDENTIAL]],
-      );
-
-      yield* Effect.gen(function* () {
-        const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
-        yield* registry.removeRelayEnvironments();
-
-        const targets = yield* Ref.get(harness.storedTargets);
-        expect(hasRoutes(targets, RELAY_TARGET.environmentId)).toBe(false);
-        expect(hasRoutes(targets, SECOND_RELAY_TARGET.environmentId)).toBe(false);
-        expect(routesOf(targets, BEARER_TARGET.environmentId)).toEqual([BEARER_TARGET]);
-        expect(yield* Ref.get(harness.cacheClears)).toEqual(
-          expect.arrayContaining([RELAY_TARGET.environmentId, SECOND_RELAY_TARGET.environmentId]),
-        );
-        expect(yield* Ref.get(harness.ownedDataClears)).toEqual(
-          expect.arrayContaining([RELAY_TARGET.environmentId, SECOND_RELAY_TARGET.environmentId]),
-        );
-        expect(
-          (yield* SubscriptionRef.get(registry.entries)).has(BEARER_TARGET.environmentId),
-        ).toBe(true);
       }).pipe(Effect.provide(harness.layer), Effect.scoped);
     }),
   );
@@ -1532,22 +1230,23 @@ describe("EnvironmentRegistry", () => {
         const shadowedTarget =
           registration._tag === "BearerConnectionRegistration"
             ? registration.target
-            : new RelayConnectionTarget({
+            : new BearerConnectionTarget({
                 environmentId: target.environmentId,
-                label: "Shadowed relay environment",
+                label: "Shadowed remote environment",
+                connectionId: "shadowed-remote",
               });
         let failRemoval = true;
         const harness = yield* makeHarness(
           [shadowedTarget],
-          registration._tag === "BearerConnectionRegistration" ? [registration.profile] : [],
           registration._tag === "BearerConnectionRegistration"
-            ? [
-                [
-                  registration.target.connectionId,
-                  new BearerConnectionCredential({ token: "saved-bearer" }),
-                ],
-              ]
-            : [],
+            ? [registration.profile]
+            : [remoteProfile(shadowedTarget as BearerConnectionTarget)],
+          [
+            [
+              (shadowedTarget as BearerConnectionTarget).connectionId,
+              new BearerConnectionCredential({ token: "saved-bearer" }),
+            ],
+          ],
           {
             beforeRegistrationRemove: () =>
               failRemoval
@@ -1569,7 +1268,7 @@ describe("EnvironmentRegistry", () => {
           profile:
             registration._tag === "BearerConnectionRegistration"
               ? Option.some(registration.profile)
-              : Option.none(),
+              : Option.some(remoteProfile(shadowedTarget as BearerConnectionTarget)),
           enabled: true,
         };
         yield* permissions.set(shadowedEntry, "read-write");
@@ -1599,12 +1298,13 @@ describe("EnvironmentRegistry", () => {
           }
 
           yield* registry.register(
-            new RelayConnectionRegistration({
-              target: new RelayConnectionTarget({
+            remoteRegistration(
+              new BearerConnectionTarget({
                 environmentId: target.environmentId,
-                label: "Shadowed relay environment",
+                label: "Shadowed remote environment",
+                connectionId: "shadowed-remote",
               }),
-            }),
+            ),
           );
 
           expect(
@@ -1730,9 +1430,6 @@ describe("EnvironmentRegistry", () => {
         expect((yield* Ref.get(harness.storedCredentials)).has(SSH_CONNECTION.connectionId)).toBe(
           false,
         );
-        expect((yield* Ref.get(harness.storedRemoteTokens)).has(SSH_CONNECTION.environmentId)).toBe(
-          false,
-        );
         expect(yield* Ref.get(harness.disconnectedSshTargets)).toEqual([SSH_TARGET]);
       }).pipe(Effect.provide(harness.layer));
     }),
@@ -1741,8 +1438,8 @@ describe("EnvironmentRegistry", () => {
 
 describe("EnvironmentRegistry routes", () => {
   const LAN_TARGET = new BearerConnectionTarget({
-    environmentId: RELAY_TARGET.environmentId,
-    label: RELAY_TARGET.label,
+    environmentId: REMOTE_TARGET.environmentId,
+    label: REMOTE_TARGET.label,
     connectionId: "bearer:lan",
   });
   const LAN_PROFILE = new BearerConnectionProfile({
@@ -1757,18 +1454,18 @@ describe("EnvironmentRegistry routes", () => {
 
   it.effect("adds a paired LAN route ahead of T3 Connect instead of replacing it", () =>
     Effect.gen(function* () {
-      const harness = yield* makeHarness([RELAY_TARGET]);
+      const harness = yield* makeHarness([REMOTE_TARGET]);
       yield* Effect.gen(function* () {
         const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
         yield* registry.register(lanRegistration());
 
         expect(routesOf(yield* Ref.get(harness.storedTargets), LAN_TARGET.environmentId)).toEqual([
           LAN_TARGET,
-          RELAY_TARGET,
+          REMOTE_TARGET,
         ]);
         const entry = (yield* SubscriptionRef.get(registry.entries)).get(LAN_TARGET.environmentId);
         expect(entry?.target).toEqual(LAN_TARGET);
-        expect(entry?.alternateRoutes?.map((route) => route.target)).toEqual([RELAY_TARGET]);
+        expect(entry?.alternateRoutes?.map((route) => route.target)).toEqual([REMOTE_TARGET]);
       }).pipe(Effect.provide(harness.layer), Effect.scoped);
     }),
   );
@@ -1776,7 +1473,7 @@ describe("EnvironmentRegistry routes", () => {
   it.effect("re-pairing the same address replaces that route rather than adding another", () =>
     Effect.gen(function* () {
       const harness = yield* makeHarness(
-        [LAN_TARGET, RELAY_TARGET],
+        [LAN_TARGET, REMOTE_TARGET],
         [LAN_PROFILE],
         [[LAN_TARGET.connectionId, BEARER_CREDENTIAL]],
       );
@@ -1795,30 +1492,8 @@ describe("EnvironmentRegistry routes", () => {
 
         expect(routesOf(yield* Ref.get(harness.storedTargets), LAN_TARGET.environmentId)).toEqual([
           repaired,
-          RELAY_TARGET,
+          REMOTE_TARGET,
         ]);
-      }).pipe(Effect.provide(harness.layer), Effect.scoped);
-    }),
-  );
-
-  it.effect("signing out of T3 Connect keeps an environment that still has a LAN route", () =>
-    Effect.gen(function* () {
-      const harness = yield* makeHarness(
-        [LAN_TARGET, RELAY_TARGET, SECOND_RELAY_TARGET],
-        [LAN_PROFILE],
-        [[LAN_TARGET.connectionId, BEARER_CREDENTIAL]],
-      );
-      yield* Effect.gen(function* () {
-        const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
-        yield* registry.removeRelayEnvironments();
-
-        const targets = yield* Ref.get(harness.storedTargets);
-        expect(routesOf(targets, LAN_TARGET.environmentId)).toEqual([LAN_TARGET]);
-        expect(hasRoutes(targets, SECOND_RELAY_TARGET.environmentId)).toBe(false);
-        expect(yield* Ref.get(harness.cacheClears)).toEqual([SECOND_RELAY_TARGET.environmentId]);
-        expect(
-          (yield* SubscriptionRef.get(registry.entries)).get(LAN_TARGET.environmentId)?.target,
-        ).toEqual(LAN_TARGET);
       }).pipe(Effect.provide(harness.layer), Effect.scoped);
     }),
   );
@@ -1834,7 +1509,7 @@ describe("EnvironmentRegistry routes", () => {
         }) satisfies ServerConfigStreamEvent;
       const config = yield* SubscriptionRef.make<ServerConfigStreamEvent>(named(LAN_TARGET.label));
       const harness = yield* makeHarness(
-        [LAN_TARGET, RELAY_TARGET],
+        [LAN_TARGET, REMOTE_TARGET],
         [LAN_PROFILE],
         [[LAN_TARGET.connectionId, BEARER_CREDENTIAL]],
         { configEvents: SubscriptionRef.changes(config) },
@@ -1866,7 +1541,7 @@ describe("EnvironmentRegistry routes", () => {
   it.effect("removing the last route forgets the environment", () =>
     Effect.gen(function* () {
       const harness = yield* makeHarness(
-        [LAN_TARGET, RELAY_TARGET],
+        [LAN_TARGET, REMOTE_TARGET],
         [LAN_PROFILE],
         [[LAN_TARGET.connectionId, BEARER_CREDENTIAL]],
       );
@@ -1874,11 +1549,11 @@ describe("EnvironmentRegistry routes", () => {
         const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
         yield* registry.removeRoute(LAN_TARGET.environmentId, LAN_TARGET.connectionId);
         expect(routesOf(yield* Ref.get(harness.storedTargets), LAN_TARGET.environmentId)).toEqual([
-          RELAY_TARGET,
+          REMOTE_TARGET,
         ]);
         expect(yield* Ref.get(harness.cacheClears)).toEqual([]);
 
-        yield* registry.removeRoute(LAN_TARGET.environmentId, "relay");
+        yield* registry.removeRoute(LAN_TARGET.environmentId, REMOTE_TARGET.connectionId);
         expect(hasRoutes(yield* Ref.get(harness.storedTargets), LAN_TARGET.environmentId)).toBe(
           false,
         );
@@ -1891,7 +1566,7 @@ describe("EnvironmentRegistry routes", () => {
     "revokes pull request routing trust when a route is added but keeps it on reorder",
     () =>
       Effect.gen(function* () {
-        const harness = yield* makeHarness([RELAY_TARGET]);
+        const harness = yield* makeHarness([REMOTE_TARGET]);
         let stored: ReadonlyArray<StoredPullRequestRoutingPermission> = [];
         const permissions = yield* makePullRequestRoutingPermissions({
           read: Effect.sync(() => stored),
@@ -1901,7 +1576,7 @@ describe("EnvironmentRegistry routes", () => {
           const registry = yield* EnvironmentRegistry.EnvironmentRegistry;
           const current = () =>
             SubscriptionRef.get(registry.entries).pipe(
-              Effect.map((entries) => entries.get(RELAY_TARGET.environmentId)!),
+              Effect.map((entries) => entries.get(REMOTE_TARGET.environmentId)!),
             );
           yield* permissions.set(yield* current(), "read");
           yield* registry.register(lanRegistration());
@@ -1909,7 +1584,7 @@ describe("EnvironmentRegistry routes", () => {
 
           yield* permissions.set(yield* current(), "read");
           yield* registry.reorderRoutes(LAN_TARGET.environmentId, [
-            "relay",
+            REMOTE_TARGET.connectionId,
             LAN_TARGET.connectionId,
           ]);
           expect(yield* permissions.get(yield* current())).toBe("read");
@@ -1924,7 +1599,7 @@ describe("EnvironmentRegistry routes", () => {
   it.effect("loads saved routes grouped by environment, in saved order", () =>
     Effect.gen(function* () {
       const harness = yield* makeHarness(
-        [LAN_TARGET, BEARER_TARGET, RELAY_TARGET],
+        [LAN_TARGET, BEARER_TARGET, REMOTE_TARGET],
         [LAN_PROFILE, BEARER_PROFILE],
         [
           [LAN_TARGET.connectionId, BEARER_CREDENTIAL],
@@ -1939,7 +1614,7 @@ describe("EnvironmentRegistry routes", () => {
           BEARER_TARGET.environmentId,
         ]);
         expect(entries.get(LAN_TARGET.environmentId)?.alternateRoutes?.[0]?.target).toEqual(
-          RELAY_TARGET,
+          REMOTE_TARGET,
         );
       }).pipe(Effect.provide(harness.layer), Effect.scoped);
     }),

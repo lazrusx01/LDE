@@ -31,13 +31,13 @@ import {
   type SecretReference,
   type ServerProvider,
   type ServerProviderModel,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 
 import {
   type CustomModelDefinition,
   readCustomModelEntries,
   toCustomModelSetting,
-} from "@t3tools/shared/model";
+} from "@lde/shared/model";
 import { cn } from "../../lib/utils";
 import { useCopyToClipboard } from "../../hooks/useCopyToClipboard";
 import { useStableCallback } from "../../hooks/useStableCallback";
@@ -50,12 +50,9 @@ import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { Switch } from "../ui/switch";
 import { ManagedControl, ManagedNotice } from "../ManagedPolicy";
 import { managedInstanceLocks, useManagedPolicy } from "../../state/managedPolicy";
-import { disallowedProviderMessage, isManagedDriverAllowed } from "@t3tools/contracts";
+import { disallowedProviderMessage, isManagedDriverAllowed } from "@lde/contracts";
 import { stackedThreadToast, toastManager } from "../ui/toast";
-import type {
-  ProviderClientDefinition,
-  ProviderEnvironmentField,
-} from "@t3tools/provider-core/client";
+import type { ProviderClientDefinition, ProviderEnvironmentField } from "@lde/provider-core/client";
 import {
   deriveProviderSettingsFields,
   ProviderSettingsForm,

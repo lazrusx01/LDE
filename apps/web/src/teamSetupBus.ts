@@ -1,4 +1,4 @@
-import type { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ThreadId } from "@lde/contracts";
 
 export interface TeamSetupModalRequest {
   readonly environmentId: EnvironmentId;

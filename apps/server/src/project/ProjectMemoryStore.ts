@@ -5,8 +5,8 @@ import {
   type ProjectMemoryDismissedSessionRef,
   ProviderInstanceId,
   ThreadId,
-} from "@t3tools/contracts";
-import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
+} from "@lde/contracts";
+import * as NodeSqliteClient from "@lde/shared/nodeSqliteClient";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
@@ -75,7 +75,7 @@ export interface DismissedAgentSessionRecord {
   readonly dismissedAt: string;
 }
 
-export function formatProjectMemoryForPrompt(input: {
+function formatProjectMemoryForPrompt(input: {
   readonly summary: string;
   readonly items: ReadonlyArray<ProjectMemoryItem>;
 }): string {

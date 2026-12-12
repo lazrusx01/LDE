@@ -1,4 +1,4 @@
-import type { OrchestrationV2Notification, ToolLifecycleItemType } from "@t3tools/contracts";
+import type { OrchestrationV2Notification, ToolLifecycleItemType } from "@lde/contracts";
 
 export function truncatedCommandNotificationPrefix(
   notification: Pick<OrchestrationV2Notification, "source" | "summary">,

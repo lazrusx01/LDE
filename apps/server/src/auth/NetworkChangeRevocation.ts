@@ -1,6 +1,6 @@
-import type { ServerSettingsError } from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { isSharedAddressSpaceHost } from "@t3tools/shared/hostClassification";
+import type { ServerSettingsError } from "@lde/contracts";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { isSharedAddressSpaceHost } from "@lde/shared/hostClassification";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

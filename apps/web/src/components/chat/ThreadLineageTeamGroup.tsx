@@ -1,4 +1,4 @@
-import type { SideThreadOpenIntent } from "@t3tools/client-runtime/side-thread";
+import type { SideThreadOpenIntent } from "@lde/client-runtime/side-thread";
 import type {
   EnvironmentId,
   ServerProvider,
@@ -10,7 +10,7 @@ import type {
   TeamSummary,
   TeamTask,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { ChevronDownIcon, CornerLeftUpIcon, UsersIcon, BotIcon } from "lucide-react";
 import { msg, useGT, useMessages, type Msg } from "gt-react";
 import { useState } from "react";

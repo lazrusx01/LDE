@@ -2,10 +2,10 @@ import {
   ExecutionEnvironmentDescriptor,
   type TailscaleHostPlatform,
   type TailscaleSetupStatus,
-} from "@t3tools/contracts";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import * as NetService from "@t3tools/shared/Net";
-import { isLocalLoopbackHost, normalizeHostname } from "@t3tools/shared/hostClassification";
+} from "@lde/contracts";
+import * as HostProcess from "@lde/shared/HostProcess";
+import * as NetService from "@lde/shared/Net";
+import { isLocalLoopbackHost, normalizeHostname } from "@lde/shared/hostClassification";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -158,11 +158,6 @@ export class TailscaleCommandSpawnError extends Schema.TaggedError<TailscaleComm
 }
 
 const isTailscaleCommandSpawnError = Schema.is(TailscaleCommandSpawnError);
-
-export function isTailscaleNotFoundError(error: unknown): boolean {
-  return isTailscaleCommandSpawnError(error) && isSpawnNotFoundError(error.cause);
-}
-
 class TailscaleCommandOutputError extends Schema.TaggedError<TailscaleCommandOutputError>()(
   "TailscaleCommandOutputError",
   {
@@ -511,57 +506,10 @@ export const readTailscaleStatus = readTailscaleOutput("status", ["status", "--j
   Effect.flatMap(parseTailscaleStatus),
 );
 
-const TailscaleExitNodeJson = Schema.Struct({
-  ExitNodeStatus: Schema.optional(Schema.Struct({ Online: Schema.optional(Schema.Unknown) })),
-  Peer: Schema.optional(
-    Schema.Record(
-      Schema.String,
-      Schema.Struct({
-        ExitNode: Schema.optional(Schema.Unknown),
-        HostName: Schema.optional(Schema.Unknown),
-        DNSName: Schema.optional(Schema.Unknown),
-      }),
-    ),
-  ),
-});
-
-const decodeTailscaleExitNodeJson = Schema.decodeEffect(
-  Schema.fromJsonString(TailscaleExitNodeJson),
-);
-
 export interface TailscaleExitNode {
   readonly name: string | null;
   readonly online: boolean;
 }
-
-/**
- * `ExitNodeStatus` is present only while an exit node is in use, but it has no
- * name. The name comes from the peer marked `ExitNode: true`.
- */
-const parseTailscaleExitNode = (
-  rawStatusJson: string,
-): Effect.Effect<TailscaleExitNode | null, TailscaleStatusParseError> =>
-  decodeTailscaleExitNodeJson(rawStatusJson).pipe(
-    Effect.mapError((cause) => new TailscaleStatusParseError({ cause })),
-    Effect.map((parsed) => {
-      if (parsed.ExitNodeStatus === undefined) return null;
-      const peer = Object.values(parsed.Peer ?? {}).find(
-        (candidate) => candidate.ExitNode === true,
-      );
-      // The DNS label is the tailnet machine name; HostName is the OS name and ignores renames.
-      const dnsLabel = typeof peer?.DNSName === "string" ? (peer.DNSName.split(".")[0] ?? "") : "";
-      const hostName = typeof peer?.HostName === "string" ? peer.HostName.trim() : "";
-      return {
-        name: dnsLabel || hostName || null,
-        online: parsed.ExitNodeStatus.Online === true,
-      };
-    }),
-  );
-
-export const readTailscaleExitNode = readTailscaleOutput("status", ["status", "--json"]).pipe(
-  Effect.flatMap(parseTailscaleExitNode),
-);
-
 const TailscalePrefsJson = Schema.Struct({
   RunSSH: Schema.optional(Schema.Unknown),
   WantRunning: Schema.optional(Schema.Unknown),

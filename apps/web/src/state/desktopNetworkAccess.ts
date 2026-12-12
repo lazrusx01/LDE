@@ -3,7 +3,7 @@ import type {
   DesktopBridge,
   DesktopServerExposureState,
   TailscaleSetupState,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import { Atom } from "effect/reactivity";

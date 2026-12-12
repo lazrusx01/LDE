@@ -7,14 +7,14 @@ import type {
   ScopedProjectRef,
   ServerConfig,
   ServerProvider,
-} from "@t3tools/contracts";
-import { vendorCliInstallCommand } from "@t3tools/shared/vendorCliInstall";
-import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { resolveProviderInstanceDisplayName as agentName } from "@t3tools/client-runtime/state/provider-instance-display";
+} from "@lde/contracts";
+import { vendorCliInstallCommand } from "@lde/shared/vendorCliInstall";
+import { scopeProjectRef, scopeThreadRef } from "@lde/client-runtime/environment";
+import { resolveProviderInstanceDisplayName as agentName } from "@lde/client-runtime/state/provider-instance-display";
 import {
   isAtomCommandInterrupted,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+} from "@lde/client-runtime/state/runtime";
 import {
   AgentSessionSource,
   AuthProvidersManageScope,
@@ -25,7 +25,7 @@ import {
   ProviderDriverKind,
   ThreadId,
   withProviderUsageAccess,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { Link, useBlocker } from "@tanstack/react-router";
 import * as Schema from "effect/Schema";
 import {
@@ -119,8 +119,7 @@ const SCAN_LIMIT_MESSAGE = msg(
 );
 
 /**
- * First-run page for one computer: its agents, the projects found in agent history, and the
- * phone app. Every part is optional except one ready agent to start chatting.
+ * First-run page for one computer: its agents, the projects found in agent history. Every part is optional except one ready agent to start chatting.
  */
 export function WelcomePage({
   environmentId,
@@ -141,7 +140,7 @@ export function WelcomePage({
     gt`this computer`;
   const { readyCount } = useWelcomeAgents(environmentId);
   const agentReady = readyCount > 0;
-  // Projects and the phone wait for an agent, unless Settings opened the page to import projects.
+  // Projects wait for an agent, unless Settings opened the page to import projects.
   const projectsOpen = agentReady || reviewProjects;
   const isPrimary = usePrimaryEnvironmentId() === environmentId;
   const [storedSelection, storeSelection] = useLocalStorage(
@@ -350,7 +349,7 @@ export function WelcomePage({
   );
 }
 
-/** A bright first sentence and a muted second one, as on the phone's Welcome. */
+/** A bright first sentence and a muted second one, as on the Welcome page. */
 function WelcomeHeadline({
   readyCount,
   label,

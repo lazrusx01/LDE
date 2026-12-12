@@ -14,15 +14,15 @@ import {
   resolveProviderInstanceEnabled,
   type RuntimeMode,
   type ServerSettings,
-} from "@t3tools/contracts";
-import { acpRegistryClient } from "@t3tools/provider-acp-registry/client";
-import { cursorClient } from "@t3tools/provider-cursor/client";
-import { fxClient } from "@t3tools/provider-fx/client";
-import { kiroClient } from "@t3tools/provider-kiro/client";
-import { museClient } from "@t3tools/provider-muse/client";
-import { openCodeClient } from "@t3tools/provider-opencode/client";
-import { piClient } from "@t3tools/provider-pi/client";
-import type { ProviderClientDefinition } from "@t3tools/provider-core/client";
+} from "@lde/contracts";
+import { acpRegistryClient } from "@lde/provider-acp-registry/client";
+import { cursorClient } from "@lde/provider-cursor/client";
+import { fxClient } from "@lde/provider-fx/client";
+import { kiroClient } from "@lde/provider-kiro/client";
+import { museClient } from "@lde/provider-muse/client";
+import { openCodeClient } from "@lde/provider-opencode/client";
+import { piClient } from "@lde/provider-pi/client";
+import type { ProviderClientDefinition } from "@lde/provider-core/client";
 
 interface KnownDriver {
   readonly label: string;
@@ -152,7 +152,7 @@ export const disallowedDriverReason = (
  * server they are ignored under any policy, which can lock launch arguments in more than one way;
  * from an instance's own variables they are ignored when the policy locks launch arguments.
  */
-const LAUNCH_OVERRIDE_VARIABLES = ["T3CODE_CODEX_LAUNCH_ARGS"] as const;
+const LAUNCH_OVERRIDE_VARIABLES = ["LDE_CODEX_LAUNCH_ARGS"] as const;
 
 /** The environment provider drivers launch from under the policy clients were told about. */
 export const providerHostEnvironment = (

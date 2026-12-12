@@ -28,11 +28,11 @@ import type {
   VcsStatusResult,
   VcsStatusStreamEvent,
   VcsStatusSubscriptionInput,
-} from "@t3tools/contracts";
-import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@t3tools/contracts";
-import { mergeGitStatusParts } from "@t3tools/shared/git";
-import * as KeyedLock from "@t3tools/shared/KeyedLock";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
+} from "@lde/contracts";
+import { DEFAULT_AUTOMATIC_GIT_FETCH_INTERVAL } from "@lde/contracts";
+import { mergeGitStatusParts } from "@lde/shared/git";
+import * as KeyedLock from "@lde/shared/KeyedLock";
+import { resolveProjectSettings } from "@lde/shared/projectSettings";
 
 import * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";

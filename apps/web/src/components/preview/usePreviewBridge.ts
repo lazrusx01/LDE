@@ -4,8 +4,8 @@ import type {
   PreviewSessionSnapshot,
   ScopedThreadRef,
   ThreadId,
-} from "@t3tools/contracts";
-import { truncatePreviewTitle } from "@t3tools/contracts";
+} from "@lde/contracts";
+import { truncatePreviewTitle } from "@lde/contracts";
 import { useEffect, useEffectEvent, useRef } from "react";
 
 import { recordFaviconForThread } from "~/browserFaviconStore";

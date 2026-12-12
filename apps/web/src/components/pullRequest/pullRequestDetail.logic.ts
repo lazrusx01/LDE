@@ -3,17 +3,17 @@ import {
   pullRequestAnchorMatchesUrl,
   pullRequestLinkCommit,
   resolvePullRequestReviewAnchor,
-} from "@t3tools/shared/pullRequestAnchor";
+} from "@lde/shared/pullRequestAnchor";
 import { stripInlineContextReferences } from "~/lib/composerContextReferences";
 import type { Nodes } from "hast";
-import { GITHUB_ALERT_MARKER } from "@t3tools/shared/markdownGithubAlerts";
+import { GITHUB_ALERT_MARKER } from "@lde/shared/markdownGithubAlerts";
 
 import { markdownHtmlComments, markdownTree } from "~/markdown/wordsHast";
 import {
   sourceControlClients,
   type ChangeRequestTerminology,
-} from "@t3tools/client-runtime/source-control-clients";
-import { projectChangeRequestUrl } from "@t3tools/client-runtime/change-request-links";
+} from "@lde/client-runtime/source-control-clients";
+import { projectChangeRequestUrl } from "@lde/client-runtime/change-request-links";
 import * as Schema from "effect/Schema";
 import type { AsyncResult } from "effect/reactivity";
 import {
@@ -44,12 +44,12 @@ import {
   type ThreadLinkedPullRequest,
   type ThreadPullRequestLink,
   type VcsRef,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   resolveThreadCurrentPullRequestLink,
   threadPullRequestKeysEqual,
   visibleThreadPullRequests,
-} from "@t3tools/client-runtime/thread-pull-requests";
+} from "@lde/client-runtime/thread-pull-requests";
 
 import { msg, select } from "gt-react";
 

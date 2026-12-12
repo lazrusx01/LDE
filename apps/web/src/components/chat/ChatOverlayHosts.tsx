@@ -3,8 +3,8 @@ import type {
   MessageId,
   OrchestrationV2ThreadProjection,
   ThreadId,
-} from "@t3tools/contracts";
-import { rewindFileRestore } from "@t3tools/client-runtime/state/thread-repositories";
+} from "@lde/contracts";
+import { rewindFileRestore } from "@lde/client-runtime/state/thread-repositories";
 import { useAtomValue } from "@effect/atom-react";
 import { T, Var } from "gt-react";
 import { Atom } from "effect/reactivity";
@@ -21,7 +21,7 @@ import {
   AlertDialogTitle,
 } from "../ui/alert-dialog";
 import { Button } from "../ui/button";
-import { findRevertCheckpoint } from "@t3tools/client-runtime/state/thread-checkpoints";
+import { findRevertCheckpoint } from "@lde/client-runtime/state/thread-checkpoints";
 import { filesystemEnvironment } from "../../state/filesystem";
 import { useEnvironmentQuery } from "../../state/query";
 import { registerThreadOverlay } from "./threadOverlayRetention";

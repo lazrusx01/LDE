@@ -6,7 +6,7 @@ import {
   type TeamMergeWorkerPreview,
   type TeamWorkerBranchStatus,
   type ThreadId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { T, useGT, Var } from "gt-react";
 import {
   AlertTriangleIcon,

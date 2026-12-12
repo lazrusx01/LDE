@@ -15,9 +15,9 @@ import {
   type ServerProviderUsageWindow,
   type ServerSettings as ServerSettingsValue,
   type UsageLimitSourceSnapshot,
-} from "@t3tools/contracts";
-import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
-import { collectLimitAccounts } from "@t3tools/shared/usageLimits";
+} from "@lde/contracts";
+import * as SecretResolver from "@lde/secret-provider-core/server/SecretResolver";
+import { collectLimitAccounts } from "@lde/shared/usageLimits";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";

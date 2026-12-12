@@ -16,7 +16,7 @@ import {
   TeamTask,
   TeamTaskId,
   TrimmedNonEmptyString,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Schema from "effect/Schema";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import { Tool, Toolkit } from "effect/ai";

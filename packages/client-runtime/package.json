@@ -1,5 +1,5 @@
 {
-  "name": "@t3tools/client-runtime",
+  "name": "@lde/client-runtime",
   "private": true,
   "type": "module",
   "exports": {
@@ -176,10 +176,6 @@
       "types": "./src/authorization/index.ts",
       "default": "./src/authorization/index.ts"
     },
-    "./connect-device-notices": {
-      "types": "./src/connectDeviceNotices.ts",
-      "default": "./src/connectDeviceNotices.ts"
-    },
     "./host-pressure-dismissals": {
       "types": "./src/hostPressureDismissals.ts",
       "default": "./src/hostPressureDismissals.ts"
@@ -248,9 +244,9 @@
       "types": "./src/t3ToolSummary.ts",
       "default": "./src/t3ToolSummary.ts"
     },
-    "./relay": {
-      "types": "./src/relay/index.ts",
-      "default": "./src/relay/index.ts"
+    "./dpop": {
+      "types": "./src/dpop/index.ts",
+      "default": "./src/dpop/index.ts"
     },
     "./state/revisionedQuery": {
       "types": "./src/state/revisionedQuery.ts",
@@ -395,10 +391,6 @@
     "./state/project-grouping": {
       "types": "./src/state/projectGrouping.ts",
       "default": "./src/state/projectGrouping.ts"
-    },
-    "./state/relay": {
-      "types": "./src/state/relayDiscovery.ts",
-      "default": "./src/state/relayDiscovery.ts"
     },
     "./state/review": {
       "types": "./src/state/review.ts",
@@ -790,21 +782,21 @@
     "test": "vp test run"
   },
   "dependencies": {
+    "@lde/contracts": "workspace:*",
+    "@lde/issue-tracker-linear": "workspace:*",
+    "@lde/provider-acp-registry": "workspace:*",
+    "@lde/provider-core": "workspace:*",
+    "@lde/provider-cursor": "workspace:*",
+    "@lde/provider-fx": "workspace:*",
+    "@lde/provider-kiro": "workspace:*",
+    "@lde/provider-muse": "workspace:*",
+    "@lde/provider-opencode": "workspace:*",
+    "@lde/provider-pi": "workspace:*",
+    "@lde/secret-provider-definitions": "workspace:*",
+    "@lde/shared": "workspace:*",
+    "@lde/source-control-core": "workspace:*",
+    "@lde/source-control-definitions": "workspace:*",
     "@pierre/diffs": "catalog:",
-    "@t3tools/contracts": "workspace:*",
-    "@t3tools/issue-tracker-linear": "workspace:*",
-    "@t3tools/provider-acp-registry": "workspace:*",
-    "@t3tools/provider-core": "workspace:*",
-    "@t3tools/provider-cursor": "workspace:*",
-    "@t3tools/provider-fx": "workspace:*",
-    "@t3tools/provider-kiro": "workspace:*",
-    "@t3tools/provider-muse": "workspace:*",
-    "@t3tools/provider-opencode": "workspace:*",
-    "@t3tools/provider-pi": "workspace:*",
-    "@t3tools/secret-provider-definitions": "workspace:*",
-    "@t3tools/shared": "workspace:*",
-    "@t3tools/source-control-core": "workspace:*",
-    "@t3tools/source-control-definitions": "workspace:*",
     "@zip.js/zip.js": "2.25.0",
     "effect": "catalog:",
     "emojibase-data": "18.0.0",

@@ -3,13 +3,11 @@ import {
   type OrchestrationV2ShellSnapshot,
   type ThreadId,
   ThreadPullRequestLink,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Predicate from "effect/Predicate";
 import * as Schema from "effect/Schema";
-
-import { StoredOrchestrationShellSnapshot } from "../platform/orchestrationCache.ts";
 
 export interface DeferredShellSnapshot extends OrchestrationV2ShellSnapshot {
   readonly loadPullRequests?: Effect.Effect<
@@ -91,15 +89,4 @@ export const decodeShellSnapshotDeferringPullRequests = Effect.fnUntraced(functi
   return rawLinks.some((links) => links !== undefined)
     ? deferPullRequests(snapshot, rawLinks)
     : snapshot;
-});
-
-const decodeJson = Schema.decodeUnknownEffect(Schema.fromJsonString(Schema.Unknown));
-const decodeStoredShell = Schema.decodeUnknownEffect(StoredOrchestrationShellSnapshot);
-
-export const decodeStoredShellSnapshot = Effect.fnUntraced(function* (raw: string) {
-  const parsed = yield* decodeJson(raw);
-  const rawLinks = Predicate.isObject(parsed) ? detachPullRequests(parsed.snapshot) : [];
-  const stored = yield* decodeStoredShell(parsed);
-  if (!rawLinks.some((links) => links !== undefined)) return stored;
-  return { ...stored, snapshot: deferPullRequests(stored.snapshot, rawLinks) };
 });

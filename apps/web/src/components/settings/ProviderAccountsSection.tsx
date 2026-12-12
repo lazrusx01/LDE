@@ -5,8 +5,8 @@ import {
   type ProviderInstanceConfig,
   type ProviderInstanceId,
   type ServerProvider,
-} from "@t3tools/contracts";
-import { exhaustedUsageWindow } from "@t3tools/shared/usageLimits";
+} from "@lde/contracts";
+import { exhaustedUsageWindow } from "@lde/shared/usageLimits";
 import { T, useGT } from "gt-react";
 import { PlusIcon, Trash2Icon } from "lucide-react";
 import { useState } from "react";

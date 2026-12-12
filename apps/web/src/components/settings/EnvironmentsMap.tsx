@@ -6,14 +6,14 @@ import {
   connectionRouteLabelText,
   connectionRoutes,
   routeHttpBaseUrl,
-} from "@t3tools/client-runtime/connection";
+} from "@lde/client-runtime/connection";
 import {
   ANOTHER_ADDRESS,
   linkableMachines,
   offersLinkedEnvironments,
-} from "@t3tools/client-runtime/link-request";
-import type { PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
-import { AuthAccessWriteScope, type EnvironmentId } from "@t3tools/contracts";
+} from "@lde/client-runtime/link-request";
+import type { PeerLinkHealth } from "@lde/client-runtime/state/peerLinks";
+import { AuthAccessWriteScope, type EnvironmentId } from "@lde/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { useGT, useMessages, plural, part, n } from "gt-react";
@@ -22,7 +22,6 @@ import {
   ArrowUpDownIcon,
   CheckIcon,
   CircleHelpIcon,
-  CloudIcon,
   GlobeIcon,
   MaximizeIcon,
   MinusIcon,
@@ -98,7 +97,6 @@ import {
   type FleetLinkAction,
   type FleetLinkEdge,
   type FleetLinkOffer,
-  type FleetNode,
   type FleetRect,
   type FleetRouteEdge,
   type FleetRouteState,
@@ -190,13 +188,10 @@ const ROUTE_STYLES: Record<
     dash: "4 4",
     pill: "border-dashed border-destructive/60 text-destructive",
   },
-  offered: { wire: "text-muted-foreground/50", width: 1, dash: "1 4", pill: "border-dotted" },
 };
 
 function routeKindLabel(kind: ConnectionRouteKind, gt: GT): string {
   switch (kind) {
-    case "relay":
-      return "T3 Connect";
     case "loopback":
       return gt`This device`;
     case "lan":
@@ -226,12 +221,8 @@ function routeStateLabel(state: FleetRouteState, gt: GT): string {
       return gt`Not in use`;
     case "refused":
       return gt`Sign-in refused`;
-    case "offered":
-      return gt`Not added`;
   }
 }
-
-const NO_CONNECT_MACHINES: Parameters<typeof linkableMachines>[0]["connect"] = new Map();
 
 function useFleetGraph() {
   const gt = useGT();
@@ -264,7 +255,6 @@ function useFleetGraph() {
     environments,
     threadEnvironmentId: null,
     links: [],
-    connect: NO_CONNECT_MACHINES,
   });
   const machineById = new Map(machines.map((machine) => [machine.environmentId, machine]));
   const listByHost = new Map(hosts.map((host, index) => [host.environmentId, lists[index]]));
@@ -305,14 +295,6 @@ function useFleetGraph() {
   const graph = buildFleetGraph({
     clientLabel: isElectron ? gt`This device` : gt`This browser`,
     environments: inputs,
-    connectMachines: machines
-      .filter((machine) => machine.connectOnly)
-      .map((machine) => ({
-        environmentId: machine.environmentId,
-        label: machine.label,
-        machine: machine.machine,
-        availability: "checking" as const,
-      })),
     now: DateTime.makeUnsafe(nowMinute),
   });
   return { graph, environments };
@@ -1132,9 +1114,7 @@ function connectionStateText(
     case "connecting":
       return gt`Connecting…`;
     case "reconnecting":
-      return environment?.connection.awaitingApproval
-        ? gt`Waiting for approval`
-        : gt`Reconnecting…`;
+      return gt`Reconnecting…`;
     case "unsupported":
       return gt`Client not supported`;
     case "error":
@@ -1172,22 +1152,6 @@ function environmentStatusText(
           other: part`${n} links out`,
         },
       )}`;
-  }
-}
-
-function connectAvailabilityText(
-  availability: Extract<FleetNode, { kind: "connect" }>["availability"],
-  gt: GT,
-): string {
-  switch (availability) {
-    case "online":
-      return gt`Relay online`;
-    case "offline":
-      return gt`Relay offline`;
-    case "checking":
-      return gt`Checking relay status…`;
-    case "error":
-      return gt`Relay status unavailable`;
   }
 }
 
@@ -1306,8 +1270,6 @@ function foldGroupLabel(group: FleetFoldGroup, gt: GT): string {
       return gt({
         context: "environments running a version this app cannot talk to",
       })`Need an update`;
-    case "not-added":
-      return gt`Not added`;
   }
 }
 
@@ -2060,10 +2022,7 @@ const FleetScene = memo(function FleetScene({
         }
         if (rect.height < 32) {
           // Inside an open group of environments: its name and state; the details have the rest.
-          const state =
-            node.kind === "connect"
-              ? connectAvailabilityText(node.availability, gt)
-              : connectionStateText(node, environmentById.get(node.id), false, gt);
+          const state = connectionStateText(node, environmentById.get(node.id), false, gt);
           return (
             <button
               key={node.id}
@@ -2084,33 +2043,6 @@ const FleetScene = memo(function FleetScene({
                 )}
               />
               <span className="truncate text-2xs leading-none">{node.label}</span>
-            </button>
-          );
-        }
-        if (node.kind === "connect") {
-          const status = `${gt`Not added`} · ${connectAvailabilityText(node.availability, gt)}`;
-          return (
-            <button
-              key={node.id}
-              {...focusProps(
-                target,
-                rect,
-                gt`${{ label: node.label }}, on your T3 Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
-              )}
-              className={cn(
-                nodeClass(node.id),
-                "gap-2 rounded-lg border border-dashed border-foreground/30 bg-card/60 px-2.5 hover:border-foreground/55",
-              )}
-            >
-              <CloudIcon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs leading-4 font-semibold text-foreground">
-                  {node.label}
-                </span>
-                <span className="block truncate text-2xs leading-4 text-muted-foreground">
-                  {status}
-                </span>
-              </span>
             </button>
           );
         }

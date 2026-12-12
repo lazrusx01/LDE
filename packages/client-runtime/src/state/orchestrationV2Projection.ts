@@ -1,8 +1,5 @@
 import { applyThreadPullRequestLinkUpdate } from "../threadPullRequests.ts";
-import {
-  applyOrchestrationV2ThreadVisit,
-  isQueuedProviderThreadPlaceholder,
-} from "@t3tools/contracts";
+import { applyOrchestrationV2ThreadVisit, isQueuedProviderThreadPlaceholder } from "@lde/contracts";
 import type {
   MessageId,
   OrchestrationV2DomainEvent,
@@ -12,17 +9,17 @@ import type {
   OrchestrationV2TurnItem,
   PlanId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import type * as DateTime from "effect/DateTime";
 import {
   restoreSubagentBodies,
   restoreTurnItemBodies,
   type DedupedBodySource,
-} from "@t3tools/shared/orchestrationV2DedupedBodies";
+} from "@lde/shared/orchestrationV2DedupedBodies";
 import {
   createOrchestrationV2TurnItemVisibility,
   isOrchestrationV2TurnItemVisible,
-} from "@t3tools/shared/orchestrationV2Timeline";
+} from "@lde/shared/orchestrationV2Timeline";
 
 export type ApplyOrchestrationV2ProjectionEventOptions = {
   readonly partialTimeline?: boolean;

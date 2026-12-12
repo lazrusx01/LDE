@@ -1,4 +1,4 @@
-import type { EnvironmentId, TeamTargetSelection } from "@t3tools/contracts";
+import type { EnvironmentId, TeamTargetSelection } from "@lde/contracts";
 import { useGT } from "gt-react";
 
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";

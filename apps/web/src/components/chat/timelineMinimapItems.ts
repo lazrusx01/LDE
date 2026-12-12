@@ -1,12 +1,9 @@
-import {
-  assistantCitationsToPlainText,
-  splitsSurrogatePair,
-} from "@t3tools/shared/assistantCitations";
-import { parseThreadLinkHref } from "@t3tools/shared/threadLinks";
+import { assistantCitationsToPlainText, splitsSurrogatePair } from "@lde/shared/assistantCitations";
+import { parseThreadLinkHref } from "@lde/shared/threadLinks";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
-} from "@t3tools/shared/composerContextReferences";
+} from "@lde/shared/composerContextReferences";
 import type { Nodes } from "hast";
 
 import { markdownTree } from "~/markdown/wordsHast";

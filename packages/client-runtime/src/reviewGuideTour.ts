@@ -1,27 +1,8 @@
 import type { FileDiffMetadata } from "@pierre/diffs";
-import type {
-  PullRequestReviewGuideExcerpt,
-  PullRequestReviewGuideResult,
-  PullRequestReviewGuideStop,
-} from "@t3tools/contracts";
-import { quoteGitPatchPath } from "@t3tools/shared/gitPatchPath";
+import type { PullRequestReviewGuideExcerpt, PullRequestReviewGuideStop } from "@lde/contracts";
+import { quoteGitPatchPath } from "@lde/shared/gitPatchPath";
 import { mFallback, msg, plural, part } from "gt-i18n";
 import type { M } from "gt-i18n";
-
-/** The saved guide, whether one is being written, and whether it predates the current head. */
-export function reviewGuideState(data: PullRequestReviewGuideResult | null) {
-  const guide = data?.guide ?? null;
-  return {
-    guide,
-    running: data?.run?._tag === "Running",
-    stale: guide !== null && data?.currentHeadSha != null && guide.headSha !== data.currentHeadSha,
-    failure:
-      data?.run?._tag === "Failed" && data.run.headSha === data.currentHeadSha
-        ? data.run.detail
-        : null,
-  };
-}
-
 export type GuideDiffFocus = {
   readonly side: "old" | "new";
   readonly endSide?: "old" | "new";

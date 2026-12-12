@@ -25,7 +25,7 @@ import {
   RunId,
   WS_METHODS,
   WsRpcGroup,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -455,42 +455,35 @@ describe("settings mutation authorization", () => {
     }),
   );
 
-  it.effect(
-    "does not let a settings grant manage providers or turn off T3 Connect device approval",
-    () =>
-      Effect.gen(function* () {
-        let handled = false;
-        const client = yield* RpcTest.makeClient(group).pipe(
-          Effect.provide(
-            Layer.mergeAll(
-              group.toLayerHandler(WS_METHODS.serverUpdateSettings, () =>
-                Effect.sync(() => {
-                  handled = true;
-                  return DEFAULT_SERVER_SETTINGS;
-                }),
-              ),
-              RpcAuthorization.layer([AuthSettingsWriteScope]),
+  it.effect("does not let a settings grant manage providers or turn off device approval", () =>
+    Effect.gen(function* () {
+      let handled = false;
+      const client = yield* RpcTest.makeClient(group).pipe(
+        Effect.provide(
+          Layer.mergeAll(
+            group.toLayerHandler(WS_METHODS.serverUpdateSettings, () =>
+              Effect.sync(() => {
+                handled = true;
+                return DEFAULT_SERVER_SETTINGS;
+              }),
             ),
+            RpcAuthorization.layer([AuthSettingsWriteScope]),
           ),
-        );
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: {},
-            providerInstanceMutation,
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: { secretProviders: { [SecretProviderId.make("personal")]: null } },
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
-        expect(
-          yield* client[WS_METHODS.serverUpdateSettings]({
-            patch: { requireConnectDeviceApproval: false },
-          }).pipe(Effect.flip),
-        ).toMatchObject({ requiredPermission: AuthAccessWriteScope });
-        expect(handled).toBe(false);
-      }),
+        ),
+      );
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: {},
+          providerInstanceMutation,
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+      expect(
+        yield* client[WS_METHODS.serverUpdateSettings]({
+          patch: { secretProviders: { [SecretProviderId.make("personal")]: null } },
+        }).pipe(Effect.flip),
+      ).toMatchObject({ requiredPermission: AuthProvidersManageScope });
+      expect(handled).toBe(false);
+    }),
   );
 
   it.effect("saving project scripts needs task operation as well as the settings grant", () =>

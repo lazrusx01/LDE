@@ -6,16 +6,15 @@ import {
   type OrchestrationV2Actor,
   type OrchestrationV2CreationSource,
   type OrchestrationV2IdleCompaction,
-  type OrchestrationV2UserMessageInputIntent,
   ScheduledTaskId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   isAttachmentOnlyBootstrapPrompt,
   replaceComposerContextReferences,
-} from "@t3tools/shared/composerContextReferences";
-import { filePreviewKind } from "@t3tools/shared/filePreview";
-import { imageMimeType } from "@t3tools/shared/image";
-import { videoMimeType } from "@t3tools/shared/video";
+} from "@lde/shared/composerContextReferences";
+import { filePreviewKind } from "@lde/shared/filePreview";
+import { imageMimeType } from "@lde/shared/image";
+import { videoMimeType } from "@lde/shared/video";
 import { msg } from "gt-i18n";
 
 /** The working row while LDE's own compaction runs. */
@@ -115,26 +114,5 @@ export function resolveUserMessagePresentation(message: {
           ? "t3code"
           : "agent",
     scheduledTaskId: undefined,
-  };
-}
-
-type GroupableUserMessage = Parameters<typeof resolveUserMessagePresentation>[0] & {
-  readonly inputIntent?: OrchestrationV2UserMessageInputIntent;
-};
-
-export function resolveUserMessageGrouping(
-  message: GroupableUserMessage | undefined,
-  previous: GroupableUserMessage | undefined,
-  next: GroupableUserMessage | undefined,
-) {
-  const isOwnMessage = (value: GroupableUserMessage | undefined) =>
-    value?.role === "user" && resolveUserMessagePresentation(value).attribution === null;
-  const isSteer = (value: GroupableUserMessage | undefined) =>
-    value?.inputIntent === "steer" || value?.inputIntent === "promoted_queued_to_steer";
-  const groupedWithPrevious = isOwnMessage(message) && isOwnMessage(previous);
-  return {
-    groupedWithPrevious,
-    groupedWithNext: isOwnMessage(message) && isOwnMessage(next),
-    continuesSteer: groupedWithPrevious && isSteer(message) && isSteer(previous),
   };
 }

@@ -1,9 +1,6 @@
-import {
-  ConnectionTransientError,
-  PrimaryConnectionTarget,
-} from "@t3tools/client-runtime/connection";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts";
-import { ConnectionCatalogDocument, Persistence } from "@t3tools/client-runtime/platform";
+import { ConnectionTransientError, PrimaryConnectionTarget } from "@lde/client-runtime/connection";
+import { EnvironmentId, ThreadId } from "@lde/contracts";
+import { ConnectionCatalogDocument, Persistence } from "@lde/client-runtime/platform";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Deferred from "effect/Deferred";
@@ -19,7 +16,6 @@ const emptyCatalog = {
   targets: [],
   profiles: [],
   credentials: [],
-  remoteDpopTokens: [],
   disabledEnvironmentIds: [],
   pinnedEnvironmentIds: [],
 } as const;
@@ -76,12 +72,12 @@ describe("ConnectionStorage.makeCatalogStore", () => {
       yield* second.read;
       const removed = EnvironmentId.make("removed");
 
-      yield* first.update((document) => ({ ...document, removedEnvironmentIds: [removed] }));
+      yield* first.update((document) => ({ ...document, pinnedEnvironmentIds: [removed] }));
       yield* second.update((document) => ({ ...document, disabledEnvironmentIds: [removed] }));
 
       expect(decodeCatalog(stored)).toMatchObject({
         disabledEnvironmentIds: [removed],
-        removedEnvironmentIds: [removed],
+        pinnedEnvironmentIds: [removed],
       });
       expect((yield* first.read).disabledEnvironmentIds).toEqual([]);
       expect((yield* first.readStored).disabledEnvironmentIds).toEqual([removed]);

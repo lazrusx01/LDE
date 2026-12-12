@@ -9,13 +9,13 @@ import {
   type SourceControlProviderInfo,
   TrimmedNonEmptyString,
   TrimmedString,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   canonicalRepositoryPath,
   normalizeGitRemoteUrl,
   parseGitRemoteRepository,
-} from "@t3tools/shared/git";
-import { userlessScpRemoteHost } from "@t3tools/shared/sourceControl";
+} from "@lde/shared/git";
+import { userlessScpRemoteHost } from "@lde/shared/sourceControl";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
 import * as SchemaTransformation from "effect/SchemaTransformation";
@@ -183,18 +183,7 @@ export interface SourceControlIconPath {
   readonly fillOpacity?: number;
   readonly stroke?: string;
   readonly strokeWidth?: number;
-}
-
-/** Whether the mark is drawn in the text colour alone, so a client may tint it. */
-export function isMonochromeSourceControlIcon(icon: SourceControlIcon): boolean {
-  return icon.paths.every(
-    (path) =>
-      (path.fill === undefined || path.fill === "currentColor") &&
-      (path.stroke === undefined || path.stroke === "currentColor"),
-  );
-}
-
-/**
+} /**
  * For a host whose server signs in per hostname, with a saved token or one of a CLI's logins.
  * Its `settings` include `hostCredentialSettingsFields`, and clients show controls for those
  * instead of the generic settings form.

@@ -1,7 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
-import { connectionStatusTitle } from "@t3tools/client-runtime/connection";
-import type { PeerLinkHealth } from "@t3tools/client-runtime/state/peerLinks";
-import { AuthMcpClientAccess, resolveEnvironmentMachineKind } from "@t3tools/contracts";
+import { connectionStatusTitle } from "@lde/client-runtime/connection";
+import type { PeerLinkHealth } from "@lde/client-runtime/state/peerLinks";
+import { AuthMcpClientAccess, resolveEnvironmentMachineKind } from "@lde/contracts";
 import * as DateTime from "effect/DateTime";
 import { useGT, useMessages, plural, part, n } from "gt-react";
 import { ArrowRightIcon, ClockAlertIcon, PlusIcon, TriangleAlertIcon, XIcon } from "lucide-react";
@@ -118,7 +118,6 @@ export interface FleetDetailsProps {
   readonly graph: FleetGraph;
   readonly stacks: ReadonlyArray<FleetStack>;
   readonly environments: ReadonlyArray<EnvironmentPresentation>;
-  /** Why the account's T3 Connect machines are missing from the map, and how to ask again. */
   readonly selection: FleetFocus | null;
   /** The machine a map search landed on inside the selected stack. */
   readonly found: string | null;
@@ -708,18 +707,6 @@ function NodeDetails({
       onSelect={onSelect}
     />
   );
-  if (node.kind === "connect") {
-    return (
-      <>
-        <div className={cn(SECTION, "space-y-3 border-t border-border/60")}>
-          <p className="max-w-2xl text-muted-foreground">
-            {gt`Add ${{ label: node.label }} to this app to connect to it.`}
-          </p>
-          {incoming.length > 0 ? linkedFrom : null}
-        </div>
-      </>
-    );
-  }
   if (node.kind === "target") {
     return (
       <div className={SECTION}>

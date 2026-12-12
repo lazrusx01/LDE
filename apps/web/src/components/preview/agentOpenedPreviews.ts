@@ -1,5 +1,5 @@
-import { scopedThreadKey } from "@t3tools/client-runtime/environment";
-import type { PreviewSessionSnapshot, ScopedThreadRef } from "@t3tools/contracts";
+import { scopedThreadKey } from "@lde/client-runtime/environment";
+import type { PreviewSessionSnapshot, ScopedThreadRef } from "@lde/contracts";
 
 import { getClientSettings } from "../../hooks/useSettings";
 import {

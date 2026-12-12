@@ -4,7 +4,7 @@ import {
   ProviderDriverKind,
   ProviderInstanceId,
   type EnvironmentId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 

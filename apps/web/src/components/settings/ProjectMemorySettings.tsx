@@ -1,9 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import {
-  mapAtomCommandResult,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
+import { thrownErrorMessage } from "@lde/client-runtime/errors";
+import { mapAtomCommandResult, squashAtomCommandFailure } from "@lde/client-runtime/state/runtime";
 import {
   DEFAULT_SERVER_SETTINGS,
   type ModelSelection,
@@ -12,8 +9,8 @@ import {
   type ProjectMemoryItemKind,
   type ProjectMemorySnapshot,
   type ProjectMemorySummarizePreviewResult,
-} from "@t3tools/contracts";
-import { pickModelSelection } from "@t3tools/shared/model";
+} from "@lde/contracts";
+import { pickModelSelection } from "@lde/shared/model";
 import { AsyncResult } from "effect/reactivity";
 import {
   HistoryIcon,

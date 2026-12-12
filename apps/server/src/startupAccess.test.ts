@@ -183,7 +183,7 @@ describe("headlessServeOutput", () => {
         [
           "LDE server is ready.",
           "Connection string: http://127.0.0.1:3773",
-          "Run `t3 pair` on this machine to connect a device.",
+          "Run `lde pair` on this machine to connect a device.",
           "",
         ].join("\n"),
       );

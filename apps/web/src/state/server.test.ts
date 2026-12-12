@@ -1,16 +1,15 @@
 import {
   BearerConnectionTarget,
   PrimaryConnectionTarget,
-  RelayConnectionTarget,
   type EnvironmentConnectionPhase,
-} from "@t3tools/client-runtime/connection";
-import { EnvironmentId, type KeybindingRule, type ServerConfig } from "@t3tools/contracts";
+} from "@lde/client-runtime/connection";
+import { EnvironmentId, type KeybindingRule, type ServerConfig } from "@lde/contracts";
 import {
   DEFAULT_KEYBINDINGS,
   DEFAULT_RESOLVED_KEYBINDINGS,
   compileResolvedKeybindingsConfig,
   extractKeybindingOverrides,
-} from "@t3tools/shared/keybindings";
+} from "@lde/shared/keybindings";
 import { Atom, AtomRegistry } from "effect/reactivity";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -296,14 +295,9 @@ describe("web server config subscription options", () => {
       label: "Remote LAN",
       connectionId: "bearer:remote",
     });
-    const relayTarget = new RelayConnectionTarget({
-      environmentId: B,
-      label: "Remote Relay",
-    });
 
     expect(shouldSubscribeEnvironmentThemes(primaryTarget)).toBe(true);
     expect(shouldSubscribeEnvironmentThemes(bearerTarget)).toBe(false);
-    expect(shouldSubscribeEnvironmentThemes(relayTarget)).toBe(false);
 
     vi.stubGlobal("window", {
       desktopBridge: { getLocalEnvironmentEnabled: () => false },
@@ -311,7 +305,6 @@ describe("web server config subscription options", () => {
     try {
       expect(shouldSubscribeEnvironmentThemes(primaryTarget)).toBe(true);
       expect(shouldSubscribeEnvironmentThemes(bearerTarget)).toBe(true);
-      expect(shouldSubscribeEnvironmentThemes(relayTarget)).toBe(true);
     } finally {
       vi.unstubAllGlobals();
     }

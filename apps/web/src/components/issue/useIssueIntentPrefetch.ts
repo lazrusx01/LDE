@@ -1,4 +1,4 @@
-import type { IssueRef } from "@t3tools/contracts";
+import type { IssueRef } from "@lde/contracts";
 
 import { useIntentTarget } from "~/hooks/useIntentTarget";
 import { issueEnvironment } from "~/state/issues";

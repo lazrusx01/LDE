@@ -1,5 +1,5 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { type DesktopBridge, EnvironmentId, ThreadId } from "@t3tools/contracts";
+import { scopeThreadRef } from "@lde/client-runtime/environment";
+import { type DesktopBridge, EnvironmentId, ThreadId } from "@lde/contracts";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { hydrateImagesFromPersisted, useComposerDraftStore } from "../../composerDraftStore";

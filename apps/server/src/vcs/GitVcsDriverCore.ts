@@ -41,16 +41,16 @@ import {
   trimAsciiWhitespace,
   type VcsCreateWorktreeInput,
   type VcsRef,
-} from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
-import { createLegacyTextEncodingDetector } from "@t3tools/shared/filePreview";
-import { dedupeRemoteBranchesWithLocalMatches, foldRefSearchText } from "@t3tools/shared/git";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { compactTraceAttributes } from "@t3tools/shared/observability";
-import { decodeJsonResult } from "@t3tools/shared/schemaJson";
-import { resolveSpawnCommand, runsGitWithoutConsole } from "@t3tools/shared/shell";
-import { parseT3ProjectFile } from "@t3tools/shared/t3ProjectFile";
-import { resolveProjectFileBackedSetting } from "@t3tools/shared/projectSettings";
+} from "@lde/contracts";
+import { splitsSurrogatePair } from "@lde/shared/assistantCitations";
+import { createLegacyTextEncodingDetector } from "@lde/shared/filePreview";
+import { dedupeRemoteBranchesWithLocalMatches, foldRefSearchText } from "@lde/shared/git";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { compactTraceAttributes } from "@lde/shared/observability";
+import { decodeJsonResult } from "@lde/shared/schemaJson";
+import { resolveSpawnCommand, runsGitWithoutConsole } from "@lde/shared/shell";
+import { parseT3ProjectFile } from "@lde/shared/t3ProjectFile";
+import { resolveProjectFileBackedSetting } from "@lde/shared/projectSettings";
 import { gitCommandDuration, gitCommandsTotal, withMetrics } from "../observability/Metrics.ts";
 import { branchNameFromHeadRef } from "./gitRefs.ts";
 import * as GitVcsDriver from "./GitVcsDriver.ts";

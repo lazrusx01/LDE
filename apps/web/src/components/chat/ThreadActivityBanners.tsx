@@ -5,18 +5,18 @@ import type {
   OrchestrationV2ProviderSession,
   ProviderDriverKind,
   ThreadId,
-} from "@t3tools/contracts";
-import type { EnvironmentThreadShell, ThreadStructure } from "@t3tools/client-runtime/state/shell";
+} from "@lde/contracts";
+import type { EnvironmentThreadShell, ThreadStructure } from "@lde/client-runtime/state/shell";
 import {
   compactBackgroundWorkLabels,
   presentPendingBackgroundWork,
   presentProviderGoal,
   providerGoalControls,
   type RunStopPresentation,
-} from "@t3tools/client-runtime/state/thread-execution";
-import { childThreadInputsTitle } from "@t3tools/client-runtime/state/threads";
-import { commandDisplayText } from "@t3tools/client-runtime/work-log/command-label";
-import { formatDuration } from "@t3tools/shared/orchestrationTimingCopy";
+} from "@lde/client-runtime/state/thread-execution";
+import { childThreadInputsTitle } from "@lde/client-runtime/state/threads";
+import { commandDisplayText } from "@lde/client-runtime/work-log/command-label";
+import { formatDuration } from "@lde/shared/orchestrationTimingCopy";
 import * as DateTime from "effect/DateTime";
 import { msg, T, Var } from "gt-react";
 import {

@@ -1,6 +1,6 @@
-import { AuthProvidersManageScope } from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@lde/contracts";
 import { useAtomValue } from "@effect/atom-react";
-import { ProviderDriverKind, ProviderInstanceId, type EnvironmentId } from "@t3tools/contracts";
+import { ProviderDriverKind, ProviderInstanceId, type EnvironmentId } from "@lde/contracts";
 import { T, useGT } from "gt-react";
 import { useState } from "react";
 

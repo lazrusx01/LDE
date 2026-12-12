@@ -1,10 +1,10 @@
-import { AuthDiagnosticsReadScope } from "@t3tools/contracts";
-import { AuthEnvironmentMaintainScope } from "@t3tools/contracts";
+import { AuthDiagnosticsReadScope } from "@lde/contracts";
+import { AuthEnvironmentMaintainScope } from "@lde/contracts";
 import type {
   EnvironmentId,
   ResourceTelemetryHistoryInput,
   ResourceTelemetrySnapshot,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Cause from "effect/Cause";
 import { msg, useMessages } from "gt-react";
 

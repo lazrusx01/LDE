@@ -8,7 +8,7 @@ import {
   type TeamMember,
   type TeamRun,
   type TeamSummary,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 
 import {
   activeTeamWorkersCount,

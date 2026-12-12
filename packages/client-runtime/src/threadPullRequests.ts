@@ -1,24 +1,24 @@
-import type { ThreadPullRequestLink } from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+import type { ThreadPullRequestLink } from "@lde/contracts";
+import { splitsSurrogatePair } from "@lde/shared/assistantCitations";
 import {
   makeThreadPullRequests,
   pullRequestListLines,
   type PullRequestListLine,
-} from "@t3tools/source-control-core/shared/threadPullRequests";
+} from "@lde/source-control-core/shared/threadPullRequests";
 
 import { sourceControlClients } from "./sourceControlClients.ts";
 
 export {
   threadPullRequestSearchTerms,
   visibleThreadPullRequests,
-} from "@t3tools/shared/threadPullRequests";
+} from "@lde/shared/threadPullRequests";
 export {
   pullRequestListLines,
   type PullRequestListLine,
   type ThreadCurrentPullRequest,
   type ThreadPullRequestBadge,
   type ThreadPullRequestChain,
-} from "@t3tools/source-control-core/shared/threadPullRequests";
+} from "@lde/source-control-core/shared/threadPullRequests";
 
 export const {
   normalizeThreadPullRequestKey,
@@ -35,8 +35,6 @@ export const {
 } = makeThreadPullRequests(sourceControlClients);
 
 const MAX_INLINE_LINKED_PULL_REQUESTS = 3;
-export const MAX_LINKED_PR_SUBTITLE_LENGTH = 44;
-
 export type LinkedPullRequestMenuIcon =
   | "arrow.triangle.pull"
   | "arrow.triangle.merge"

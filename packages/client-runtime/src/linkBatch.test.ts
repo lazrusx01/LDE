@@ -1,4 +1,4 @@
-import { EnvironmentId, PeerLinkError } from "@t3tools/contracts";
+import { EnvironmentId, PeerLinkError } from "@lde/contracts";
 import * as Result from "effect/Result";
 import { describe, expect, it } from "vite-plus/test";
 
@@ -10,7 +10,6 @@ const machine = (name: string, overrides: Partial<LinkableMachine> = {}): Linkab
   label: name,
   machine: "server",
   connected: true,
-  connectOnly: false,
   linked: false,
   urls: [`https://${name}.example.ts.net`, `http://100.64.0.1:3773`],
   ...overrides,
@@ -23,7 +22,6 @@ describe("linkBatchCandidates", () => {
       machine("ready"),
       machine("linked", { linked: true, connected: false }),
       machine("offline", { connected: false }),
-      machine("connect", { connected: false, connectOnly: true }),
       machine("viewer"),
       machine("loopback", { urls: [] }),
     ];
@@ -37,7 +35,6 @@ describe("linkBatchCandidates", () => {
       ["ready", null],
       ["linked", "linked"],
       ["offline", "not_connected"],
-      ["connect", "not_connected"],
       ["viewer", "no_access"],
       ["loopback", "no_address"],
     ]);

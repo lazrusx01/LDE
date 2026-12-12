@@ -1,6 +1,6 @@
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+import { scopeThreadRef } from "@lde/client-runtime/environment";
+import { runAtomCommand } from "@lde/client-runtime/state/runtime";
 import {
   EnvironmentId,
   TeamId,
@@ -17,7 +17,7 @@ import {
   type TeamTask,
   type TeamTaskStatus,
   type ThreadId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { T, useGT, Var } from "gt-react";
 import {

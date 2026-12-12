@@ -17,13 +17,10 @@ import {
   sanitizeAntigravityToolPayload,
   makeAntigravityReadRepair,
 } from "./AntigravityProtocol.ts";
-import {
-  mergeToolCallState,
-  parseSessionUpdateEvent,
-} from "@t3tools/provider-acp/server/runtimeModel";
-import { acpToolCallDiffPatch } from "@t3tools/provider-acp/server/adapter";
-import { acpChangedPathsOfToolCall } from "@t3tools/provider-acp/server/clientPolicy";
-import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@t3tools/shared/toolOutput";
+import { mergeToolCallState, parseSessionUpdateEvent } from "@lde/provider-acp/server/runtimeModel";
+import { acpToolCallDiffPatch } from "@lde/provider-acp/server/adapter";
+import { acpChangedPathsOfToolCall } from "@lde/provider-acp/server/clientPolicy";
+import { MAX_TOOL_OUTPUT_IMAGE_BASE64_LENGTH, toolOutputImages } from "@lde/shared/toolOutput";
 
 const isSessionNotification = Schema.is(AcpWireSchema.SessionNotification);
 

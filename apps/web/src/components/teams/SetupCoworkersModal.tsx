@@ -9,7 +9,7 @@ import {
   type TeamSetupRequest,
   type TeamTargetSelection,
   TeamTaskId,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { msg, type Msg, T, useGT, useMessages } from "gt-react";
 import { BotIcon, PlusIcon, Trash2Icon, UsersIcon } from "lucide-react";

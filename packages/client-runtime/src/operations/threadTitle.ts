@@ -1,10 +1,10 @@
 import { mFallback, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
-import type { ChatAttachment } from "@t3tools/contracts";
-import { assistantCitationsToPlainText } from "@t3tools/shared/assistantCitations";
-import { replaceComposerContextReferences } from "@t3tools/shared/composerContextReferences";
-import { composerFileLinksToPlainText } from "@t3tools/shared/composerInlineTokens";
-import { truncate } from "@t3tools/shared/String";
+import type { ChatAttachment } from "@lde/contracts";
+import { assistantCitationsToPlainText } from "@lde/shared/assistantCitations";
+import { replaceComposerContextReferences } from "@lde/shared/composerContextReferences";
+import { composerFileLinksToPlainText } from "@lde/shared/composerInlineTokens";
+import { truncate } from "@lde/shared/String";
 
 import { collectComposerModelMentions } from "../composerModelMentions.ts";
 
@@ -33,7 +33,7 @@ function attachedImagesTitle(count: number, resolve: M): string {
   return count === 1 ? resolve(msg("Attached image")) : resolve(msg("Attached images"));
 }
 
-export function threadTitleTextFromPrompt(value: string, resolve: M = mFallback): string {
+function threadTitleTextFromPrompt(value: string, resolve: M = mFallback): string {
   const imageIds = new Set<string>();
   const prose = replaceComposerContextReferences(value, (reference) => {
     if (reference.kind === "image") {

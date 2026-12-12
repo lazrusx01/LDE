@@ -20,26 +20,24 @@ const RUNS_EVERYTHING = [
 // Includes cross-package reads absent from package.json dependencies.
 const EXTRA_OWNERS = [
   // Vite configs and tsconfigs of these apps import scripts/lib directly.
-  [/^scripts\/lib\//, ["@t3tools/desktop", "@t3tools/web", "lde"]],
+  [/^scripts\/lib\//, ["@lde/desktop", "@lde/web", "lde"]],
   // scripts/build-desktop-artifact.ts reads the GNOME extension manifest.
-  [/^apps\/desktop\/gnome-extension\//, ["@t3tools/scripts"]],
-  [/^native\/browser-secret\//, ["@t3tools/desktop"]],
-  [/^native\/kde-snap-shot\//, ["@t3tools/desktop"]],
-  [/^native\/libghostty-vt\//, ["@t3tools/web"]],
-  // apps/server/src/cloud/ConnectReachability.test.ts checks the guide's headings.
-  [/^docs\/user\/t3-connect-troubleshooting\.md$/, ["lde"]],
+  [/^apps\/desktop\/gnome-extension\//, ["@lde/scripts"]],
+  [/^native\/browser-secret\//, ["@lde/desktop"]],
+  [/^native\/kde-snap-shot\//, ["@lde/desktop"]],
+  [/^native\/libghostty-vt\//, ["@lde/web"]],
 ];
 const RUST = /^native\/(resource-monitor|kde-snap-shot|hyprland-snap-shot)\//;
 
 // These tests read other packages without declaring dependencies.
 const TEST_ONLY_DEPS = {
   // Evals import the server's source to test its real model-facing text.
-  "@t3tools/evals": ["lde"],
-  "@t3tools/provider-pi": ["@t3tools/client-runtime"],
-  "@t3tools/scripts": ["@t3tools/desktop", "@t3tools/web", "lde", "@t3tools/provider-cursor"],
+  "@lde/evals": ["lde"],
+  "@lde/provider-pi": ["@lde/client-runtime"],
+  "@lde/scripts": ["@lde/desktop", "@lde/web", "lde", "@lde/provider-cursor"],
 };
 // The server bundles the web build without importing it.
-const BUILD_ONLY_DEPS = { lde: ["@t3tools/web"] };
+const BUILD_ONLY_DEPS = { lde: ["@lde/web"] };
 
 // Startup, migration, settlement, and sidebar paths that decide whether an upgraded user's
 // threads show after launch. Build runs scripts/smoke-desktop-app.ts for them, so they do not
@@ -56,7 +54,7 @@ const DESKTOP_LAUNCH = [
   /^scripts\/(smoke-desktop-app\.ts|fixtures\/desktop-launch\/)/,
 ];
 
-const OWN_TEST_JOB = new Set(["lde", "@t3tools/web", "@t3tools/monorepo"]);
+const OWN_TEST_JOB = new Set(["lde", "@lde/web", "@lde/monorepo"]);
 
 function readWorkspace() {
   const patterns = [];
@@ -105,7 +103,7 @@ function ownersOf(file, packages) {
   if (path.posix.basename(file) === "package.json") return null;
   if (RUNS_EVERYTHING.some((pattern) => pattern.test(file))) return null;
   // scripts/build-desktop-artifact.test.ts reads the crates' sources.
-  if (RUST.test(file)) return ["@t3tools/scripts", ...extra];
+  if (RUST.test(file)) return ["@lde/scripts", ...extra];
 
   const owner = packages
     .filter((pkg) => file.startsWith(`${pkg.dir}/`))
@@ -146,7 +144,7 @@ function decide(files, packages, full) {
         }
       }
     }
-    scriptsChanged = affected.has("@t3tools/scripts");
+    scriptsChanged = affected.has("@lde/scripts");
     for (const [name, deps] of Object.entries(TEST_ONLY_DEPS)) {
       if (deps.some((dep) => affected.has(dep))) affected.add(name);
     }
@@ -166,12 +164,12 @@ function decide(files, packages, full) {
     affected: [...affected].sort(),
     outputs: {
       typecheck: affected.size > 0,
-      build: has("@t3tools/desktop") || has("lde") || has("@t3tools/web") || desktopLaunch,
+      build: has("@lde/desktop") || has("lde") || has("@lde/web") || desktopLaunch,
       desktop_launch: desktopLaunch,
       test: tested.length > 0,
       // Empty means every package the Test job covers.
       test_packages: everything ? "" : tested.map((pkg) => pkg.name).join(" "),
-      test_web: has("@t3tools/web"),
+      test_web: has("@lde/web"),
       test_server: has("lde"),
       rust: everything || rust,
       release_smoke: scriptsChanged,

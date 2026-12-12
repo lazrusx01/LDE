@@ -6,14 +6,14 @@ import {
   type AuthClientSession,
   type AuthPairingCredentialResult,
   type AuthPairingLink,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   isAtomCommandInterrupted,
   settlePromise,
   squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+} from "@lde/client-runtime/state/runtime";
+import { managedCapabilityDenial } from "@lde/client-runtime/contract-labels";
+import { thrownErrorMessage } from "@lde/client-runtime/errors";
 import { useNavigate } from "@tanstack/react-router";
 import * as Cause from "effect/Cause";
 import { CheckIcon, CopyIcon, QrCodeIcon, RefreshCwIcon, ShieldAlertIcon } from "lucide-react";
@@ -180,9 +180,7 @@ export const SidebarRemoteAccessPopover = memo(function SidebarRemoteAccessPopov
     : [];
   const pairingLinks = snapshot
     ? sortDesktopPairingLinks(
-        snapshot.pairingLinks
-          .map((link: AuthPairingLink) => toDesktopPairingLinkRecord(link))
-          .filter((link) => link.connectDeviceRequest === undefined),
+        snapshot.pairingLinks.map((link: AuthPairingLink) => toDesktopPairingLinkRecord(link)),
       )
     : [];
 

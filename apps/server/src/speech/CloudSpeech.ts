@@ -5,7 +5,7 @@ import {
   type SpeechSynthesisRequest,
   type SpeechSynthesisCatalog,
   type SpeechSynthesisWord,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import {
   CloudSpeechApiKey,
   CloudSpeechError,
@@ -19,10 +19,10 @@ import {
   type CloudSpeechProvider,
   EnvironmentSpeechTranscriptionResult,
   type SpeechTranscriptionOptions,
-} from "@t3tools/contracts";
-import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
-import { splitReadAloudSpans } from "@t3tools/shared/read-aloud";
-import { cloudSpeechLanguages, effectiveSpeechLanguage } from "@t3tools/shared/speech";
+} from "@lde/contracts";
+import * as SecretResolver from "@lde/secret-provider-core/server/SecretResolver";
+import { splitReadAloudSpans } from "@lde/shared/read-aloud";
+import { cloudSpeechLanguages, effectiveSpeechLanguage } from "@lde/shared/speech";
 import * as Context from "effect/Context";
 import * as ByteSize from "effect/ByteSize";
 import * as Effect from "effect/Effect";

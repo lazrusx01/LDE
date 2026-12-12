@@ -36,9 +36,8 @@ import {
   type PullRequestSubscribeRefreshesInput,
   PullRequestOperationError,
   PullRequestSummary,
-  type ThreadPullRequestLink,
   type VcsStatusResult,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as Schema from "effect/Schema";
@@ -458,48 +457,6 @@ export type ObservedPullRequestStatus = Pick<
   PullRequestSummary,
   "state" | "isDraft" | "title" | "updatedAt"
 >;
-
-/**
- * Overlays each saved link snapshot with a host answer at least as new, so a pull request that
- * merged since the thread last synced its links shows it. Returns `links` when nothing changes.
- */
-export function reconcileThreadPullRequestSnapshots(
-  links: ReadonlyArray<ThreadPullRequestLink>,
-  observed: (link: ThreadPullRequestLink) => ObservedPullRequestStatus | undefined,
-): ReadonlyArray<ThreadPullRequestLink> {
-  let changed = false;
-  const next = links.map((link) => {
-    const snapshot = link.snapshot;
-    const answer = observed(link);
-    if (snapshot === null || answer === undefined) return link;
-    // Undated snapshots still count, so a saved merged state is never replaced by an open one.
-    const saved = {
-      state: snapshot.state,
-      updatedAt: snapshot.updatedAt ?? "1970-01-01T00:00:00.000Z",
-    };
-    if (comparePullRequestSummaries(saved, answer) < 0) return link;
-    const isDraft = answer.isDraft ?? snapshot.isDraft;
-    if (
-      answer.state === snapshot.state &&
-      isDraft === snapshot.isDraft &&
-      answer.title === snapshot.title
-    )
-      return link;
-    changed = true;
-    return {
-      ...link,
-      snapshot: {
-        ...snapshot,
-        state: answer.state,
-        isDraft,
-        title: answer.title,
-        updatedAt: answer.updatedAt,
-      },
-    };
-  });
-  return changed ? next : links;
-}
-
 export function applyPullRequestSummaryEdits(
   reference: PullRequestRef | null,
   summary: PullRequestSummary | null,
@@ -553,7 +510,7 @@ function listKeeps(
  * Listing rows with an action's reply applied, the same array when it changes none, and `refresh`
  * when the reply adds the pull request to a listing, which only a read can place.
  */
-export function patchPullRequestListEntries<Entry extends PullRequestListEntry>(
+function patchPullRequestListEntries<Entry extends PullRequestListEntry>(
   input: PullRequestListInput,
   entries: ReadonlyArray<Entry>,
   reference: PullRequestRef,

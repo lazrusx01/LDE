@@ -1,6 +1,7 @@
 import * as NodeUtil from "node:util";
 
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@lde/shared/HostProcess";
+import { withCurrentEnvironmentNames } from "@lde/shared/legacyEnvironment";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -90,8 +91,8 @@ export const readServiceEnv = Effect.fn("cli.service.read_env")(function* (baseD
   const fs = yield* FileSystem.FileSystem;
   const path = (yield* Path.Path).join(baseDir, SERVICE_ENV_FILE);
   const contents = (yield* fs.exists(path)) ? yield* fs.readFileString(path) : "";
-  const entries = Object.entries(NodeUtil.parseEnv(contents)).flatMap(([key, value]) =>
-    value === undefined ? [] : [[key, value] as const],
+  const entries = Object.entries(withCurrentEnvironmentNames(NodeUtil.parseEnv(contents))).flatMap(
+    ([key, value]) => (value === undefined ? [] : [[key, value] as const]),
   );
   return { path, contents, entries: Object.fromEntries(entries) };
 });
@@ -128,8 +129,8 @@ export const reconcileService = Effect.fn("cli.service.reconcile")(function* (op
   if (status.supported && !status.installed) {
     // A new service listens on this machine only, until `lde up` opens the local network.
     const { entries } = yield* readServiceEnv(baseDir);
-    if (entries.T3CODE_LAN === undefined && entries.T3CODE_HOST === undefined) {
-      yield* writeServiceEnv(baseDir, { T3CODE_LAN: "false" });
+    if (entries.LDE_LAN === undefined && entries.LDE_HOST === undefined) {
+      yield* writeServiceEnv(baseDir, { LDE_LAN: "false" });
     }
   }
   if (

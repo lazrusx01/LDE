@@ -2,17 +2,16 @@ import {
   BearerConnectionProfile,
   BearerConnectionTarget,
   PrimaryConnectionTarget,
-  RelayConnectionTarget,
   SshConnectionTarget,
   type ConnectionCatalogEntry,
-} from "@t3tools/client-runtime/connection";
-import type { EnvironmentCatalogState } from "@t3tools/client-runtime/state/connections";
-import { presentThreadShell } from "@t3tools/client-runtime/state/models";
-import { resolveThreadListStatus } from "@t3tools/client-runtime/state/thread-status";
+} from "@lde/client-runtime/connection";
+import type { EnvironmentCatalogState } from "@lde/client-runtime/state/connections";
+import { presentThreadShell } from "@lde/client-runtime/state/models";
+import { resolveThreadListStatus } from "@lde/client-runtime/state/thread-status";
 import {
   EMPTY_ENVIRONMENT_THREAD_STATE,
   type EnvironmentThreadState,
-} from "@t3tools/client-runtime/state/threads";
+} from "@lde/client-runtime/state/threads";
 import {
   EnvironmentId,
   MessageId,
@@ -23,7 +22,7 @@ import {
   ThreadId,
   type OrchestrationV2PendingRuntimeRequestSummary,
   type OrchestrationV2ThreadShell,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom, AtomRegistry } from "effect/reactivity";
@@ -41,7 +40,7 @@ import {
 const LOCAL = EnvironmentId.make("local");
 const WSL = EnvironmentId.make("local-wsl");
 const REMOTE = EnvironmentId.make("remote");
-const RELAY = EnvironmentId.make("relay");
+const RELAY = EnvironmentId.make("second-remote");
 const SSH = EnvironmentId.make("ssh");
 const NOW = DateTime.makeUnsafe("2026-06-20T00:00:00.000Z");
 
@@ -189,18 +188,8 @@ function bearerEntry(
   ];
 }
 
-function relayEntry(
-  environmentId: EnvironmentId,
-): readonly [EnvironmentId, ConnectionCatalogEntry] {
-  return [
-    environmentId,
-    {
-      target: new RelayConnectionTarget({ environmentId, label: "Relay" }),
-      profile: Option.none(),
-      enabled: true,
-    },
-  ];
-}
+const secondRemoteEntry = () =>
+  bearerEntry(RELAY, "direct-second-remote", "https://second.example.com");
 
 function sshEntry(environmentId: EnvironmentId): readonly [EnvironmentId, ConnectionCatalogEntry] {
   return [
@@ -278,7 +267,7 @@ describe("localKeepAliveEnvironmentIds", () => {
         unsupportedReason: "Server version mismatch",
       }),
       bearerEntry(REMOTE, "direct-remote", "https://remote.example.com"),
-      relayEntry(RELAY),
+      secondRemoteEntry(),
       sshEntry(SSH),
     ]);
 
@@ -287,9 +276,7 @@ describe("localKeepAliveEnvironmentIds", () => {
 
   it("keeps the derived atom reference stable across remote catalog changes", () => {
     const registry = AtomRegistry.make();
-    const catalogAtom = Atom.make(catalogState([primaryEntry(LOCAL), relayEntry(RELAY)])).pipe(
-      Atom.keepAlive,
-    );
+    const catalogAtom = Atom.make(catalogState([primaryEntry(LOCAL)])).pipe(Atom.keepAlive);
     const localIdsAtom = createLocalKeepAliveEnvironmentIdsAtom(catalogAtom);
 
     const first = registry.get(localIdsAtom);
@@ -297,7 +284,7 @@ describe("localKeepAliveEnvironmentIds", () => {
 
     registry.set(
       catalogAtom,
-      catalogState([primaryEntry(LOCAL), relayEntry(RELAY), sshEntry(SSH)]),
+      catalogState([primaryEntry(LOCAL), secondRemoteEntry(), sshEntry(SSH)]),
     );
     expect(registry.get(localIdsAtom)).toBe(first);
 
@@ -376,7 +363,7 @@ describe("createRunningThreadKeepAliveAtom", () => {
         primaryEntry(LOCAL),
         bearerEntry(WSL, desktopLocalConnectionId("wsl-ubuntu"), "http://127.0.0.1:4100"),
         bearerEntry(REMOTE, "direct-remote", "https://remote.example.com"),
-        relayEntry(RELAY),
+        secondRemoteEntry(),
         sshEntry(SSH),
       ]),
     ).pipe(Atom.keepAlive);

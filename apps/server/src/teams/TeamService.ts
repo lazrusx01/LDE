@@ -33,9 +33,9 @@ import {
   TeamTaskId,
   TeamTaskStatus,
   ThreadId,
-} from "@t3tools/contracts";
-import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
-import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
+} from "@lde/contracts";
+import { resolveProjectSettings } from "@lde/shared/projectSettings";
+import { resolveNewThreadModelSelection } from "@lde/shared/usageLimits";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";

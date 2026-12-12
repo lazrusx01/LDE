@@ -1,11 +1,8 @@
 import { RegistryContext } from "@effect/atom-react";
-import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
-import { scopeProjectRef, scopeThreadRef } from "@t3tools/client-runtime/environment";
-import {
-  mapAtomCommandResult,
-  squashAtomCommandFailure,
-} from "@t3tools/client-runtime/state/runtime";
-import { type EnvironmentId, type ProjectId } from "@t3tools/contracts";
+import { thrownErrorMessage } from "@lde/client-runtime/errors";
+import { scopeProjectRef, scopeThreadRef } from "@lde/client-runtime/environment";
+import { mapAtomCommandResult, squashAtomCommandFailure } from "@lde/client-runtime/state/runtime";
+import { type EnvironmentId, type ProjectId } from "@lde/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { useContext } from "react";
 import { useGT, useMessages } from "gt-react";

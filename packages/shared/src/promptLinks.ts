@@ -1,4 +1,4 @@
-import { DEFAULT_HOSTED_APP_URL } from "./connectAuth.ts";
+import { DEFAULT_HOSTED_APP_URL } from "./hostedApp.ts";
 import { trimMessageText } from "./model.ts";
 import { parseUrl } from "./url.ts";
 

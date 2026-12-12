@@ -3,7 +3,7 @@ import {
   AuthOrchestrationOperateScope,
   type EnvironmentId,
   type TeamSetupRequest,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { useEffect, useState } from "react";
 

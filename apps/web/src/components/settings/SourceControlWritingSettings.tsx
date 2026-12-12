@@ -5,13 +5,13 @@ import {
   type ServerSettings,
   type SourceControlWritingStyleMode,
   textGeneratorForSelection,
-} from "@t3tools/contracts";
-import { DEFAULT_UNIFIED_SETTINGS } from "@t3tools/contracts/settings";
-import { createModelSelection, pickModelSelection } from "@t3tools/shared/model";
+} from "@lde/contracts";
+import { DEFAULT_UNIFIED_SETTINGS } from "@lde/contracts/settings";
+import { createModelSelection, pickModelSelection } from "@lde/shared/model";
 import {
   resolveReviewGuideModelSelection,
   resolveSourceControlWriterModelSelection,
-} from "@t3tools/shared/serverSettings";
+} from "@lde/shared/serverSettings";
 import { msg, T, useGT, useMessages } from "gt-react";
 
 import {

@@ -5,7 +5,7 @@ import {
   type TerminalSessionSnapshot,
   terminalSequenceEnd,
   terminalSequenceStateAfter,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 
 export interface TerminalOutputChunk {
   readonly startOffset: number;
@@ -321,15 +321,7 @@ function clearOutput(
       : Math.max(maxBufferBytes, current.retainedBytes + textEncoder.encode(data).byteLength),
   );
   return { ...cleared, textStartOffset: cleared.nextOffset };
-}
-
-/** Everything a fresh emulator replays: retained output from outside any control sequence. */
-export function terminalOutputReplay(output: TerminalOutputState): string {
-  const text = output.chunks.map((chunk) => chunk.data).join("");
-  return text.slice(terminalSequenceEnd(output.sequenceState, text));
-}
-
-/** The output as plain text, for surfaces that do not interpret escape sequences. */
+} /** The output as plain text, for surfaces that do not interpret escape sequences. */
 export function terminalOutputText(output: TerminalOutputState): string {
   const text = output.chunks.map((chunk) => chunk.data).join("");
   const firstOffset = output.chunks[0]?.startOffset ?? output.nextOffset;

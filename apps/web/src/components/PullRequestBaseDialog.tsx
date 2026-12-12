@@ -1,4 +1,4 @@
-import { trimAsciiWhitespace, type EnvironmentId, type VcsRef } from "@t3tools/contracts";
+import { trimAsciiWhitespace, type EnvironmentId, type VcsRef } from "@lde/contracts";
 import { T, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, GitBranchIcon } from "lucide-react";
 import { useState } from "react";
@@ -21,7 +21,7 @@ import {
 import { MiddleTruncate } from "./ui/middle-truncate";
 
 /** The name a host knows a ref by: remote-tracking refs lose their remote prefix. */
-export function pullRequestBaseName(ref: Pick<VcsRef, "name" | "isRemote" | "remoteName">): string {
+function pullRequestBaseName(ref: Pick<VcsRef, "name" | "isRemote" | "remoteName">): string {
   const prefix = ref.isRemote && ref.remoteName ? `${ref.remoteName}/` : null;
   return prefix !== null && ref.name.startsWith(prefix) ? ref.name.slice(prefix.length) : ref.name;
 }

@@ -21,7 +21,7 @@ import {
   type ProjectMemorySummarizePreviewInput,
   type ProjectMemorySummarizePreviewResult,
   type ProjectMemoryUpdateInput,
-} from "@t3tools/contracts";
+} from "@lde/contracts";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";

@@ -6,8 +6,8 @@ import type {
   TeamStatus,
   TeamSummary,
   ThreadId,
-} from "@t3tools/contracts";
-import { copySorted } from "@t3tools/shared/Array";
+} from "@lde/contracts";
+import { copySorted } from "@lde/shared/Array";
 import { mFallback, msg, part, plural, type M, type Msg } from "gt-i18n";
 
 import {
