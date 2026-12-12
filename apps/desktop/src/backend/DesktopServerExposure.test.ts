@@ -1,3 +1,4 @@
+import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import * as NodeHttpClient from "@effect/platform-node/NodeHttpClient";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
@@ -439,7 +440,9 @@ describe("DesktopServerExposure", () => {
 
         const updated = yield* serverExposure.getTailscaleSetupState({ refresh: true });
         assert.equal(updated.status, "ready");
-        assert.equal(statusReads, 2);
+        // A ready Linux host also reads the Tailscale operator preference.
+        const hostPlatform = yield* HostProcess.Platform;
+        assert.equal(statusReads, hostPlatform === "linux" ? 3 : 2);
       }),
       {},
       layerMockSpawner(

@@ -17,8 +17,11 @@ import {
 import { ensureLocalApi } from "~/localApi";
 import { cn } from "~/lib/utils";
 import { Button } from "../ui/button";
+import { CommandBlock } from "../CommandBlock";
 import { QRCodeSvg } from "../ui/qr-code";
 import { Spinner } from "../ui/spinner";
+
+const TAILSCALE_OPERATOR_COMMAND = "sudo tailscale set --operator=$USER";
 
 export interface TailscaleSetupCardProps {
   readonly compact?: boolean;
@@ -215,6 +218,22 @@ export function TailscaleSetupCard({
                 <T>Open Tailscale DNS settings</T>
               </Button>
               <Button size="xs" variant="outline" disabled={isChecking} onClick={onCheckAgain}>
+                {isChecking ? <Spinner size="sm" /> : <RefreshCwIcon className="size-3" />}
+                {isChecking ? gt`Checking…` : gt`Check again`}
+              </Button>
+            </div>
+          </>
+        ) : tailscaleSetupState?.serveNeedsOperator ? (
+          <>
+            <p className="text-2xs text-muted-foreground">
+              <T>
+                Step 4: Tailscale only lets an administrator change its HTTPS settings until you
+                allow your user once. Run this in a terminal, then check again.
+              </T>
+            </p>
+            <CommandBlock command={TAILSCALE_OPERATOR_COMMAND} className="mt-1.5" />
+            <div className="flex flex-wrap items-center gap-1.5 pt-1">
+              <Button size="xs" disabled={isChecking} onClick={onCheckAgain}>
                 {isChecking ? <Spinner size="sm" /> : <RefreshCwIcon className="size-3" />}
                 {isChecking ? gt`Checking…` : gt`Check again`}
               </Button>

@@ -21,6 +21,7 @@ import {
   parseTailscaleStatus,
   probeTailscaleHttpsEndpoint,
   probeTailscaleStatus,
+  readTailscaleOperatorUser,
   readTailscaleStatus,
   tailscaleExecutableCandidates,
   TailscaleCommandExitError,
@@ -270,6 +271,19 @@ describe("tailscale", () => {
         tailnetIpv4Addresses: ["100.100.100.100"],
         httpsServeEnabled: null,
       });
+    }),
+  );
+
+  it.effect("reads the operator user, and null when none is set", () =>
+    Effect.gen(function* () {
+      const operator = yield* readTailscaleOperatorUser.pipe(
+        Effect.provide(layerMockSpawner(() => ({ stdout: '{"OperatorUser":"sky"}' }))),
+      );
+      assert.equal(operator, "sky");
+      const none = yield* readTailscaleOperatorUser.pipe(
+        Effect.provide(layerMockSpawner(() => ({ stdout: '{"WantRunning":true}' }))),
+      );
+      assert.equal(none, null);
     }),
   );
 

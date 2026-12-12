@@ -10,12 +10,15 @@ import {
   type DesktopServerExposureState,
   type TailscaleSetupState,
 } from "@t3tools/contracts";
+import * as NodeOS from "node:os";
+
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   buildTailscaleHttpsBaseUrl,
   deriveTailscaleSetupStatus,
   isTailscaleIpv4Address,
   probeTailscaleStatus,
+  readTailscaleOperatorUser,
   toTailscaleHostPlatform,
 } from "@t3tools/tailscale";
 import * as Cache from "effect/Cache";
@@ -35,6 +38,15 @@ import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopConfig from "../app/DesktopConfig.ts";
 import * as DesktopNetworkInterfaces from "./DesktopNetworkInterfaces.ts";
 import { resolveTailscaleAdvertisedEndpoints } from "./tailscaleEndpointProvider.ts";
+
+const currentUsername = () => {
+  try {
+    return NodeOS.userInfo().username;
+  } catch {
+    return null;
+  }
+};
+const isRootUser = () => process.getuid?.() === 0;
 
 const TAILSCALE_STATUS_CACHE_TTL = Duration.seconds(60);
 
@@ -666,13 +678,27 @@ export const make = Effect.gen(function* () {
           httpsUrl: null,
           serveEnabled: state.tailscaleServeEnabled,
           servePort: state.tailscaleServePort,
+          serveNeedsOperator: false,
         };
       }
 
       const probe = yield* Cache.get(tailscaleProbeCache, addressKey);
       const magicDnsName = probe.status?.magicDnsName ?? null;
+      const status = deriveTailscaleSetupStatus(probe);
+      // Uncached on purpose: the user fixes this in a terminal, then presses Check again.
+      const serveNeedsOperator =
+        platform === "linux" && status === "ready"
+          ? yield* readTailscaleOperatorUser.pipe(
+              Effect.provideService(ChildProcessSpawner.ChildProcessSpawner, childProcessSpawner),
+              Effect.map((operator) => {
+                const user = currentUsername();
+                return user !== null && operator !== user && !isRootUser();
+              }),
+              Effect.orElseSucceed(() => false),
+            )
+          : false;
       return {
-        status: deriveTailscaleSetupStatus(probe),
+        status,
         platform,
         magicDnsName,
         httpsUrl:
@@ -684,6 +710,7 @@ export const make = Effect.gen(function* () {
               }).replace(/\/$/u, ""),
         serveEnabled: state.tailscaleServeEnabled,
         servePort: state.tailscaleServePort,
+        serveNeedsOperator,
       };
     },
   );

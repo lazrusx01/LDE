@@ -565,6 +565,8 @@ export interface TailscaleSetupState {
   httpsUrl: string | null;
   serveEnabled: boolean;
   servePort: number;
+  /** Linux only: Tailscale denies `serve` to this user until `sudo tailscale set --operator` runs. */
+  serveNeedsOperator: boolean;
 }
 
 export const TailscaleSetupStateSchema = Schema.Struct({
@@ -574,6 +576,7 @@ export const TailscaleSetupStateSchema = Schema.Struct({
   httpsUrl: Schema.NullOr(Schema.String),
   serveEnabled: Schema.Boolean,
   servePort: Schema.Number,
+  serveNeedsOperator: Schema.Boolean,
 });
 
 export interface PickFolderOptions {

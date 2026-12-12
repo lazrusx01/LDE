@@ -19,7 +19,7 @@ import { ChildProcess, ChildProcessSpawner } from "effect/process";
 export const DEFAULT_TAILSCALE_SERVE_PORT = 443;
 /**
  * Bounds `tailscale status` and `tailscale debug prefs`. Allows the 1.8-2.6 s
- * `tailscale status` has been measured at when T3 Code spawns it on Windows.
+ * `tailscale status` has been measured at when LDE spawns it on Windows.
  * A CLI that never answers takes longer than this to fail, because the kill
  * that follows the timeout also takes time (`taskkill` on Windows).
  */
@@ -565,6 +565,7 @@ export const readTailscaleExitNode = readTailscaleOutput("status", ["status", "-
 const TailscalePrefsJson = Schema.Struct({
   RunSSH: Schema.optional(Schema.Unknown),
   WantRunning: Schema.optional(Schema.Unknown),
+  OperatorUser: Schema.optional(Schema.Unknown),
 });
 
 const decodeTailscalePrefsJson = Schema.decodeEffect(Schema.fromJsonString(TailscalePrefsJson));
@@ -583,6 +584,24 @@ const parseTailscaleSshEnabled = (
 
 export const readTailscaleSshEnabled = readTailscaleOutput("debug", ["debug", "prefs"]).pipe(
   Effect.flatMap(parseTailscaleSshEnabled),
+);
+
+/**
+ * On Linux only root and the configured operator may change Serve, and `tailscale logout`
+ * clears the operator, so a re-login leaves `tailscale serve` denied for a normal user.
+ * `null` means no operator is set.
+ */
+export const readTailscaleOperatorUser = readTailscaleOutput("debug", ["debug", "prefs"]).pipe(
+  Effect.flatMap((raw) =>
+    decodeTailscalePrefsJson(raw).pipe(
+      Effect.mapError((cause) => new TailscaleStatusParseError({ cause })),
+      Effect.map((prefs) =>
+        typeof prefs.OperatorUser === "string" && prefs.OperatorUser.length > 0
+          ? prefs.OperatorUser
+          : null,
+      ),
+    ),
+  ),
 );
 
 export function buildTailscaleHttpsBaseUrl(input: {

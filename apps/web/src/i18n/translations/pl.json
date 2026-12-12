@@ -22059,6 +22059,7 @@
   "6dc4db87506ce758": "Step 2: Tailscale is running, but this computer is not signed in. Sign in inside the Tailscale app, then check again.",
   "4fe7b05dd1312f2c": "Step 3: Tailscale HTTPS certificates are off for this tailnet. Enable HTTPS in your Tailscale DNS settings so your phone can pair securely over Tailscale.",
   "0514e96094331cae": "Open Tailscale DNS settings",
+  "d0e49b75f0c35a59": "Step 4: Tailscale only lets an administrator change its HTTPS settings until you allow your user once. Run this in a terminal, then check again.",
   "fa830435ac5b2cc9": "Step 4: Tailscale is signed in on this computer. Turn on Tailscale HTTPS so LDE runs tailscale serve automatically.",
   "04bb13d3a2af1668": "Enable Tailscale HTTPS",
   "0eea2e751e275b1e": "Install Tailscale on your phone",
